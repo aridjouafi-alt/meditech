@@ -29,13 +29,16 @@ h3 {
   display: grid;
   grid-template-columns: 50% 50%;
   align-items: center;
+  min-height: 100vh;
 }
+/*styling login brand section*/
 .login-brand {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 15px;
   align-items: center;
-background-color: var(--color-cards);
+  background-color: var(--color-cards);
+  height: 100%;
 
 }
 .app-logo {
@@ -46,4 +49,75 @@ background-color: var(--color-cards);
     font-weight: bold;
     font-size: 30px;
     line-height: 50px;
+}
+/* styling login form section*/
+.login-form{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--col);
+    height: 100%;
+    
+}
+.welcome
+{
+    line-height: 50px;
+    text-align: center;
+   
+   
+}
+.welcome span
+{
+    color: var(--color-accent);
+}
+.login-form form
+{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 50px;
+   
+}
+.form-label
+{
+    display: flex;
+    flex-direction: column;  
+    gap: 5px; 
+    font-size: 18px;
+    font-weight: 600;
+}
+.form-input
+{
+    padding: 10px 10px;
+    border-radius: 8px;
+    font-size: 15px;
+    border: 2px solid var(--coler-border); 
+
+}
+.form-input:placeholder
+{
+    color: var(--color-text-secondary);
+    font-size: 15px;
+}
+.submit-btn
+{   background-color: var(--color-primary);
+    color: white;
+    font-family: var(--font-body);
+    width: 50%;
+    transform: translateX(50%);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--coler-border);
+    cursor: pointer;
+    transition: background-color 0.3s ease, opacity 0.3s ease;
+}
+.submit-btn:hover
+{
+    background-color: var(--primary-color-dark);
+
+}
+.submit-btn:active
+{
+    opacity: 0.4;
 }
