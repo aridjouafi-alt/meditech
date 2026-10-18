@@ -15,10 +15,12 @@
   --font-heading: "Poppins", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
 }
+  *, *::before, *::after { box-sizing: border-box; }
 body {
   font-family: var(--font-body);
   color: var(--color-text);
   background-color: var(--color-bg);
+  margin: 0;
 }
 h1,
 h2,
@@ -30,8 +32,6 @@ h3 {
   grid-template-columns: 50% 50%;
   align-items: center;
   min-height: 100vh;
-  
-
 }
 /*styling login brand section*/
 .login-brand {
@@ -42,88 +42,81 @@ h3 {
   justify-content: center;
   background-color: var(--color-primary);
   height: 100%;
-
-
 }
 .app-logo {
   max-width: 100%;
   margin-left: 15px;
 }
-.app-slogan
-{
-    font-weight: bold;
-    font-size: 30px;
-    color: white;
-    line-height: 50px;
+.app-slogan {
+  font-weight: bold;
+  font-size: 30px;
+  color: white;
+  line-height: 50px;
 }
 /* styling login form section*/
-.login-form{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background-color: var(--col);
-    height: 100%;
-    
+.login-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--col);
+  height: 100%;
 }
-.welcome
-{
-    line-height: 50px;
-    text-align: center;
-   
-   
+.welcome {
+  line-height: 50px;
+  text-align: center;
 }
-.welcome span
-{
-    color: var(--color-primary);
+.welcome span {
+  color: var(--color-primary);
 }
-.login-form form
-{
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 50px;
-   
+.login-form form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  gap: 20px;
+  padding: 50px;
 }
-.form-label
-{
-    display: flex;
-    flex-direction: column;  
-    gap: 5px; 
-    font-size: 18px;
-    font-weight: 600;
+.form-label {
+  display: flex;
+  flex-direction: column;
+  width: 70%;
+  gap: 5px;
+  font-size: 18px;
+  font-weight: 600;
 }
-.form-input
-{
-    padding: 10px 10px;
-    border-radius: 8px;
-    font-size: 15px;
-    border: 2px solid var(--coler-border); 
-
+.form-input {
+  padding: 10px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+  border: 2px solid var(--coler-border);
 }
-.form-input:placeholder
+.form-input:placeholder {
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+.submit-btn {
+  background-color: var(--color-primary);
+  color: white;
+  font-size: 20px;
+  font-family: var(--font-body);
+  padding: 10px;
+  border-radius: 8px;
+  width: 40%;
+  border: 1px solid var(--coler-border);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    opacity 0.3s ease;
+}
+.submit-btn:hover {
+  background-color: var(--primary-color-dark);
+}
+.submit-btn:active {
+  opacity: 0.4;
+}
+.login-form form a
 {
+    font-size: 14px;
     color: var(--color-text-secondary);
-    font-size: 15px;
-}
-.submit-btn
-{   background-color: var(--color-primary);
-    color: white;
-    font-family: var(--font-body);
-    width: 50%;
-    transform: translateX(50%);
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--coler-border);
-    cursor: pointer;
-    transition: background-color 0.3s ease, opacity 0.3s ease;
-}
-.submit-btn:hover
-{
-    background-color: var(--primary-color-dark);
-
-}
-.submit-btn:active
-{
-    opacity: 0.4;
 }
