@@ -1,0 +1,49 @@
+:root {
+  /*links buttons ....*/
+  --color-primary: #147d80;
+  --color-accent: #f0b04a;
+  --color-primary-light: #e6f2f2;
+  --primary-color-dark: #0f6063;
+  /*text colors*/
+  --color-text: #14323b;
+  --color-text-secondary: #5b717a;
+  /*bg*/
+  --color-bg: #fbfdfd;
+  --color-cards: #ffffff;
+  --coler-border: #d3e0e2;
+  /*fonts*/
+  --font-heading: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+.login {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  align-items: center;
+}
+.login-brand {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 15px;
+  align-items: center;
+background-color: var(--color-cards);
+
+}
+.app-logo {
+  max-width: 100%;
+}
+.app-slogan
+{
+    font-weight: bold;
+    font-size: 30px;
+    line-height: 50px;
+}
