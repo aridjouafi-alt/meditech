@@ -7,11 +7,15 @@
   </head>
   <body>
     <main class="login">
-      <section class="login-brand"></section>
+      <section class="login-brand">
+				<img src="../../assets/icons/meditech-logo.png" class="app-logo">
+				<p class="app-name">MediTech</p>
+			</section>
       <section class="login-form">
         <h1 class="Welcome">Welcome to the future of Medical appointments</h1>
         <form method="post">
           <label class="form-label">
+						Email
             <input
               type="email"
               name="email"
@@ -19,8 +23,8 @@
               class="form-input"
               autocomplete="email"
             />
-            Email
           </label>
+					Password
           <label class="form-label">
             <input
               type="password"
@@ -29,7 +33,6 @@
               minlength="6"
               class="form-input"
             />
-            password
           </label>
 					<button type="submit" class="submit-btn" id="submit-form-btn">Log in</button>
         </form>
