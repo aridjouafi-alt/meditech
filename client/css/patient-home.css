@@ -39,60 +39,57 @@ h3 {
   color: #fff;
   font-weight: 600;
 }
-.profile-interaction
-{
-    display: flex;
-    align-items: center;
-    gap: 2rem;
+.profile-interaction {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
 }
-.prof-details-lnk,.patient-logout-lnk
-{
-    color: #fff;
-    text-decoration: none;
-    font-weight: 700;
-    transition: text-decoration 0.3s ease , color 0.3s ease;
+.prof-details-lnk,
+.patient-logout-lnk {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  transition:
+    text-decoration 0.3s ease,
+    color 0.3s ease;
 }
-.prof-details-lnk:hover,.patient-logout-lnk:hover
-{
-    color: #fff;
-    text-decoration: underline;
+.prof-details-lnk:hover,
+.patient-logout-lnk:hover {
+  color: #fff;
+  text-decoration: underline;
 }
 .patient-home {
   padding: 1rem 1.5rem;
+  max-width: 60rem;
+  margin: 0 auto;
+
+.patient-welcome span {
+  color: var(--color-primary);
+}
+.patient-services {
+  display: flex;
+  gap: 4rem;
+  align-items: start;
+}
+.patient-services header {
+  border-bottom: 2px var(--color-primary) solid;
+}
+.care-services,
+.appointments-services {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
 }
-.patient-welcome span {
-    color: var(--color-primary);
+.service {
+  border-bottom: 1px var(--color-primary) solid;
+  display: flex;
+  flex-direction: column;
 }
-.patient-services
-{
-    display: flex;
-    gap: 4rem;
-    align-items: start;
+.service-name {
+  text-decoration: none;
+  color: var(--color-primary);
 }
-.patient-services header
-{
-    border-bottom: 2px var(--color-primary) solid;
-}
-.care-services,.appointments-services
-{
-    display: flex;
-    flex-direction: column;
-}
-.service
-{
-    border-bottom: 1px var(--color-primary) solid;
-}
-.service-name
-{
-    text-decoration: none;
-    color: var(--color-primary)
-}
-.service-description
-{
-    font-size: 1.1rem;
-    color: var(--color-text-secondary);
+.service-description {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  margin: 0.25rem 0;
 }
