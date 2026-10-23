@@ -39,6 +39,25 @@ h3 {
   color: #fff;
   font-weight: 600;
 }
+.profile-interaction
+{
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+.prof-details-lnk
+{
+    color: #fff;
+    
+}
+.prof-details-lnk:hover
+{
+    color: gainsboro;
+}
+.prof-details-lnk:visited
+{
+    color: gainsboro;
+}
 .patient-logout-btn {
   color: #fff;
   font-weight: 600;
