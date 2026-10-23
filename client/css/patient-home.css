@@ -73,3 +73,22 @@ h3 {
 {
     border-bottom: 2px var(--color-primary) solid;
 }
+.care-services,.appointments-services
+{
+    display: flex;
+    flex-direction: column;
+}
+.service
+{
+    border-bottom: 1px var(--color-primary) solid;
+}
+.service-name
+{
+    text-decoration: none;
+    color: var(--color-primary)
+}
+.service-description
+{
+    font-size: 1.1rem;
+    color: var(--color-text-secondary);
+}
