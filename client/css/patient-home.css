@@ -3,6 +3,7 @@ body {
   color: var(--color-text);
   background-color: var(--color-bg);
   margin: 0;
+  min-height: 100vh;
 }
 *,
 *::after,
@@ -60,16 +61,36 @@ h3 {
 }
 .patient-home {
   padding: 1rem 1.5rem;
-  max-width: 60rem;
+  max-width: 50rem;
   margin: 0 auto;
+}
 
 .patient-welcome span {
   color: var(--color-primary);
+}
+.subtitle {
+  font-size: medium;
+  color: var(--color-text-secondary);
+}
+.find-doc-lnk {
+    text-decoration: none;
+    background-color: var(--color-primary);
+    padding: 0.5rem 1rem;
+    color: white;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+    
+}
+.find-doc-lnk:hover
+{
+    background-color: var(--color-primary-dark);
 }
 .patient-services {
   display: flex;
   gap: 4rem;
   align-items: start;
+  margin-top: 4rem;
 }
 .patient-services header {
   border-bottom: 2px var(--color-primary) solid;
@@ -78,18 +99,26 @@ h3 {
 .appointments-services {
   display: flex;
   flex-direction: column;
+  flex: 1;
 }
 .service {
   border-bottom: 1px var(--color-primary) solid;
   display: flex;
+  padding: 0.3rem 0;
   flex-direction: column;
 }
 .service-name {
   text-decoration: none;
   color: var(--color-primary);
+  margin: 0;
+  transition: color 0.3s ease;
+}
+.service-name:hover
+{
+    color: var(--color-primary-dark)
 }
 .service-description {
   font-size: 1rem;
   color: var(--color-text-secondary);
-  margin: 0.25rem 0;
+  margin: 0.3rem 0 0;
 }
