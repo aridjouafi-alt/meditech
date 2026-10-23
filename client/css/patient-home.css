@@ -1,53 +1,75 @@
-body
-{   font-family: var(--font-body);
-    color: var(--color-text);
-    background-color: var(--color-bg);
-    margin: 0;
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  margin: 0;
 }
-*,*::after,*::before {box-sizing: border-box;}
-h1,h2,h3 { font-family: var(--font-heading); }
-.home-header
+*,
+*::after,
+*::before {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  gap: 1rem;
+  background-color: var(--color-primary);
+}
+.patient-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 2rem;
+  gap: 0.7rem;
+}
+.patient-profile-pic {
+  max-width: 100%;
+  border: none;
+  border-radius: 50px;
+}
+.patient-username {
+  white-space: nowrap;
+  color: #fff;
+  font-weight: 600;
+}
+.patient-logout-btn {
+  color: #fff;
+  font-weight: 600;
+  background-color: crimson;
+  text-decoration: none;
+  border: none;
+  padding: 0.4em 0.8em;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.patient-logout-btn:hover {
+  background-color: rgb(200, 20, 20);
+}
+.patient-home {
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.patient-welcome span {
+    color: var(--color-primary);
+}
+.patient-services
 {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.5rem;
-    gap: 1rem;
-    background-color: var(--color-primary);
+    gap: 4rem;
+    align-items: start;
 }
-.patient-profile
-{  
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    max-width: 2rem;
-    gap: 0.7rem;
-    
-}
-.patient-profile-pic
-{  
-    max-width: 100%;
-    border: none;
-    border-radius: 50px;
-}
-.patient-username
+.patient-services header
 {
-    white-space: nowrap;
-    color: #fff;
-    font-weight: 600;
-}
-.patient-logout-btn
-{   color: #fff;
-    font-weight: 600;
-    background-color: crimson;
-    text-decoration: none;
-    border: none;
-    padding: 0.4em 0.8em;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-.patient-logout-btn:hover
-{
- background-color: rgb(200, 20, 20);   
+    border-bottom: 2px var(--color-primary) solid;
 }
