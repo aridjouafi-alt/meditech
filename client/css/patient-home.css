@@ -45,33 +45,23 @@ h3 {
     align-items: center;
     gap: 2rem;
 }
-.prof-details-lnk
+.prof-details-lnk,.patient-logout-lnk
 {
     color: #fff;
-    
+    text-decoration: none;
+    font-weight: 700;
+    transition: text-decoration 0.3s ease , color 0.3s ease;
 }
-.prof-details-lnk:hover
+.prof-details-lnk:hover,.patient-logout-lnk:hover
 {
     color: gainsboro;
+    text-decoration: underline;
 }
-.prof-details-lnk:visited
+.prof-details-lnk:visited,.patient-logout-lnk:visited
 {
-    color: gainsboro;
+    color: var(--color-accent);
 }
-.patient-logout-btn {
-  color: #fff;
-  font-weight: 600;
-  background-color: crimson;
-  text-decoration: none;
-  border: none;
-  padding: 0.4em 0.8em;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-.patient-logout-btn:hover {
-  background-color: rgb(200, 20, 20);
-}
+
 .patient-home {
   padding: 1rem 1.5rem;
   display: flex;
