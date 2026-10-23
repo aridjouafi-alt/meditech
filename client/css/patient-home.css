@@ -54,14 +54,9 @@ h3 {
 }
 .prof-details-lnk:hover,.patient-logout-lnk:hover
 {
-    color: gainsboro;
+    color: #fff;
     text-decoration: underline;
 }
-.prof-details-lnk:visited,.patient-logout-lnk:visited
-{
-    color: var(--color-accent);
-}
-
 .patient-home {
   padding: 1rem 1.5rem;
   display: flex;
