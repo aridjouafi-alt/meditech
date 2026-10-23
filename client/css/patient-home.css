@@ -87,10 +87,13 @@ h3 {
   background-color: var(--color-primary-dark);
 }
 .patient-services {
-  display: flex;
+  display: grid;
   gap: 4rem;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
   margin-top: 4rem;
+  column-gap: 10px;
+  row-gap: 10px;
 }
 .patient-services header {
   display: grid;
@@ -99,13 +102,6 @@ h3 {
 }
 .patient-services img {
   max-width: 100%;
-}
-.care-services,
-.appointments-services {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 20px;
 }
 .service {
   display: flex;
