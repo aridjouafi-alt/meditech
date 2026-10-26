@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>admin dashboard</title>
+        <link rel="stylesheet" href="../../css/admin.css">
+    </head>
+    <body>
+        <input type="checkbox" id="menu-toggle">
+        <header class="blocks">
+            <img src="../../assets/icons/logo.svg" alt="logo">
+            <label for="menu-toggle" class="menu-btn" aria-label="Open menu">☰</label>
+        </header>
+        
+        <main>
+            <h1>Dashboard</h1>
+            <p style="color: #5f6b73; font-size:1.3rem;">welcome back! here's what's happening today.</p>
+            <section class="sec1">
+
+                <article class="card1">
+                    <p class="card1-label">Total Patients</p>
+                    <p class="card1-number">1,105 <span class="badge">↑ 1.5%</span></p>
+                    <p class="card1-note">20 more than yesterday</p>
+                </article>
+
+                <article class="card1">
+                    <p class="card1-label">Appointments</p>
+                    <p class="card1-number">145 <span class="badge">↑ 1.5%</span></p>
+                    <p class="card1-note">20 more than yesterday</p>
+                </article>
+
+                <article class="card1">
+                    <p class="card1-label">Invoices</p>
+                    <p class="card1-number">347 <span class="badge">↑ 1.5%</span></p>
+                    <p class="card1-note">20 more than yesterday</p>
+                </article>
+
+                <article class="card1">
+                    <p class="card1-label">Staff on duty</p>
+                    <p class="card1-number">24 <span class="badge">↑ 1.5%</span></p>
+                    <p class="card1-note">20 more than yesterday</p>
+                </article>
+
+            </section>
+
+            <section class="sec2">
+
+                <article class="card2">
+                    <div class="card2-head">
+                        <div>
+                            <p class="card2-label">Doctors Requests</p>
+                            <p class="card2-note">Review the requests</p>
+                        </div>
+                        <a href="doctor-requests.html" class="btn-link">View all</a>
+                    </div>
+
+                    <ul class="Doctors-list">
+
+                        <li class="Doctors">
+                            <a href="doctorA.html" class="doctor-link">
+                                <div class="person">
+                                    <p class="name">Dr. Robert Brown</p>
+                                    <p class="spec">· Cardiology</p>
+                                </div>
+                                <span class="status status-confirmed">Confirmed</span>
+                            </a>
+                        </li>
+
+                        <li class="Doctors">
+                            <a href="doctorB.html" class="doctor-link">
+                                <div class="person">
+                                    <p class="name">Dr. Swati Jain</p>
+                                    <p class="spec">· Cardiology</p>
+                                </div>
+                                <span class="status status-rejected">Rejected</span>
+                            </a>
+                        </li>
+
+                        <li class="Doctors">
+                            <a href="doctorC.html" class="doctor-link">
+                                <div class="person">
+                                    <p class="name">Dr. Youth Patel</p>
+                                    <p class="spec">· Cardiology</p>
+                                </div>
+                                <span class="status status-waiting">Waiting</span>
+                            </a>
+                        </li>
+
+                        <li class="Doctors">
+                            <a href="doctorD.html" class="doctor-link">
+                                <div class="person">
+                                    <p class="name">Dr. Maxim krestover</p>
+                                    <p class="spec">· Cardiology</p>
+                                </div>
+                                <span class="status status-waiting">Waiting</span>
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </article>
+                
+                <article class="card2">
+                    <div class="card2-head">
+                        <div>
+                            <p class="card2-label">Alters &amp; Notifications</p>
+                            <p class="card2-note">Important updates</p>
+                        </div>
+                        <a href="notifications.html" class="btn-link">View all</a>
+                    </div>
+
+                    <ul class="alerts-list">
+                        <li class="alert">
+                            <p>Low stock alert: Paracetamol tablets</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                        <li class="alert">
+                            <p>3 appointments pending confirmation</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                        <li class="alert">
+                            <p>Equipment maintenance due: MRI Machine</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+
+                        <li class="alert">
+                            <p>Low stock alert: Paracetamol tablets</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                        <li class="alert">
+                            <p>3 appointments pending confirmation</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                        <li class="alert">
+                            <p>Equipment maintenance due: MRI Machine</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+
+                        <li class="alert">
+                            <p>Low stock alert: Paracetamol tablets</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                        <li class="alert">
+                            <p>3 appointments pending confirmation</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                        <li class="alert">
+                            <p>Equipment maintenance due: MRI Machine</p>
+                            <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                        </li>
+                    </ul>
+                </article>
+
+            </section>
+        </main>
+        <aside class="sidebar">
+            <nav>
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="doctors.html">Doctors Requests</a>
+                <a href="notifications.html">Alters &amp; Notifications </a>
+                <a href="settings.html">Settings</a>
+            </nav>
+
+            <a href="../public/login.html" class="signout">Sign Out</a>
+        </aside>
+        
+        <footer>
+
+        </footer>
+    </body>
+</html>
