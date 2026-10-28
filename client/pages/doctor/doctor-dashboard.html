@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CuraLink – Doctor dashboard</title>
+    <link rel="icon" href="images/curalink-logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img src="images/curalink-logo.png" alt="" width="36" height="36" />
+          <span>CuraLink</span>
+        </a>
+        <div class="profile">
+          <img
+            id="doctor_picture"
+            src="images/doc.png"
+            alt="Photo of the doctor"
+            width="140"
+            height="140"
+          />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a class="active" href="doctor-dashboard.html">Dashboard</a>
+            </li>
+            <li><a href="doctor-calendar.html">Calendar</a></li>
+            <li><a href="doctor-chat.html">Chat</a></li>
+            <li><a href="doctor-appointments.html">Appointments</a></li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-feedback.html">Feedback</a></li>
+            <li><a href="doctor-profile.html">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+      <main>
+        <header class="topbar">
+          <h1>Dashboard</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img src="images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <img src="images/total-patient.png" alt="" width="64" height="64" />
+            <div>
+              <h2>Total patients</h2>
+              <p class="stat-number">200+</p>
+              <p class="stat-note">Till today</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img src="images/today-patient.png" alt="" width="64" height="64" />
+            <div>
+              <h2>Today's patients</h2>
+              <p class="stat-number">10</p>
+              <p class="stat-note">25 October 2026</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img
+              src="images/today-appointments.png"
+              alt=""
+              width="64"
+              height="64"
+            />
+            <div>
+              <h2>Today's appointments</h2>
+              <p class="stat-number">12</p>
+              <p class="stat-note">25 October 2026</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="overview">
+          <article class="card summary-card">
+            <h3>Patients summary &ndash; October 2026</h3>
+            <div
+              class="donut"
+              role="img"
+              aria-label="Patients split: 35% new, 40% old, 25% other"
+            ></div>
+            <ul class="chart-legend">
+              <li><span class="dot dot-new"></span>New patients</li>
+              <li><span class="dot dot-old"></span>Old patients</li>
+              <li><span class="dot dot-total"></span>Total patients</li>
+            </ul>
+          </article>
+
+          <article class="card appointment-card">
+            <h3>Today's appointments</h3>
+            <table class="appointment-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Name</th>
+                  <th>Diagnosis</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <img
+                      src="images/sick1.png"
+                      alt="Nina Welson"
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Nina Welson</span></td>
+                  <td><span class="patient-diagnosis">Brain tumor</span></td>
+                  <td><span class="time-badge ongoing">Ongoing</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <img
+                      src="images/sick2.png"
+                      alt="Alex Driak"
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Alex Driak</span></td>
+                  <td><span class="patient-diagnosis">Brain aneurysm</span></td>
+                  <td><span class="time-badge">12:30 PM</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <a class="see-all" href="doctor-appointments.html">See all</a>
+          </article>
+          <article class="card next-patient-card">
+            <h3>Next patient details</h3>
+            <div class="next-patient-header">
+              <img
+                src="images/sick3.png"
+                alt="Sara Mensah"
+                class="patient-photo"
+                width="48"
+                height="48"
+              />
+              <div>
+                <p class="patient-name">Sara Mensah</p>
+                <p class="patient-diagnosis">Health checkup</p>
+              </div>
+            </div>
+            <dl class="patient-info">
+              <dt>Age</dt>
+              <dd>34</dd>
+              <dt>Sex</dt>
+              <dd>Female</dd>
+              <dt>Last appointment</dt>
+              <dd>15 September 2026</dd>
+            </dl>
+            <div class="patient-actions">
+              <a href="doctor-appointments.html" class="btn">Documents</a>
+              <a href="doctor-chat.html" class="btn">Chat</a>
+            </div>
+          </article>
+          <article class="card requests-card">
+            <h3>Appointment requests</h3>
+            <ul class="request-list">
+              <li class="request">
+                <img
+                  src="images/sick3.png"
+                  alt=""
+                  class="patient-photo"
+                  width="40"
+                  height="40"
+                />
+                <div class="request-info">
+                  <p class="patient-name">Maria Sarafat</p>
+                  <p class="patient-diagnosis">
+                    Cold &middot; 27 October, 10:00 AM
+                  </p>
+                </div>
+                <div class="request-actions">
+                  <button
+                    type="button"
+                    class="btn-accept"
+                    aria-label="Accept Maria Sarafat"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-refuse"
+                    aria-label="Refuse Maria Sarafat"
+                  >
+                    Refuse
+                  </button>
+                </div>
+              </li>
+              <li class="request">
+                <img
+                  src="images/sick4.png"
+                  alt=""
+                  class="patient-photo"
+                  width="40"
+                  height="40"
+                />
+                <div class="request-info">
+                  <p class="patient-name">John Doe</p>
+                  <p class="patient-diagnosis">
+                    Headache &middot; 27 October, 11:30 AM
+                  </p>
+                </div>
+                <div class="request-actions">
+                  <button
+                    type="button"
+                    class="btn-accept"
+                    aria-label="Accept John Doe"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-refuse"
+                    aria-label="Refuse John Doe"
+                  >
+                    Refuse
+                  </button>
+                </div>
+              </li>
+            </ul>
+            <a class="see-all" href="doctor-appointments.html">See all</a>
+          </article>
+          <article class="card review-card">
+            <h3>Patients review</h3>
+            <p class="review-average">
+              4.6 <span>average rating, 120 reviews</span>
+            </p>
+            <ul class="review-list">
+              <li>
+                <label for="rate-excellent">Excellent</label>
+                <progress id="rate-excellent" max="100" value="70">
+                  70%
+                </progress>
+              </li>
+              <li>
+                <label for="rate-great">Great</label>
+                <progress id="rate-great" max="100" value="20">20%</progress>
+              </li>
+              <li>
+                <label for="rate-good">Good</label>
+                <progress id="rate-good" max="100" value="7">7%</progress>
+              </li>
+              <li>
+                <label for="rate-average">Average</label>
+                <progress id="rate-average" max="100" value="3">3%</progress>
+              </li>
+            </ul>
+            <a class="see-all" href="doctor-feedback.html">See all feedback</a>
+          </article>
+          <article class="card calendar-card">
+            <table class="mini-calendar">
+              <caption>
+                October 2026
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" abbr="Monday">Mo</th>
+                  <th scope="col" abbr="Tuesday">Tu</th>
+                  <th scope="col" abbr="Wednesday">We</th>
+                  <th scope="col" abbr="Thursday">Th</th>
+                  <th scope="col" abbr="Friday">Fr</th>
+                  <th scope="col" abbr="Saturday">Sa</th>
+                  <th scope="col" abbr="Sunday">Su</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td>2</td>
+                  <td>3</td>
+                  <td>4</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>6</td>
+                  <td>7</td>
+                  <td>8</td>
+                  <td>9</td>
+                  <td>10</td>
+                  <td>11</td>
+                </tr>
+                <tr>
+                  <td>12</td>
+                  <td>13</td>
+                  <td>14</td>
+                  <td>15</td>
+                  <td>16</td>
+                  <td>17</td>
+                  <td>18</td>
+                </tr>
+                <tr>
+                  <td>19</td>
+                  <td>20</td>
+                  <td>21</td>
+                  <td>22</td>
+                  <td>23</td>
+                  <td>24</td>
+                  <td class="today" aria-current="date">25</td>
+                </tr>
+                <tr>
+                  <td>26</td>
+                  <td>27</td>
+                  <td>28</td>
+                  <td>29</td>
+                  <td>30</td>
+                  <td>31</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+            <a class="see-all" href="doctor-calendar.html">Open calendar</a>
+          </article>
+        </section>
+        <footer class="page-footer">
+          <p>
+            CuraLink does not replace emergency care. In an emergency, call your
+            local emergency number.
+          </p>
+          <p>&copy; 2026 CuraLink</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
