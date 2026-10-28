@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width , initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Poppins:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/patient/patient.css">
+    <link rel="stylesheet" href="../../css/login.css" />
+  </head>
+  <body>
+    <main class="login">
+      <section class="login-brand">
+        <img src="../../assets/icons/meditech-logo.png" class="app-logo" />
+        <p class="app-slogan">Your doctor, one click away.</p>
+      </section>
+      <section class="login-form">
+        <h1 class="welcome">Welcome to the future of <span>medical appointments</span></h1>
+        <form method="post">
+          <label class="form-label">
+            Email
+            <input
+              type="email"
+              name="email"
+              required
+              class="form-input"
+              autocomplete="email"
+							placeholder="example@email.com"
+            />
+          </label>
+          
+          <label class="form-label">
+						Password
+            <input
+              type="password"
+              name="pwd"
+              required
+              minlength="6"
+              class="form-input"
+            />
+          </label>
+          <button type="submit" class="submit-btn" id="submit-form-btn">
+            Log in
+          </button>
+					<a href="#">Create account</a>
+					<a href="#">Forgot password?</a>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
