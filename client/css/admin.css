@@ -1,0 +1,300 @@
+.blocks {
+    height: 90px;
+    background: 		#FFFFFF;
+    border: 1px solid #e3e8ea;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    
+}
+header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+   
+}
+header img {
+  height: 80px;
+  margin-left: 10px;
+  width: auto;
+}
+
+body {
+  background: #f5f7f8;
+  color: #1e2a33;
+}
+.sec1 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.card1 {
+  background: #ffffff;
+  border: 1px solid #e3e8ea;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card1 p {
+  margin: 0;
+}
+
+.card1-label {
+  color: #5f6b73;
+  font-size: 0.9rem;
+}
+
+.card1-number {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.badge {
+  background: #e6f2ee;
+  color: #1f6a58;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+.card1-note {
+  color: #5f6b73;
+  font-size: 0.8rem;
+}
+
+.sec2{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.card2 {
+  background: #ffffff;
+  border: 1px solid #e3e8ea;
+  border-radius: 12px;
+  padding: 0.5rem 1.25rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card2-label{
+  color:black;
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 0.1rem;
+}
+
+.card2-note{
+  color: #5f6b73;
+  font-size: 1.1rem;
+  margin-top: 0;
+}
+
+.Doctors-list {
+  list-style: none;
+  margin: 15px;
+  padding: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #b9c4ca transparent;
+}
+
+.Doctors {
+  border-bottom: 1px solid #eef1f3;
+  border-top: 1px solid #eef1f3;
+  
+}
+
+.doctor-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.doctor-link:hover {
+  background: #f5f7f8;
+}
+
+.doctor-link:focus-visible {
+  outline: 2px solid #2a7f6b;
+}
+
+.name {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.spec {
+  color: #5f6b73;
+  font-size: 1rem;
+}
+
+.status {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+.status-confirmed { background: #e3f4ea; color: #1b6b3a; }
+.status-rejected  { background: #fbe4e1; color: #9b2c1f; }
+.status-waiting   { background: #fdf0d5; color: #7a5200; }
+
+.card2-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.btn-link {
+    padding: 0.5rem 1rem;
+    border: 1px solid #2a7f6b;
+    border-radius: 8px;
+    color: #2a7f6b;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.btn-link:hover {
+    background: #2a7f6b;
+    color: #ffffff;
+}
+
+.btn-link:focus-visible {
+    outline: 2px solid #2a7f6b;
+    outline-offset: 2px;
+}
+
+.alerts-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+     max-height: 360px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: #b9c4ca transparent;
+}
+
+.alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: #e6f2ee;
+    border-radius: 8px;
+    color: #1e2a33;
+}
+
+.alert p {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 400;
+}
+
+.sidebar {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e3e8ea;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sidebar nav a {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    color: #1e2a33;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.sidebar nav a:hover { background: #e6f2ee; }
+
+.sidebar nav a.active {
+    background: #2a7f6b;
+    color: #ffffff;
+}
+
+.sidebar a:focus-visible {
+    outline: 2px solid #2a7f6b;
+    outline-offset: 2px;
+}
+
+.signout {
+    padding: 0.75rem 1rem;
+    border: 1px solid #c0392b;
+    border-radius: 8px;
+    color: #c0392b;
+    text-align: center;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signout:hover {
+    background: #c0392b;
+    color: #ffffff;
+}
+
+body {
+    display: grid;
+    grid-template-columns:  1fr;
+    gap: 1.5rem;
+}
+
+body > header {
+    grid-column: 1 / -1;
+}
+
+#menu-toggle {
+    position: absolute;
+    opacity: 0;
+}
+
+.menu-btn {
+    cursor: pointer;
+    font-size: 1.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    color: #1e2a33;
+}
+
+.menu-btn:hover {
+    background: #e6f2ee;
+}
+
+#menu-toggle:focus-visible ~ header .menu-btn {
+    outline: 2px solid #2a7f6b;
+}
+
+#menu-toggle:checked ~ .sidebar {
+    display: flex;
+}
+
+body:has(#menu-toggle:checked) {
+    grid-template-columns: 1fr 240px;
+}
