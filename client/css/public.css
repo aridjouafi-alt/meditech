@@ -1,0 +1,490 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap');
+
+/* ==================== GENERAL ==================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    color: #122c35;
+    background-color: #E1F1F0;
+}
+
+a {
+    transition: 0.3s;
+}
+
+/* ==================== HEADER ==================== */
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 9%;
+    background-color: #E1F1F0;
+    z-index: 1000;
+}
+
+.logo img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: -25px 0;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 30px;
+}
+
+nav a {
+    color: #0e5f5d;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: #FB829D;
+}
+
+/* ==================== SECTIONS ==================== */
+
+section {
+    position: relative;
+    min-height: 100vh;
+    height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 100px 10% 70px;
+    overflow: hidden;
+}
+
+/* ==================== HOME ==================== */
+
+#home {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#home h1 {
+    font-family: "Poppins", sans-serif;
+    font-size: 53px;
+    padding-top: 90px;
+}
+
+#home p {
+    font-size: 22px;
+    color: #204e5d;
+    width: 550px;
+    margin: 35px 0;
+}
+
+#home img {
+    position: absolute;
+    right: 100px;
+    width: 550px;
+    object-fit: cover;
+    height: 550px;
+}
+
+#home > div:last-child {
+    margin-left: 50px;
+}
+
+.home-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: #0e5f5d;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 30px;
+    transition: 0.3s;
+}
+
+.home-btn:hover {
+    background-color: #FB829D;
+    transform: translateY(-3px);
+}
+
+/* ==================== SIGN IN ==================== */
+
+#sign_in {
+    background-color: #207C78;
+    border-radius: 35px;
+    margin: 10px;
+    margin-top: 55px;
+    height: 80vh;
+    padding: 40px 5% 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: left;
+    transform: translateY(15px);
+}
+
+.sign_in-container {
+    width: 100%;
+    height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+}
+
+.sign_in-text {
+    flex: 1;
+    color: white;
+}
+
+.sign_in-text h2 {
+    font-family: "Poppins", sans-serif;
+    font-size: 43px;
+    line-height: 1.2;
+    margin: 0 0 20px;
+}
+
+.sign_in-text p {
+    font-family: "Inter", sans-serif;
+    font-size: 20px;
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 28px;
+    color: #E1F1F0;
+}
+
+.sign_in-form {
+    width: 400px;
+    flex-shrink: 0;
+    padding: 30px;
+    background-color: white;
+    border-radius: 25px;
+}
+
+.sign_in-form h3 {
+    margin: 0 0 24px;
+    font-size: 23px;
+    color: #122c35;
+}
+
+.sign_in-form form {
+    display: flex;
+    flex-direction: column;
+}
+
+.sign_in-form label {
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.sign_in-form input {
+    width: 100%;
+    height: 60px;
+    padding: 0 15px;
+    margin-bottom: 20px;
+    border: 1px solid #D2E6E5;
+    border-radius: 16px;
+    background-color: #F1F7F7;
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    outline: none;
+}
+
+.sign_in-form input:focus {
+    border-color: #207C78;
+}
+
+.name-fields {
+    display: flex;
+    gap: 15px;
+}
+
+.form-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.form-group input {
+    width: 100%;
+}
+
+.sign_in-form button {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 40px;
+    background-color: #40322D;
+    color: white;
+    font-family: "Poppins", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.sign_in-form button:hover {
+    background-color: #df8804;
+}
+
+.doctor-link {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: #647579;
+}
+
+.doctor-link a {
+    color: #207C78;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.doctor-link a:hover {
+    text-decoration: underline;
+}
+
+/* ==================== ANNOUNCEMENTS ==================== */
+
+#announcement {
+    text-align: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+#announcement h2 {
+    position: relative;
+    display: inline-block;
+    font-size: 40px;
+    margin: 0 0 20px;
+    flex-shrink: 0;
+}
+
+#announcement h2::after {
+    content: "";
+    display: block;
+    width: 65px;
+    height: 3px;
+    background-color: #122c35;
+    margin: 12px auto 0;
+    border-radius: 2px;
+}
+
+.announcements-container {
+    width: 100%;
+    max-width: 1000px;
+    height: 600px;
+    margin: 0 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 5px 15px 15px 5px;
+}
+
+.announcement-card {
+    width: 100%;
+    height: 160px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 15px;
+    border-radius: 12px;
+    background-color: white;
+    border-left: 5px solid #122c35;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    text-align: left;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.announcement-img {
+    width: 200px;
+    height: 140px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.announcement-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(18, 44, 53, 0.12);
+}
+
+.announcements-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.announcements-container::-webkit-scrollbar-thumb {
+    background-color: #0e5f5d;
+    border-radius: 10px;
+}
+
+.announcements-container::-webkit-scrollbar-track {
+    background-color: #cce3e1;
+    border-radius: 10px;
+}
+
+/* ==================== CONTACT ==================== */
+
+#contact {
+    text-align: center;
+    padding-bottom: 150px;
+}
+
+#contact h2 {
+    position: relative;
+    display: inline-block;
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+#contact h2::after {
+    content: "";
+    display: block;
+    width: 65px;
+    height: 3px;
+    background-color: #122c35;
+    margin: 12px auto 0;
+    border-radius: 2px;
+}
+
+#contact p {
+    color: #204e5d;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+.contact-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background-color: #122c35;
+    color: #FFFFFF;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.contact-btn:hover {
+    background-color: #df8804;
+    transform: translateY(-3px);
+}
+
+/* ==================== FOOTER ==================== */
+
+section footer {
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    right: 10%;
+    padding: 15px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #E1F1F0;
+    border-top: 1px solid #E1F1F0;
+}
+
+section footer p {
+    margin: 0;
+    color: #204e5d;
+    font-size: 14px;
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+
+@media (max-width: 768px) {
+
+    header {
+        padding: 15px 5%;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    section {
+        height: 100vh;
+        min-height: 100vh;
+        padding: 90px 5% 60px;
+    }
+
+    #home {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+
+    #home > div:last-child {
+        margin-left: 0;
+        margin-top: 30px;
+    }
+
+    #home img {
+        width: 230px;
+        height: 230px;
+    }
+
+    #home h1 {
+        font-size: 38px;
+    }
+
+    #home p {
+        font-size: 16px;
+    }
+
+    #sign_in h2,
+    #announcement h2,
+    #contact h2 {
+        font-size: 32px;
+    }
+
+    .announcement-card {
+        width: 100%;
+        height: auto;
+        min-height: 150px;
+    }
+
+    section footer {
+        left: 5%;
+        right: 5%;
+        padding: 6px 0;
+        font-size: 12px;
+    }
+
+    section footer p {
+        font-size: 12px;
+    }
+}
