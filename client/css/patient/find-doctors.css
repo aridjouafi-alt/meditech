@@ -1,0 +1,165 @@
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  margin: 0;
+  min-height: 100vh;
+  line-height: 1.2;
+}
+*,
+*::after,
+*::before {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  margin: 0;
+}
+/* Desktop Layout */
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1a8385; 
+  padding: 0 48px;
+  height: 76px; 
+  color: #ffffff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  flex-wrap: wrap; 
+}
+
+/* Brand Section */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  height: 40px; /* Constrains the Tabibi logo size */
+  width: auto;
+  object-fit: contain;
+}
+
+.brand-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Central Navigation */
+.header-nav {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+
+.nav-item {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: color 0.2s ease;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-item:hover, 
+.nav-item.active {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+/* User Section */
+.header-user-section {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.patient-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.patient-profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2); 
+  object-fit: cover;
+  border: 2px solid #ffffff;
+}
+
+.patient-username {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.profile-interaction {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  padding-left: 20px;
+}
+
+.prof-details-lnk,
+.patient-logout-lnk {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+.prof-details-lnk:hover,
+.patient-logout-lnk:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Mobile Responsive Design (No Hamburger Menu) */
+@media (max-width: 900px) {
+  .home-header {
+    padding: 12px 20px;
+    height: auto;
+    gap: 16px;
+  }
+
+  /* Force the navigation to take full width and move to the bottom row */
+  .header-nav {
+    flex: 1 1 100%;
+    order: 3; 
+    justify-content: center;
+    gap: 24px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .nav-item {
+    font-size: 0.9rem;
+  }
+
+  /* Hide non-essential text in the top row to save space */
+  .brand-name,
+  .patient-username,
+  .prof-details-lnk {
+    display: none; 
+  }
+
+  .header-user-section {
+    gap: 12px;
+  }
+
+  .profile-interaction {
+    border-left: none;
+    padding-left: 0;
+    gap: 12px;
+  }
+}
