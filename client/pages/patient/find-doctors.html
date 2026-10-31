@@ -12,6 +12,7 @@
     />
     <link rel="stylesheet" href="../../css/patient/patient.css" />
     <link rel="stylesheet" href="../../css/patient/find-doctors.css" />
+    <title>Tabibi</title>
   </head>
   <body>
     <header class="home-header">
@@ -45,23 +46,23 @@
       </div>
     </header>
     <section class="search-section">
-      <h1 class="page-title">Find & Book Your Doctor in Algeria</h1>
-      <h2 class="subtitle">
-        Contact specialists accross 69 wilayas. Read patient reviews, check
+      <h1 class="page-title">Find & Book Your <span>Doctor</span> in Algeria</h1>
+      <p class="subtitle">
+        Contact specialists across 69 wilayas. Read patient reviews, check
         availability and more.
-      </h2>
-      <form action="" method="get">
+      </p>
+      <form action="" method="get" class="search-form">
         <label>
           <input
             type="search"
             id="doctors-search"
             name="q"
             placeholder="search for a Doctor"
-            class="serach-box"
+            class="search-box"
           />
         </label>
         <label>
-          Choose a Wilaya
+          <span class="choose-wilaya-text">Choose a Wilaya</span>
           <select name="wilaya" class="wilayas-selection">
             <option value="All">All</option>
             <option value="Tizi Ouzou">Tizi Ouzou</option>
