@@ -132,7 +132,6 @@ h3 {
   text-underline-offset: 4px;
 }
 
-/* Mobile Responsive Design (No Hamburger Menu) */
 @media (max-width: 900px) {
   .home-header {
     padding: 12px 20px;
@@ -140,7 +139,6 @@ h3 {
     gap: 16px;
   }
 
-  /* Force the navigation to take full width and move to the bottom row */
   .header-nav {
     flex: 1 1 100%;
     order: 3;
@@ -243,4 +241,38 @@ input:focus {
 {
   background-color: white;
   color: var(--color-text);
+}
+@media (max-width: 900px) {
+  .search-section {
+    padding: 2rem 1.5rem;
+  }
+  
+  .search-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+  
+  .search-box {
+    min-width: 100%;
+    width: 100%;
+    padding: 1rem;
+  }
+  
+  .choose-wilaya-text {
+    margin-right: 0;
+    margin-bottom: 0.5rem;
+    display: block;
+    text-align: left;
+  }
+  
+  .wilayas-selection {
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+  }
+  
+  .search-button {
+    width: 100%;
+    padding: 1rem;
+  }
 }
