@@ -459,3 +459,58 @@ input:focus {
 .cta-profile:active {
   opacity: 0.7;
 }
+@media (max-width: 1200px) {
+  .doctors-list {
+    grid-template-columns: 1fr 1fr; /* Reduce to 2 columns on medium screens */
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .main-content {
+    grid-template-columns: 1fr; /* Stack sidebar and results */
+    grid-template-areas: 
+      "aside"
+      "section";
+    padding: 1.5rem;
+    gap: 2rem;
+  }
+
+  .filter-doctors {
+    width: 100%;
+  }
+
+  .doctors-list {
+    grid-template-columns: 1fr; /* Single column for doctor cards on mobile */
+    padding: 0;
+  }
+
+  .booking {
+    flex-wrap: wrap; /* Allow wrapping if space is tight */
+    gap: 1rem;
+  }
+
+  .actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .cta-profile,
+  .cta-book {
+    flex: 1; /* Make buttons take equal width on mobile */
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .doctor-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .actions {
+    flex-direction: column;
+  }
+}
