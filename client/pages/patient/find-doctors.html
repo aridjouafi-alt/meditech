@@ -46,7 +46,9 @@
       </div>
     </header>
     <section class="search-section">
-      <h1 class="page-title">Find & Book Your <span>Doctor</span> in Algeria</h1>
+      <h1 class="page-title">
+        Find & Book Your <span>Doctor</span> in Algeria
+      </h1>
       <p class="subtitle">
         Contact specialists across 69 wilayas. Read patient reviews, check
         availability and more.
@@ -74,5 +76,102 @@
         <button type="submit" class="search-button">Search</button>
       </form>
     </section>
+    <main class="main-content">
+      <aside class="filter-doctors">
+        <h2>Filter Doctors</h2>
+        <form action="" method="GET" class="filter-form">
+          <button type="reset">Reset</button>
+          <div class="filter-group">
+            <h3>Sepciality</h3>
+            <label>
+              <input
+                type="checkbox"
+                name="speciality"
+                class="checkbox"
+                value="Cardiology"
+              />
+              Cardiology
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="speciality"
+                class="checkbox"
+                value="Dermatology"
+              />
+              Dermatology
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="speciality"
+                class="checkbox"
+                value="Neurology"
+              />
+              Neurology
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="speciality"
+                class="checkbox"
+                value="General Practice"
+              />
+              General Practice
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="speciality"
+                class="checkbox"
+                value="Orthopedics"
+              />
+              Orthopedics
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="speciality"
+                class="checkbox"
+                value="Ophthalmology"
+              />
+              Ophthalmology
+            </label>
+          </div>
+          <div class="filter-group">
+            <h3>Wilaya</h3>
+            <select class="wilayas-selection-filter" name="wilaya-filter">
+              <option value="All">All</option>
+              <option value="Tizi Ouzou">Tizi Ouzou</option>
+              <option value="Algiers">Algiers</option>
+              <option value="Bejaia">Bejaia</option>
+              <option value="Batna">Batna</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <h3>Availability</h3>
+            <label
+              ><input type="checkbox" name="availability" value="today" />
+              Available Today</label
+            >
+          </div>
+          <div class="filter-group">
+            <h3>Rating</h3>
+            <label
+              ><input type="radio" name="rating" value="5" /> 5 Stars</label
+            >
+            <label
+              ><input type="radio" name="rating" value="4" /> 4 Stars &
+              Up</label
+            >
+            <label
+              ><input type="radio" name="rating" value="3" /> 3 Stars &
+              Up</label
+            >
+          </div>
+        </form>
+      </aside>
+      <section class="doctots-list"></section>
+    </main>
   </body>
 </html>
