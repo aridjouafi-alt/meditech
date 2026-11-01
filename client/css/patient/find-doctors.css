@@ -224,9 +224,9 @@ input:focus {
   padding: 0.2rem 1.5rem;
   border: 20px;
   border-radius: 4px;
-  
+  font-size: 1rem;
 }
-.search-button{
+.search-button {
   padding: 0.8rem 2rem;
   background-color: var(--color-accent);
   border: none;
@@ -235,10 +235,11 @@ input:focus {
   font-size: 1.1rem;
   font-weight: 500;
   box-shadow: 0px 0px 5px var(--color-accent);
-  transition: color 0.3s ease ,background-color 0.3s ease;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
 }
-.search-button:hover
-{
+.search-button:hover {
   background-color: white;
   color: var(--color-text);
 }
@@ -246,33 +247,104 @@ input:focus {
   .search-section {
     padding: 2rem 1.5rem;
   }
-  
+
   .search-form {
     flex-direction: column;
     align-items: stretch;
     gap: 1.5rem;
   }
-  
+
   .search-box {
     min-width: 100%;
     width: 100%;
     padding: 1rem;
   }
-  
+
   .choose-wilaya-text {
     margin-right: 0;
     margin-bottom: 0.5rem;
     display: block;
     text-align: left;
   }
-  
+
   .wilayas-selection {
     width: 100%;
     padding: 0.8rem 1.5rem;
   }
-  
+
   .search-button {
     width: 100%;
     padding: 1rem;
   }
+}
+.main-content {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  grid-template-areas: "aside section";
+  width: 100%;
+  min-height: 80vh;
+  background-color: var(--color-primary-light);
+  padding: 2rem;
+}
+.filter-doctors {
+  grid-area: aside;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.4);
+  align-items: flex-start;
+}
+.filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  align-items: flex-start;
+}
+.filter-form button[type="reset"] {
+  padding: 0.4rem 1rem;
+  font-size: 1rem;
+  background-color: var(--color-accent);
+  color: black;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.filter-form button[type="reset"]:hover {
+  background-color: rgba(241, 195, 10, 0.674);
+}
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.filter-group h3 {
+  color: var(--color-text-secondary);
+}
+.filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+}
+.filter-group input[type="checkbox"],
+.filter-group input[type="radio"] {
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  transform: scale(1.2);
+}
+.filter-group select {
+  padding-right: 7rem;
+  padding-left: 0.5rem;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  font-size: 1rem;
+  border-radius: 8px;
+}
+
+.doctors-list {
+  grid-area: section;
 }
