@@ -358,6 +358,18 @@ input:focus {
   column-gap: 2rem;
   row-gap: 2rem;
   align-items: center;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.doctors-list::-webkit-scrollbar {
+  width: 8px;
+}
+.doctors-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.doctors-list::-webkit-scrollbar-thumb {
+  background-color: var(--color-primary); 
+  border-radius: 8px;
 }
 .doctor-card {
   background-color: white;
