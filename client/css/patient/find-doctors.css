@@ -6,6 +6,7 @@ body {
   min-height: 100vh;
   line-height: 1.2;
 }
+
 *,
 *::after,
 *::before {
@@ -351,4 +352,110 @@ input:focus {
 
 .doctors-list {
   grid-area: section;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 2rem;
+  column-gap: 2rem;
+  row-gap: 2rem;
+  align-items: center;
+}
+.doctor-card {
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: 8px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.doctor-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+}
+.doctor-info {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 2rem;
+}
+.doctor-pic {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 80px;
+}
+
+.doctor-main-info p {
+  margin: 0;
+}
+.doctor-speciality {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+.doctor-location {
+  color: var(--color-text-secondary);
+}
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rating .star-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.reviews {
+  color: var(--color-text-secondary);
+}
+.brief-description {
+  border-bottom: 0.5px solid var(--color-primary);
+  padding-bottom: 2rem;
+  color: var(--color-text-secondary);
+  width: 100%;
+}
+.booking {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.fee {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.fee-value {
+  font-weight: bold;
+}
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cta-profile,
+.cta-book {
+  padding: 0.3rem 1rem;
+  color: var(--color-text);
+  font-weight: 600;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.cta-book {
+  color: white;
+  background-color: var(--color-primary);
+  transition:
+    background-color 0.3s ease,
+    opacity 0.3s ease;
+}
+.cta-profile {
+  transition: opacity 0.3s ease;
+}
+.cta-book:hover {
+  background-color: var(--color-primary-dark);
+}
+.cta-book:active,
+.cta-profile:active {
+  opacity: 0.7;
 }
