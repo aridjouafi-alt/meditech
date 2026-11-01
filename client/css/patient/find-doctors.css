@@ -526,3 +526,17 @@ input:focus {
     flex-direction: column;
   }
 }
+footer {
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 60px;
+  justify-content: center;
+  font-size: small;
+}
+@media (max-width: 768px) {
+  footer {
+    margin-top: 2rem;
+  }
+}
