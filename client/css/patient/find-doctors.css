@@ -298,7 +298,7 @@ input:focus {
   gap: 1rem;
   background-color: white;
   padding: 2rem;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.4);
   align-items: flex-start;
 }
@@ -378,7 +378,7 @@ input:focus {
   gap: 0.4rem;
   align-items: flex-start;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 12px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 .doctor-card:hover {

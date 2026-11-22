@@ -68,7 +68,8 @@ h3 {
 }
 
 .nav-item:hover, 
-.nav-item.active {
+.nav-item.active,
+.nav-item:focus-visible {
   color: #ffffff;
   border-bottom-color: #ffffff;
 }
@@ -118,7 +119,9 @@ h3 {
 }
 
 .prof-details-lnk:hover,
-.patient-logout-lnk:hover {
+.patient-logout-lnk:hover,
+.prof-details-lnk:focus-visible, 
+.patient-logout-lnk:focus-visible {
   opacity: 0.8;
   text-decoration: underline;
   text-underline-offset: 4px;
