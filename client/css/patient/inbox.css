@@ -16,7 +16,7 @@
 #messages:target ~ .sub-nav .tab-all {
   background-color: var(--color-cards);
   color: var(--color-text);
-  border-color: var(--coler-border);
+  border: var(--borders);
 }
 
 #unread:target ~ .sub-nav .tab-unread,
@@ -73,7 +73,7 @@
   width: 0.65rem;
   height: 0.65rem;
   border-radius: 50%;
-  background-color: var(--coler-border);
+  background-color: var(--color-text-secondary);
   margin-top: 0.45rem;
   flex-shrink: 0;
 }

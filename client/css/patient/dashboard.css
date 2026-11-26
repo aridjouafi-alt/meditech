@@ -22,11 +22,11 @@ h3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #1a8385;
+  background-color: var(--color-bg-header);
   padding: 0 48px;
   height: 76px;
-  color: #ffffff;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--color-cards);
+  font-family: var(--font-body);
   box-shadow: var(--shadow);
   flex-wrap: wrap;
 }
@@ -40,8 +40,8 @@ h3 {
 }
 
 .brand-logo {
-  height: 40px;
-  width: auto;
+  height: var(--logo-height);
+  width: var(--logo-width);
   object-fit: contain;
 }
 
@@ -58,7 +58,7 @@ h3 {
 }
 
 .nav-item {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-sidebar-nav);
   text-decoration: none;
   font-weight: 500;
   font-size: 1rem;
@@ -70,8 +70,8 @@ h3 {
 .nav-item:hover,
 .nav-item.active,
 .nav-item:focus-visible {
-  color: #ffffff;
-  border-bottom-color: #ffffff;
+  color: var(--color-cards);
+  border-bottom-color: var(--color-cards);
 }
 
 .header-user-section {
@@ -112,7 +112,7 @@ h3 {
 
 .prof-details-lnk,
 .patient-logout-lnk {
-  color: #ffffff;
+  color: var(--color-cards);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
@@ -146,7 +146,7 @@ h3 {
 
   .nav-item {
     font-size: 0.9rem;
-    color: var(color-sidebar-nav);
+    color: var(--color-sidebar-nav);
   }
 
   .brand-name,
@@ -185,9 +185,9 @@ h3 {
   text-decoration: none;
   background-color: var(--color-primary);
   padding: 0.5rem 1rem;
-  color: white;
+  color: var(--color-cards);
   font-weight: bold;
-  border-radius: 8px;
+  border-radius: var(--radius);
   transition: background-color 0.3s ease;
 }
 .find-doc-lnk:hover {
@@ -215,7 +215,7 @@ h3 {
   height: 100%;
   padding: 1.4rem 1.5rem;
   flex-direction: column;
-  border-radius: 12px;
+  border-radius: var(--radius);
   cursor: pointer;
   text-decoration: none;
   color: inherit;
@@ -224,7 +224,7 @@ h3 {
     transform 0.3s ease,
     border 0.3s ease,
     box-shadow 0.3s ease;
-  border: 1px solid rgba(0, 0, 0, 0.5);
+  border: var(--borders);
   background-color: var(--color-cards);
 }
 
@@ -255,7 +255,7 @@ footer {
   justify-content: flex-start;
   margin-top: 60px;
   justify-content: center;
-  font-size: small;
+  font-size: var(--font-size-footer);
 }
 @media (max-width: 768px) {
   footer {

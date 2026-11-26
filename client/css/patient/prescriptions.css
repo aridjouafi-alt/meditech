@@ -16,7 +16,7 @@
   align-items: flex-start;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--coler-border);
+  border-bottom: var(--borders);
 }
 
 .prescription-meta {
@@ -43,8 +43,8 @@
   flex-direction: column;
   gap: 0.65rem;
   background-color: var(--color-bg);
-  border: 1px solid var(--coler-border);
-  border-radius: 8px;
+  border: var(--borders);
+  border-radius: var(--radius);
   padding: 1rem 1.25rem;
 }
 
@@ -68,7 +68,7 @@
   flex-direction: column;
   gap: 0.2rem;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--coler-border);
+  border-bottom: var(--borders);
 }
 
 .medication-item:last-child {

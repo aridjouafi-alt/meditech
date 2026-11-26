@@ -33,9 +33,9 @@ p {
   background-color: var(--color-bg-header);
   padding: 0 48px;
   height: 76px;
-  color: #ffffff;
+  color: var(--color-cards);
   font-family: var(--font-body);
-  box-shadow:  var(--shadow);
+  box-shadow: var(--shadow);
   flex-wrap: wrap;
 }
 
@@ -64,7 +64,7 @@ p {
 }
 
 .nav-item {
-  color: var(color-sidebar-nav);
+  color: var(--color-sidebar-nav);
   text-decoration: none;
   font-weight: 500;
   font-size: 1rem;
@@ -76,8 +76,8 @@ p {
 .nav-item:hover,
 .nav-item.active,
 .nav-item:focus-visible {
-  color: #ffffff;
-  border-bottom-color: #ffffff;
+  color: var(--color-cards);
+  border-bottom-color: var(--color-cards);
 }
 
 .header-user-section {
@@ -98,7 +98,7 @@ p {
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.2);
   object-fit: cover;
-  border: var(--border-user-pic)
+  border: var(--border-user-pic);
 }
 
 .patient-username {
@@ -116,7 +116,7 @@ p {
 
 .prof-details-lnk,
 .patient-logout-lnk {
-  color: #ffffff;
+  color: var(--color-cards);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
@@ -164,7 +164,7 @@ p {
 }
 
 .banner-subtitle {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-sidebar-nav);
   font-size: 1.05rem;
 }
 
@@ -192,8 +192,8 @@ p {
   padding: 0.55rem 1.15rem;
   background-color: var(--color-cards);
   color: var(--color-text);
-  border: 1px solid var(--coler-border);
-  border-radius: 8px;
+  border: var(--borders);
+  border-radius: var(--radius);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.95rem;
@@ -223,7 +223,7 @@ p {
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: var(--radius);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -250,7 +250,7 @@ p {
 .btn-secondary {
   background-color: var(--color-cards);
   color: var(--color-text);
-  border: 1px solid rgba(0, 0, 0, 0.3);
+  border: var(--borders);
 }
 
 .btn-secondary:hover {
@@ -261,7 +261,7 @@ p {
   background-color: var(--color-accent);
   color: var(--color-text);
   border: none;
-  box-shadow: var(--shadow)
+  box-shadow: var(--shadow);
 }
 
 .btn-accent:hover {
@@ -271,7 +271,7 @@ p {
 
 .card {
   background-color: var(--color-cards);
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.5rem;
   transition:
@@ -306,7 +306,7 @@ p {
 .status-completed {
   background-color: var(--color-cards);
   color: var(--color-text-secondary);
-  border: 1px solid var(--coler-border);
+  border: var(--borders);
 }
 
 .doctor-info {
@@ -320,7 +320,7 @@ p {
   height: 4.5rem;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--coler-border);
+  border: var(--borders);
   flex-shrink: 0;
 }
 
@@ -352,8 +352,8 @@ p {
   gap: 1rem;
   margin: 0;
   padding: 1rem 0;
-  border-top: 1px solid var(--coler-border);
-  border-bottom: 1px solid var(--coler-border);
+  border-top: var(--borders);
+  border-bottom: var(--borders);
 }
 
 .detail-item {
@@ -375,7 +375,7 @@ p {
 
 .filter-bar {
   background-color: var(--color-cards);
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.25rem 1.5rem;
   display: flex;
@@ -404,8 +404,8 @@ p {
   font-size: 0.95rem;
   color: var(--color-text);
   background-color: var(--color-bg);
-  border: 1px solid var(--coler-border);
-  border-radius: 8px;
+  border: var(--borders);
+  border-radius: var(--radius);
   transition: box-shadow 0.3s ease;
 }
 
@@ -416,7 +416,7 @@ p {
 .filter-input:focus,
 .filter-select:focus {
   outline: none;
-  box-shadow:var(--shadow);
+  box-shadow: var(--shadow);
 }
 
 :focus-visible {
@@ -431,7 +431,7 @@ footer {
   justify-content: center;
   margin-top: 60px;
   padding: 1.5rem;
-  font-size: small;
+  font-size: var(--font-size-footer);
 }
 
 @media (max-width: 900px) {

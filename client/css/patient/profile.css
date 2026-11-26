@@ -19,8 +19,8 @@
 
 .profile-avatar-card {
   background-color: var(--color-cards);
-  border-radius: 8px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -57,7 +57,7 @@
   width: 100%;
   margin: 0.75rem 0 0;
   padding-top: 1rem;
-  border-top: 1px solid var(--coler-border);
+  border-top: var(--borders);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -88,8 +88,8 @@
 
 .profile-section-card {
   background-color: var(--color-cards);
-  border-radius: 8px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -100,7 +100,7 @@
   font-size: 1.15rem;
   color: var(--color-text);
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--coler-border);
+  border-bottom: var(--borders);
 }
 
 .profile-form {
@@ -139,8 +139,8 @@
   font-size: 0.95rem;
   color: var(--color-text);
   background-color: var(--color-bg);
-  border: 1px solid var(--coler-border);
-  border-radius: 8px;
+  border: var(--borders);
+  border-radius: var(--radius);
   transition: box-shadow 0.3s ease;
 }
 
@@ -151,7 +151,7 @@
 .form-input:focus,
 .form-select:focus {
   outline: none;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow);
 }
 
 .form-actions {
