@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Poppins:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../../css/patient/patient.css" />
@@ -15,22 +15,38 @@
     <title>Prescriptions - Tabibi</title>
   </head>
   <body>
+    <input
+      type="checkbox"
+      id="sidebar-toggle"
+      class="sidebar-toggle"
+      aria-hidden="true"
+    />
+
     <header class="home-header">
-      <a href="dashboard.html" class="header-brand">
-        <img
-          src="../../assets/icons/tabibi_logo.png"
-          alt=""
-          class="brand-logo"
-        />
-        <span class="brand-name">Tabibi</span>
-      </a>
-      <nav class="header-nav">
-        <a href="find-doctors.html" class="nav-item">Find a Doctor</a>
-        <a href="appointments.html" class="nav-item">Appointments</a>
-        <a href="prescriptions.html" class="nav-item active" aria-current="page"
-          >Prescriptions</a
+      <div class="header-left">
+        <label
+          for="sidebar-toggle"
+          class="hamburger-btn"
+          aria-label="Toggle navigation sidebar"
+          title="Menu"
         >
-      </nav>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </label>
+
+        <a href="dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt="Tabibi logo"
+            class="brand-logo"
+          />
+          <span class="brand-name">Tabibi</span>
+        </a>
+
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="header-section-name">Prescriptions</span>
+      </div>
 
       <div class="header-user-section">
         <a href="profile.html" class="patient-profile">
@@ -48,64 +64,127 @@
       </div>
     </header>
 
+    <label
+      for="sidebar-toggle"
+      class="sidebar-backdrop"
+      aria-label="Close navigation sidebar"
+    ></label>
+
+    <aside class="app-sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a href="dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt=""
+            class="brand-logo"
+          />
+          <span class="brand-name">Tabibi</span>
+        </a>
+        <label
+          for="sidebar-toggle"
+          class="sidebar-close-btn"
+          aria-label="Close sidebar"
+          title="Close menu"
+          >&times;</label
+        >
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="find-doctors.html" class="sidebar-link">Find a Doctor</a>
+        <a href="appointments.html" class="sidebar-link">Appointments</a>
+        <a href="consultations-history.html" class="sidebar-link">Consultations History</a>
+        <a href="prescriptions.html" class="sidebar-link active" aria-current="page">Prescriptions</a>
+        <a href="chat.html" class="sidebar-link">Messages</a>
+        <a href="inbox.html" class="sidebar-link">Notifications</a>
+        <a href="profile.html" class="sidebar-link">My Profile</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link">Log out</a>
+      </div>
+    </aside>
+
     <section class="page-banner">
       <div class="banner-inner">
         <div class="banner-text">
           <h1 class="banner-title">My <span>Prescriptions</span></h1>
           <p class="banner-subtitle">
-            View your medical prescriptions, dosage instructions, and download
-            PDF copies.
+            View digital prescriptions issued by your doctors and check dosage
+            instructions.
           </p>
         </div>
+        <a href="consultations-history.html" class="btn btn-accent"
+          >View consultations history</a
+        >
       </div>
     </section>
 
     <main class="page-main">
       <div class="page-container">
+        <form class="filter-bar" action="#" method="get">
+          <div class="filter-field">
+            <label for="rx-search" class="filter-label">Search</label>
+            <input
+              type="search"
+              id="rx-search"
+              class="filter-input"
+              placeholder="Reference number, doctor, or medication..."
+            />
+          </div>
+          <div class="filter-field">
+            <label for="rx-status" class="filter-label">Status</label>
+            <select id="rx-status" class="filter-select">
+              <option value="">All Prescriptions</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+
         <section class="prescriptions-grid" aria-label="Prescriptions list">
           <article class="card prescription-card">
             <div class="prescription-header">
               <div class="doctor-info">
                 <img
                   src="../../assets/images/patient/doctor-pic.avif"
-                  alt="Dr. Rachid Khelifi"
+                  alt="Dr. Naima Idir"
                   class="doctor-pic"
                 />
                 <div class="doctor-main-info">
-                  <h2 class="doctor-name">Dr. Rachid Khelifi</h2>
+                  <h2 class="doctor-name">Dr. Naima Idir</h2>
                   <p class="doctor-speciality">Cardiology</p>
-                  <p class="doctor-location">Tizi Ouzou</p>
                 </div>
               </div>
               <div class="prescription-meta">
-                <span class="prescription-ref">RX-2026-1118</span>
-                <time datetime="2026-11-18" class="prescription-date"
-                  >18-11-2026</time
-                >
+                <span class="prescription-ref">RX-2026-104</span>
+                <span class="prescription-date">12-10-2026</span>
+                <span class="status-badge status-confirmed">Active</span>
               </div>
             </div>
 
             <div class="medications-section">
-              <p class="medications-title">Prescribed medications</p>
+              <span class="medications-title">Prescribed Medications</span>
               <ul class="medication-list">
                 <li class="medication-item">
                   <span class="medication-name">Amlodipine 5 mg</span>
                   <span class="medication-dosage"
-                    >1 tablet once daily in the morning for 30 days</span
+                    >1 tablet every morning with water &bull; 30 days</span
                   >
                 </li>
                 <li class="medication-item">
                   <span class="medication-name">Aspirin Cardio 100 mg</span>
                   <span class="medication-dosage"
-                    >1 tablet once daily after lunch for 30 days</span
+                    >1 tablet daily after lunch &bull; 30 days</span
                   >
                 </li>
               </ul>
             </div>
 
             <div class="prescription-actions">
-              <a href="history.html" class="btn btn-secondary"
-                >View consultation</a
+              <a href="chat.html#conversation-idir" class="btn btn-secondary"
+                >Ask Doctor</a
               >
               <button type="button" class="btn btn-primary">
                 Download PDF
@@ -118,144 +197,42 @@
               <div class="doctor-info">
                 <img
                   src="../../assets/images/patient/doctor-pic.avif"
-                  alt="Dr. Lynda Hamidi"
+                  alt="Dr. Karim Benali"
                   class="doctor-pic"
                 />
                 <div class="doctor-main-info">
-                  <h2 class="doctor-name">Dr. Lynda Hamidi</h2>
-                  <p class="doctor-speciality">Neurology</p>
-                  <p class="doctor-location">Algiers</p>
+                  <h2 class="doctor-name">Dr. Karim Benali</h2>
+                  <p class="doctor-speciality">General Practice</p>
                 </div>
               </div>
               <div class="prescription-meta">
-                <span class="prescription-ref">RX-2026-1112</span>
-                <time datetime="2026-11-12" class="prescription-date"
-                  >12-11-2026</time
-                >
+                <span class="prescription-ref">RX-2026-089</span>
+                <span class="prescription-date">18-09-2026</span>
+                <span class="status-badge status-completed">Completed</span>
               </div>
             </div>
 
             <div class="medications-section">
-              <p class="medications-title">Prescribed medications</p>
+              <span class="medications-title">Prescribed Medications</span>
               <ul class="medication-list">
                 <li class="medication-item">
-                  <span class="medication-name">Paracetamol 1000 mg</span>
+                  <span class="medication-name">Cholecalciferol (Vitamin D3)</span>
                   <span class="medication-dosage"
-                    >1 tablet every 8 hours as needed for headache relief</span
+                    >1 ampoule every 15 days &bull; 2 doses</span
                   >
                 </li>
                 <li class="medication-item">
                   <span class="medication-name">Magnesium B6</span>
                   <span class="medication-dosage"
-                    >1 tablet twice daily with meals for 20 days</span
+                    >2 tablets daily with meals &bull; 20 days</span
                   >
                 </li>
               </ul>
             </div>
 
             <div class="prescription-actions">
-              <a href="consultations-history.html" class="btn btn-secondary"
-                >View consultation</a
-              >
-              <button type="button" class="btn btn-primary">
-                Download PDF
-              </button>
-            </div>
-          </article>
-
-          <article class="card prescription-card">
-            <div class="prescription-header">
-              <div class="doctor-info">
-                <img
-                  src="../../assets/images/patient/doctor-pic.avif"
-                  alt="Dr. Mourad Boudiaf"
-                  class="doctor-pic"
-                />
-                <div class="doctor-main-info">
-                  <h2 class="doctor-name">Dr. Mourad Boudiaf</h2>
-                  <p class="doctor-speciality">Orthopedics</p>
-                  <p class="doctor-location">Bejaia</p>
-                </div>
-              </div>
-              <div class="prescription-meta">
-                <span class="prescription-ref">RX-2026-1106</span>
-                <time datetime="2026-11-06" class="prescription-date"
-                  >06-11-2026</time
-                >
-              </div>
-            </div>
-
-            <div class="medications-section">
-              <p class="medications-title">Prescribed medications</p>
-              <ul class="medication-list">
-                <li class="medication-item">
-                  <span class="medication-name">Ibuprofen 400 mg</span>
-                  <span class="medication-dosage"
-                    >1 tablet twice daily after meals for 7 days</span
-                  >
-                </li>
-                <li class="medication-item">
-                  <span class="medication-name">Diclofenac Gel 1%</span>
-                  <span class="medication-dosage"
-                    >Apply gently to right knee twice daily for 10 days</span
-                  >
-                </li>
-              </ul>
-            </div>
-
-            <div class="prescription-actions">
-              <a href="consultations-history.html" class="btn btn-secondary"
-                >View consultation</a
-              >
-              <button type="button" class="btn btn-primary">
-                Download PDF
-              </button>
-            </div>
-          </article>
-
-          <article class="card prescription-card">
-            <div class="prescription-header">
-              <div class="doctor-info">
-                <img
-                  src="../../assets/images/patient/doctor-pic.avif"
-                  alt="Dr. Amina Zerguine"
-                  class="doctor-pic"
-                />
-                <div class="doctor-main-info">
-                  <h2 class="doctor-name">Dr. Amina Zerguine</h2>
-                  <p class="doctor-speciality">Dermatology</p>
-                  <p class="doctor-location">Batna</p>
-                </div>
-              </div>
-              <div class="prescription-meta">
-                <span class="prescription-ref">RX-2026-1102</span>
-                <time datetime="2026-11-02" class="prescription-date"
-                  >02-11-2026</time
-                >
-              </div>
-            </div>
-
-            <div class="medications-section">
-              <p class="medications-title">Prescribed medications</p>
-              <ul class="medication-list">
-                <li class="medication-item">
-                  <span class="medication-name">Hydrocortisone Cream 1%</span>
-                  <span class="medication-dosage"
-                    >Apply a thin layer twice daily for 10 days</span
-                  >
-                </li>
-                <li class="medication-item">
-                  <span class="medication-name">Cetirizine 10 mg</span>
-                  <span class="medication-dosage"
-                    >1 tablet once daily in the evening for 14 days</span
-                  >
-                </li>
-              </ul>
-            </div>
-
-            <div class="prescription-actions">
-              <a href="consultations-history.html" class="btn btn-secondary"
-                >View consultation</a
+              <a href="chat.html#conversation-benali" class="btn btn-secondary"
+                >Ask Doctor</a
               >
               <button type="button" class="btn btn-primary">
                 Download PDF

@@ -26,23 +26,70 @@ p {
   margin: 0;
 }
 
+/* Pure-CSS Sidebar Toggle State */
+.sidebar-toggle {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Header */
 .home-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
   background-color: var(--color-bg-header);
-  padding: 0 48px;
+  padding: 0 32px;
   height: 76px;
   color: var(--color-cards);
   font-family: var(--font-body);
   box-shadow: var(--shadow);
-  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.hamburger-btn {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.hamburger-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.hamburger-line {
+  display: block;
+  width: 22px;
+  height: 2.5px;
+  background-color: var(--color-cards);
+  border-radius: 2px;
 }
 
 .header-brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
 }
 
 .brand-logo {
@@ -52,44 +99,44 @@ p {
 }
 
 .brand-name {
+  font-family: var(--font-heading);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 
-.header-nav {
-  display: flex;
-  gap: 32px;
-  align-items: center;
+.header-divider {
+  width: 1px;
+  height: 26px;
+  background-color: var(--color-sidebar-nav);
+  opacity: 0.45;
+  flex-shrink: 0;
 }
 
-.nav-item {
+.header-section-name {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
   color: var(--color-sidebar-nav);
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 1rem;
-  transition: color 0.2s ease;
-  padding: 8px 0;
-  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.nav-item:hover,
-.nav-item.active,
-.nav-item:focus-visible {
-  color: var(--color-cards);
-  border-bottom-color: var(--color-cards);
-}
-
+/* User Section in Header */
 .header-user-section {
   display: flex;
   align-items: center;
   gap: 24px;
+  flex-shrink: 0;
 }
 
 .patient-profile {
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
+  color: inherit;
 }
 
 .patient-profile-pic {
@@ -132,6 +179,113 @@ p {
   text-underline-offset: 4px;
 }
 
+/* Collapsible Sidebar & Backdrop */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 50, 59, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 190;
+  transition: opacity 0.25s ease;
+}
+
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 82vw;
+  background-color: var(--color-bg-header);
+  color: var(--color-cards);
+  box-shadow: var(--shadow);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.sidebar-toggle:checked ~ .app-sidebar {
+  transform: translateX(0);
+}
+
+.sidebar-toggle:checked ~ .sidebar-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 76px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.sidebar-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--color-cards);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-close-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 13px 24px;
+  color: var(--color-sidebar-nav);
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sidebar);
+  font-weight: 600;
+  border-left: 4px solid transparent;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link:focus-visible {
+  background-color: var(--color-primary-dark);
+  color: var(--color-cards);
+}
+
+.sidebar-link.active {
+  background-color: var(--color-primary-dark);
+  color: var(--color-cards);
+  border-left-color: var(--color-accent);
+}
+
+.sidebar-footer {
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Shared Page Banner */
 .page-banner {
   width: 100%;
   background-color: var(--color-primary);
@@ -168,6 +322,7 @@ p {
   font-size: 1.05rem;
 }
 
+/* Shared Main Container */
 .page-main {
   flex: 1;
   width: 100%;
@@ -182,6 +337,7 @@ p {
   gap: 1.5rem;
 }
 
+/* Sub-navigation Tabs */
 .sub-nav {
   display: flex;
   flex-wrap: wrap;
@@ -214,6 +370,7 @@ p {
   border-color: var(--color-primary);
 }
 
+/* Shared Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -269,6 +426,7 @@ p {
   color: var(--color-text);
 }
 
+/* Shared Cards */
 .card {
   background-color: var(--color-cards);
   border-radius: var(--radius);
@@ -283,6 +441,7 @@ p {
   transform: translateY(-5px);
 }
 
+/* Status Badges */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -309,6 +468,7 @@ p {
   border: var(--borders);
 }
 
+/* Doctor Info Block */
 .doctor-info {
   display: flex;
   align-items: center;
@@ -346,6 +506,7 @@ p {
   font-size: 0.9rem;
 }
 
+/* Details Definition List */
 .details-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -373,6 +534,7 @@ p {
   color: var(--color-text);
 }
 
+/* Filter Bar */
 .filter-bar {
   background-color: var(--color-cards);
   border-radius: var(--radius);
@@ -424,6 +586,7 @@ p {
   outline-offset: 2px;
 }
 
+/* Footer */
 footer {
   color: var(--color-text-secondary);
   display: flex;
@@ -436,25 +599,11 @@ footer {
 
 @media (max-width: 900px) {
   .home-header {
-    padding: 12px 20px;
-    height: auto;
-    gap: 16px;
-  }
-
-  .header-nav {
-    flex: 1 1 100%;
-    order: 3;
-    justify-content: center;
-    gap: 24px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .nav-item {
-    font-size: 0.9rem;
+    padding: 0 16px;
   }
 
   .brand-name,
+  .header-divider,
   .patient-username,
   .prof-details-lnk {
     display: none;
@@ -500,19 +649,4 @@ footer {
   .card:hover {
     transform: none;
   }
-}
-.header-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.patient-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: inherit;
 }
