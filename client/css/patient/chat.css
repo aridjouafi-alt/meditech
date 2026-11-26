@@ -10,6 +10,12 @@
   border: 0;
 }
 
+.thread-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
 .chat-layout {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -86,7 +92,21 @@
   background-color: var(--color-bg);
 }
 
-.conversation-item.active {
+.item-meziane {
+  background-color: var(--color-primary-light);
+  border-left-color: var(--color-primary);
+}
+
+#conversation-idir:target ~ .chat-sidebar .item-meziane,
+#conversation-khelifi:target ~ .chat-sidebar .item-meziane,
+#conversation-benali:target ~ .chat-sidebar .item-meziane {
+  background-color: transparent;
+  border-left-color: transparent;
+}
+
+#conversation-idir:target ~ .chat-sidebar .item-idir,
+#conversation-khelifi:target ~ .chat-sidebar .item-khelifi,
+#conversation-benali:target ~ .chat-sidebar .item-benali {
   background-color: var(--color-primary-light);
   border-left-color: var(--color-primary);
 }
@@ -171,6 +191,24 @@
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg);
+}
+
+.thread-idir,
+.thread-khelifi,
+.thread-benali {
+  display: none;
+}
+
+#conversation-idir:target ~ .thread-meziane,
+#conversation-khelifi:target ~ .thread-meziane,
+#conversation-benali:target ~ .thread-meziane {
+  display: none;
+}
+
+#conversation-idir:target ~ .thread-idir,
+#conversation-khelifi:target ~ .thread-khelifi,
+#conversation-benali:target ~ .thread-benali {
+  display: flex;
 }
 
 .thread-header {

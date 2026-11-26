@@ -16,14 +16,14 @@
   </head>
   <body>
     <header class="home-header">
-      <div class="header-brand">
+      <a href="dashboard.html" class="header-brand">
         <img
           src="../../assets/icons/tabibi_logo.png"
           alt=""
           class="brand-logo"
         />
         <span class="brand-name">Tabibi</span>
-      </div>
+      </a>
       <nav class="header-nav">
         <a href="find-doctors.html" class="nav-item">Find a Doctor</a>
         <a href="appointments.html" class="nav-item">Appointments</a>
@@ -31,14 +31,14 @@
       </nav>
 
       <div class="header-user-section">
-        <div class="patient-profile">
+        <a href="profile.html" class="patient-profile">
           <img
             src="../../assets/icons/no-profile-picture-icon.svg"
             class="patient-profile-pic"
             alt="patient's profile pic"
           />
           <span class="patient-username">Amine Tafer</span>
-        </div>
+        </a>
         <div class="profile-interaction">
           <a href="profile.html" class="prof-details-lnk">My profile</a>
           <a href="#" class="patient-logout-lnk">Log out</a>
@@ -61,6 +61,11 @@
     <main class="page-main">
       <div class="page-container">
         <section class="chat-layout" aria-label="Doctor conversations">
+          <span id="conversation-meziane" class="thread-anchor"></span>
+          <span id="conversation-idir" class="thread-anchor"></span>
+          <span id="conversation-khelifi" class="thread-anchor"></span>
+          <span id="conversation-benali" class="thread-anchor"></span>
+
           <aside class="chat-sidebar" aria-label="Doctors list">
             <div class="sidebar-header">
               <h2 class="sidebar-title">Conversations</h2>
@@ -80,8 +85,7 @@
               <li>
                 <a
                   href="#conversation-meziane"
-                  class="conversation-item active"
-                  aria-current="true"
+                  class="conversation-item item-meziane"
                 >
                   <img
                     src="../../assets/images/patient/doctor-pic.avif"
@@ -114,7 +118,10 @@
               </li>
 
               <li>
-                <a href="#conversation-idir" class="conversation-item">
+                <a
+                  href="#conversation-idir"
+                  class="conversation-item item-idir"
+                >
                   <img
                     src="../../assets/images/patient/doctor-pic.avif"
                     alt="Dr. Naima Idir"
@@ -144,7 +151,10 @@
               </li>
 
               <li>
-                <a href="#conversation-khelifi" class="conversation-item">
+                <a
+                  href="#conversation-khelifi"
+                  class="conversation-item item-khelifi"
+                >
                   <img
                     src="../../assets/images/patient/doctor-pic.avif"
                     alt="Dr. Rachid Khelifi"
@@ -175,7 +185,10 @@
               </li>
 
               <li>
-                <a href="#conversation-benali" class="conversation-item">
+                <a
+                  href="#conversation-benali"
+                  class="conversation-item item-benali"
+                >
                   <img
                     src="../../assets/images/patient/doctor-pic.avif"
                     alt="Dr. Karim Benali"
@@ -206,8 +219,7 @@
           </aside>
 
           <section
-            id="conversation-meziane"
-            class="chat-thread"
+            class="chat-thread thread-meziane"
             aria-label="Conversation with Dr. Samira Meziane"
           >
             <div class="thread-header">
@@ -219,9 +231,7 @@
                 />
                 <div class="thread-doctor-info">
                   <h2 class="thread-doctor-name">Dr. Samira Meziane</h2>
-                  <p class="thread-doctor-meta">
-                    Dermatology &middot; Bejaia
-                  </p>
+                  <p class="thread-doctor-meta">Dermatology &middot; Bejaia</p>
                 </div>
               </div>
               <a href="appointments.html" class="btn btn-secondary"
@@ -282,14 +292,216 @@
             </div>
 
             <form action="" method="post" class="chat-composer">
-              <label for="message-input" class="visually-hidden"
+              <label for="message-input-meziane" class="visually-hidden"
                 >Write a message</label
               >
               <input
                 type="text"
-                id="message-input"
+                id="message-input-meziane"
                 name="message"
                 placeholder="Write a message to Dr. Samira Meziane..."
+                class="composer-input"
+                required
+              />
+              <button type="submit" class="btn btn-primary">
+                Send message
+              </button>
+            </form>
+          </section>
+
+          <section
+            class="chat-thread thread-idir"
+            aria-label="Conversation with Dr. Naima Idir"
+          >
+            <div class="thread-header">
+              <div class="thread-doctor">
+                <img
+                  src="../../assets/images/patient/doctor-pic.avif"
+                  alt="Dr. Naima Idir"
+                  class="thread-avatar"
+                />
+                <div class="thread-doctor-info">
+                  <h2 class="thread-doctor-name">Dr. Naima Idir</h2>
+                  <p class="thread-doctor-meta">
+                    Cardiology &middot; Tizi Ouzou
+                  </p>
+                </div>
+              </div>
+              <a href="appointments.html" class="btn btn-secondary"
+                >View appointment</a
+              >
+            </div>
+
+            <div class="chat-messages">
+              <article class="message-row message-sent">
+                <div class="message-bubble">
+                  <p class="message-text">
+                    Good afternoon Dr. Idir, should I fast before my ECG check
+                    on 25-11-2026 at 09:30?
+                  </p>
+                  <time datetime="2026-11-21T15:50" class="message-time"
+                    >21-11-2026 at 15:50</time
+                  >
+                </div>
+              </article>
+
+              <article class="message-row message-received">
+                <div class="message-bubble">
+                  <p class="message-text">
+                    Good afternoon Amine. No fasting is needed for an ECG, just
+                    avoid caffeine two hours beforehand. Your Cardiology
+                    appointment on 25-11-2026 at 09:30 is confirmed.
+                  </p>
+                  <time datetime="2026-11-21T16:20" class="message-time"
+                    >21-11-2026 at 16:20</time
+                  >
+                </div>
+              </article>
+            </div>
+
+            <form action="" method="post" class="chat-composer">
+              <label for="message-input-idir" class="visually-hidden"
+                >Write a message</label
+              >
+              <input
+                type="text"
+                id="message-input-idir"
+                name="message"
+                placeholder="Write a message to Dr. Naima Idir..."
+                class="composer-input"
+                required
+              />
+              <button type="submit" class="btn btn-primary">
+                Send message
+              </button>
+            </form>
+          </section>
+
+          <section
+            class="chat-thread thread-khelifi"
+            aria-label="Conversation with Dr. Rachid Khelifi"
+          >
+            <div class="thread-header">
+              <div class="thread-doctor">
+                <img
+                  src="../../assets/images/patient/doctor-pic.avif"
+                  alt="Dr. Rachid Khelifi"
+                  class="thread-avatar"
+                />
+                <div class="thread-doctor-info">
+                  <h2 class="thread-doctor-name">Dr. Rachid Khelifi</h2>
+                  <p class="thread-doctor-meta">
+                    Cardiology &middot; Tizi Ouzou
+                  </p>
+                </div>
+              </div>
+              <a href="prescriptions.html" class="btn btn-secondary"
+                >View prescription</a
+              >
+            </div>
+
+            <div class="chat-messages">
+              <article class="message-row message-received">
+                <div class="message-bubble">
+                  <p class="message-text">
+                    I have uploaded prescription RX-2026-1118 to your account.
+                    Take Amlodipine 5 mg every morning after breakfast.
+                  </p>
+                  <time datetime="2026-11-18T16:15" class="message-time"
+                    >18-11-2026 at 16:15</time
+                  >
+                </div>
+              </article>
+
+              <article class="message-row message-sent">
+                <div class="message-bubble">
+                  <p class="message-text">
+                    Thank you Dr. Khelifi, I downloaded the PDF from my
+                    prescriptions tab.
+                  </p>
+                  <time datetime="2026-11-18T16:40" class="message-time"
+                    >18-11-2026 at 16:40</time
+                  >
+                </div>
+              </article>
+            </div>
+
+            <form action="" method="post" class="chat-composer">
+              <label for="message-input-khelifi" class="visually-hidden"
+                >Write a message</label
+              >
+              <input
+                type="text"
+                id="message-input-khelifi"
+                name="message"
+                placeholder="Write a message to Dr. Rachid Khelifi..."
+                class="composer-input"
+                required
+              />
+              <button type="submit" class="btn btn-primary">
+                Send message
+              </button>
+            </form>
+          </section>
+
+          <section
+            class="chat-thread thread-benali"
+            aria-label="Conversation with Dr. Karim Benali"
+          >
+            <div class="thread-header">
+              <div class="thread-doctor">
+                <img
+                  src="../../assets/images/patient/doctor-pic.avif"
+                  alt="Dr. Karim Benali"
+                  class="thread-avatar"
+                />
+                <div class="thread-doctor-info">
+                  <h2 class="thread-doctor-name">Dr. Karim Benali</h2>
+                  <p class="thread-doctor-meta">
+                    General Practice &middot; Algiers
+                  </p>
+                </div>
+              </div>
+              <a href="appointments.html" class="btn btn-secondary"
+                >View appointment</a
+              >
+            </div>
+
+            <div class="chat-messages">
+              <article class="message-row message-sent">
+                <div class="message-bubble">
+                  <p class="message-text">
+                    Assalam alaykum Dr. Benali, I completed my routine blood
+                    panel in Algiers and will bring the report on 27-11-2026.
+                  </p>
+                  <time datetime="2026-11-14T10:30" class="message-time"
+                    >14-11-2026 at 10:30</time
+                  >
+                </div>
+              </article>
+
+              <article class="message-row message-received">
+                <div class="message-bubble">
+                  <p class="message-text">
+                    Thank you Amine, we will review your blood work on
+                    27-11-2026 at 14:00.
+                  </p>
+                  <time datetime="2026-11-14T11:05" class="message-time"
+                    >14-11-2026 at 11:05</time
+                  >
+                </div>
+              </article>
+            </div>
+
+            <form action="" method="post" class="chat-composer">
+              <label for="message-input-benali" class="visually-hidden"
+                >Write a message</label
+              >
+              <input
+                type="text"
+                id="message-input-benali"
+                name="message"
+                placeholder="Write a message to Dr. Karim Benali..."
                 class="composer-input"
                 required
               />

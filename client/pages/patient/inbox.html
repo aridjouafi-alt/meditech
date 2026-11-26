@@ -16,14 +16,14 @@
   </head>
   <body>
     <header class="home-header">
-      <div class="header-brand">
+      <a href="dashboard.html" class="header-brand">
         <img
           src="../../assets/icons/tabibi_logo.png"
           alt=""
           class="brand-logo"
         />
         <span class="brand-name">Tabibi</span>
-      </div>
+      </a>
       <nav class="header-nav">
         <a href="find-doctors.html" class="nav-item">Find a Doctor</a>
         <a href="appointments.html" class="nav-item">Appointments</a>
@@ -31,14 +31,14 @@
       </nav>
 
       <div class="header-user-section">
-        <div class="patient-profile">
+        <a href="profile.html" class="patient-profile">
           <img
             src="../../assets/icons/no-profile-picture-icon.svg"
             class="patient-profile-pic"
             alt="patient's profile pic"
           />
           <span class="patient-username">Amine Tafer</span>
-        </div>
+        </a>
         <div class="profile-interaction">
           <a href="profile.html" class="prof-details-lnk">My profile</a>
           <a href="#" class="patient-logout-lnk">Log out</a>
@@ -60,21 +60,27 @@
 
     <main class="page-main">
       <div class="page-container">
+        <span id="unread" class="filter-anchor"></span>
+        <span id="appointments" class="filter-anchor"></span>
+        <span id="prescriptions" class="filter-anchor"></span>
+        <span id="messages" class="filter-anchor"></span>
+
         <nav class="sub-nav" aria-label="Notification categories">
-          <a
-            href="inbox.html"
-            class="sub-nav-link active"
-            aria-current="page"
-            >All</a
+          <a href="inbox.html" class="sub-nav-link tab-all">All</a>
+          <a href="#unread" class="sub-nav-link tab-unread">Unread</a>
+          <a href="#appointments" class="sub-nav-link tab-appointments"
+            >Appointments</a
           >
-          <a href="#unread" class="sub-nav-link">Unread</a>
-          <a href="#appointments" class="sub-nav-link">Appointments</a>
-          <a href="#prescriptions" class="sub-nav-link">Prescriptions</a>
-          <a href="#messages" class="sub-nav-link">Messages</a>
+          <a href="#prescriptions" class="sub-nav-link tab-prescriptions"
+            >Prescriptions</a
+          >
+          <a href="#messages" class="sub-nav-link tab-messages">Messages</a>
         </nav>
 
         <section class="notifications-list" aria-label="Notifications">
-          <article class="card notification-card notification-unread">
+          <article
+            class="card notification-card notification-unread category-appointments"
+          >
             <div class="notification-content">
               <span
                 class="unread-indicator"
@@ -103,7 +109,9 @@
             </div>
           </article>
 
-          <article class="card notification-card notification-unread">
+          <article
+            class="card notification-card notification-unread category-prescriptions"
+          >
             <div class="notification-content">
               <span
                 class="unread-indicator"
@@ -132,7 +140,9 @@
             </div>
           </article>
 
-          <article class="card notification-card notification-unread">
+          <article
+            class="card notification-card notification-unread category-messages"
+          >
             <div class="notification-content">
               <span
                 class="unread-indicator"
@@ -155,11 +165,13 @@
               </div>
             </div>
             <div class="notification-actions">
-              <a href="chat.html" class="btn btn-secondary">Open chat</a>
+              <a href="chat.html#conversation-meziane" class="btn btn-secondary"
+                >Open chat</a
+              >
             </div>
           </article>
 
-          <article class="card notification-card">
+          <article class="card notification-card category-appointments">
             <div class="notification-content">
               <span
                 class="read-indicator"
@@ -188,7 +200,7 @@
             </div>
           </article>
 
-          <article class="card notification-card">
+          <article class="card notification-card category-prescriptions">
             <div class="notification-content">
               <span
                 class="read-indicator"

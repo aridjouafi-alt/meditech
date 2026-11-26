@@ -1,3 +1,40 @@
+.filter-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.tab-all {
+  background-color: var(--color-primary);
+  color: var(--color-cards);
+  border-color: var(--color-primary);
+}
+
+#unread:target ~ .sub-nav .tab-all,
+#appointments:target ~ .sub-nav .tab-all,
+#prescriptions:target ~ .sub-nav .tab-all,
+#messages:target ~ .sub-nav .tab-all {
+  background-color: var(--color-cards);
+  color: var(--color-text);
+  border-color: var(--coler-border);
+}
+
+#unread:target ~ .sub-nav .tab-unread,
+#appointments:target ~ .sub-nav .tab-appointments,
+#prescriptions:target ~ .sub-nav .tab-prescriptions,
+#messages:target ~ .sub-nav .tab-messages {
+  background-color: var(--color-primary);
+  color: var(--color-cards);
+  border-color: var(--color-primary);
+}
+
+#unread:target ~ .notifications-list .notification-card:not(.notification-unread),
+#appointments:target ~ .notifications-list .notification-card:not(.category-appointments),
+#prescriptions:target ~ .notifications-list .notification-card:not(.category-prescriptions),
+#messages:target ~ .notifications-list .notification-card:not(.category-messages) {
+  display: none;
+}
+
 .notifications-list {
   display: flex;
   flex-direction: column;

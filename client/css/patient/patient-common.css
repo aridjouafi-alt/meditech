@@ -30,12 +30,12 @@ p {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #1a8385;
+  background-color: var(--color-bg-header);
   padding: 0 48px;
   height: 76px;
   color: #ffffff;
   font-family: var(--font-body);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow:  var(--shadow);
   flex-wrap: wrap;
 }
 
@@ -46,8 +46,8 @@ p {
 }
 
 .brand-logo {
-  height: 40px;
-  width: auto;
+  height: var(--logo-height);
+  width: var(--logo-width);
   object-fit: contain;
 }
 
@@ -64,7 +64,7 @@ p {
 }
 
 .nav-item {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(color-sidebar-nav);
   text-decoration: none;
   font-weight: 500;
   font-size: 1rem;
@@ -98,7 +98,7 @@ p {
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.2);
   object-fit: cover;
-  border: 2px solid #ffffff;
+  border: var(--border-user-pic)
 }
 
 .patient-username {
@@ -261,7 +261,7 @@ p {
   background-color: var(--color-accent);
   color: var(--color-text);
   border: none;
-  box-shadow: 0 0 5px var(--color-accent);
+  box-shadow: var(--shadow)
 }
 
 .btn-accent:hover {
@@ -272,7 +272,7 @@ p {
 .card {
   background-color: var(--color-cards);
   border-radius: 8px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
   padding: 1.5rem;
   transition:
     transform 0.3s ease,
@@ -376,7 +376,7 @@ p {
 .filter-bar {
   background-color: var(--color-cards);
   border-radius: 8px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
   padding: 1.25rem 1.5rem;
   display: flex;
   flex-wrap: wrap;
@@ -416,7 +416,7 @@ p {
 .filter-input:focus,
 .filter-select:focus {
   outline: none;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  box-shadow:var(--shadow);
 }
 
 :focus-visible {
@@ -500,4 +500,19 @@ footer {
   .card:hover {
     transform: none;
   }
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.patient-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
 }

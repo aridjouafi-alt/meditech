@@ -17,29 +17,30 @@ h3 {
   font-family: var(--font-heading);
   margin: 0;
 }
-/* Desktop Layout */
+
 .home-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #1a8385; 
+  background-color: #1a8385;
   padding: 0 48px;
-  height: 76px; 
+  height: 76px;
   color: #ffffff;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  flex-wrap: wrap; 
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
 }
 
-/* Brand Section */
 .header-brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
+  color: inherit;
 }
 
 .brand-logo {
-  height: 40px; /* Constrains the Tabibi logo size */
+  height: 40px;
   width: auto;
   object-fit: contain;
 }
@@ -50,7 +51,6 @@ h3 {
   letter-spacing: 0.5px;
 }
 
-/* Central Navigation */
 .header-nav {
   display: flex;
   gap: 32px;
@@ -67,14 +67,13 @@ h3 {
   border-bottom: 2px solid transparent;
 }
 
-.nav-item:hover, 
+.nav-item:hover,
 .nav-item.active,
 .nav-item:focus-visible {
   color: #ffffff;
   border-bottom-color: #ffffff;
 }
 
-/* User Section */
 .header-user-section {
   display: flex;
   align-items: center;
@@ -85,15 +84,17 @@ h3 {
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
+  color: inherit;
 }
 
 .patient-profile-pic {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.2); 
+  background-color: rgba(255, 255, 255, 0.2);
   object-fit: cover;
-  border: 2px solid #ffffff;
+  border: var(--border-user-pic);
 }
 
 .patient-username {
@@ -120,14 +121,13 @@ h3 {
 
 .prof-details-lnk:hover,
 .patient-logout-lnk:hover,
-.prof-details-lnk:focus-visible, 
+.prof-details-lnk:focus-visible,
 .patient-logout-lnk:focus-visible {
   opacity: 0.8;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* Mobile Responsive Design (No Hamburger Menu) */
 @media (max-width: 900px) {
   .home-header {
     padding: 12px 20px;
@@ -135,10 +135,9 @@ h3 {
     gap: 16px;
   }
 
-  /* Force the navigation to take full width and move to the bottom row */
   .header-nav {
     flex: 1 1 100%;
-    order: 3; 
+    order: 3;
     justify-content: center;
     gap: 24px;
     padding-top: 12px;
@@ -147,13 +146,13 @@ h3 {
 
   .nav-item {
     font-size: 0.9rem;
+    color: var(color-sidebar-nav);
   }
 
-  /* Hide non-essential text in the top row to save space */
   .brand-name,
   .patient-username,
   .prof-details-lnk {
-    display: none; 
+    display: none;
   }
 
   .header-user-section {
@@ -166,6 +165,7 @@ h3 {
     gap: 12px;
   }
 }
+
 .patient-home {
   padding: 1rem 1.5rem;
   max-width: 75rem;
@@ -178,7 +178,6 @@ h3 {
 }
 
 .subtitle {
-  font-size: medium;
   color: var(--color-text-secondary);
   margin-bottom: 2rem;
 }
@@ -216,22 +215,24 @@ h3 {
   height: 100%;
   padding: 1.4rem 1.5rem;
   flex-direction: column;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
-  box-shadow: 0px 00px 1px rgba(0, 0, 0, 0.5);
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
   transition:
     transform 0.3s ease,
     border 0.3s ease,
     box-shadow 0.3s ease;
   border: 1px solid rgba(0, 0, 0, 0.5);
+  background-color: var(--color-cards);
 }
 
-.service:hover {
+.service:hover,
+.service:focus-visible {
   transform: translateY(-5px);
   border: 1px var(--color-accent) solid;
-  box-shadow:
-    0px 0px 3px var(--color-accent),
-    0 6px 14px rgba(240, 176, 74, 0.25);
+  outline: none;
 }
 .service-name {
   text-decoration: none;
@@ -239,7 +240,7 @@ h3 {
   margin: 0;
   transition: color 0.3s ease;
 }
-.service-name:hover {
+.service:hover .service-name {
   color: var(--color-primary-dark);
 }
 .service-description {
