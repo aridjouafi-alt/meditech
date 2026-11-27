@@ -18,12 +18,3 @@ function clearError(input) {
     errorEl.remove();
   }
 }
-avatarInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (!file.type.startWith("image/")) {
-    showError(avatarInput, "the uploaded file is not an image");
-    return;
-  }
-  clearError(avatarInput);
-});
