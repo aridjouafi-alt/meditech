@@ -10,16 +10,35 @@
     <input type="checkbox" id="menu-toggle">
 
     <header class="blocks">
-        <a href="dashboard.html" class="brand">
-            <img src="../../assets/icons/tabibi_logo.png" alt="">
-            <span class="brand-name">Tabibi</span>
-        </a>
-        <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
+        <div class="header-left">
+            <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
+            <a href="dashboard.html" class="brand">
+                <img src="../../assets/icons/tabibi_logo.png" alt="">
+                <span class="brand-name">Tabibi</span>
+            </a>
+        </div>
+
+        <div class="header-right">
+            <div class="user">
+                <span class="user-pic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="9" r="4.5" fill="currentColor"/><path d="M3 24c0-5 4-8.5 9-8.5s9 3.500 9 8.500z" fill="currentColor"/></svg>
+                </span>
+                <span class="user-name">Admin</span>
+            </div>
+            <a href="settings.html" class="header-link">My profile</a>
+            <a href="../public/login.html" class="header-link">Log out</a>
+        </div>
     </header>
 
+    <section class="hero">
+        <div>
+            <h1>Doctor <span class="accent">requests</span></h1>
+            <p>Review and answer the doctors who asked to join.</p>
+        </div>
+        <a href="dashboard.html" class="btn-accent">Back to dashboard</a>
+    </section>
+
     <main>
-        <h1>Doctor requests</h1>
-        <p class="welcome">Review and answer the doctors who asked to join.</p>
 
         <section class="sec1" aria-label="Requests summary">
             <article class="card1">
@@ -53,7 +72,6 @@
                     <h2 class="card2-label">All requests</h2>
                     <p class="card2-note">Select a doctor to see the full file</p>
                 </div>
-                <a href="dashboard.html" class="btn-link">Back to dashboard</a>
             </div>
 
             <ul class="Doctors-list">
@@ -143,7 +161,7 @@
     </aside>
 
     <footer>
-        <p>&copy; Tabibi</p>
+        <p>&copy; 2026 Tabibi. This platform does not replace emergency care.</p>
     </footer>
 </body>
 </html>
