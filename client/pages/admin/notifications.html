@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts &amp; notifications</title>
+    <link rel="stylesheet" href="../../css/admin.css">
+</head>
+<body>
+    <input type="checkbox" id="menu-toggle">
+
+    <header class="blocks">
+        <a href="dashboard.html" class="brand">
+            <img src="../../assets/icons/tabibi_logo.png" alt="">
+            <span class="brand-name">Tabibi</span>
+        </a>
+        <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
+    </header>
+
+    <main>
+        <h1>Alerts &amp; notifications</h1>
+        <p class="welcome">Important updates that need your attention.</p>
+
+        <section class="sec1" aria-label="Alerts summary">
+            <article class="card1">
+                <p class="card1-label">Total alerts</p>
+                <p class="card1-number">6</p>
+                <p class="card1-note">3 more than yesterday</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Stock</p>
+                <p class="card1-number">2</p>
+                <p class="card1-note">Items running low</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Appointments</p>
+                <p class="card1-number">2</p>
+                <p class="card1-note">Pending confirmation</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Equipment</p>
+                <p class="card1-number">2</p>
+                <p class="card1-note">Maintenance due</p>
+            </article>
+        </section>
+
+        <article class="card2 card2-wide">
+            <div class="card2-head">
+                <div>
+                    <h2 class="card2-label">All alerts</h2>
+                    <p class="card2-note">Latest updates first</p>
+                </div>
+                <a href="dashboard.html" class="btn-link">Back to dashboard</a>
+            </div>
+
+            <ul class="alerts-list">
+                <li class="alert">
+                    <div class="alert-body">
+                        <p>Low stock alert: Paracetamol tablets</p>
+                        <span class="alert-time">Today, 09:15</span>
+                    </div>
+                    <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                </li>
+                <li class="alert">
+                    <div class="alert-body">
+                        <p>3 appointments pending confirmation</p>
+                        <span class="alert-time">Today, 08:40</span>
+                    </div>
+                    <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                </li>
+                <li class="alert">
+                    <div class="alert-body">
+                        <p>Equipment maintenance due: MRI machine</p>
+                        <span class="alert-time">Today, 07:55</span>
+                    </div>
+                    <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                </li>
+                <li class="alert">
+                    <div class="alert-body">
+                        <p>Low stock alert: Surgical gloves</p>
+                        <span class="alert-time">Yesterday, 16:30</span>
+                    </div>
+                    <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                </li>
+                <li class="alert">
+                    <div class="alert-body">
+                        <p>2 appointments pending confirmation</p>
+                        <span class="alert-time">Yesterday, 11:05</span>
+                    </div>
+                    <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                </li>
+                <li class="alert">
+                    <div class="alert-body">
+                        <p>Equipment maintenance due: X-ray machine</p>
+                        <span class="alert-time">Yesterday, 09:20</span>
+                    </div>
+                    <img src="../../assets/icons/exclamation.png" alt="" width="18" height="18">
+                </li>
+            </ul>
+        </article>
+    </main>
+
+    <aside class="sidebar">
+        <nav aria-label="Main">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="doctor-requests.html">Doctor requests</a>
+            <a href="notifications.html" class="active" aria-current="page">Alerts &amp; notifications</a>
+            <a href="settings.html">Settings</a>
+        </nav>
+        <a href="../public/login.html" class="signout">Sign out</a>
+    </aside>
+
+    <footer>
+        <p>&copy; Tabibi</p>
+    </footer>
+</body>
+</html>

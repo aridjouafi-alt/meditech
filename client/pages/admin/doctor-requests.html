@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor requests</title>
+    <link rel="stylesheet" href="../../css/admin.css">
+</head>
+<body>
+    <input type="checkbox" id="menu-toggle">
+
+    <header class="blocks">
+        <a href="dashboard.html" class="brand">
+            <img src="../../assets/icons/tabibi_logo.png" alt="">
+            <span class="brand-name">Tabibi</span>
+        </a>
+        <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
+    </header>
+
+    <main>
+        <h1>Doctor requests</h1>
+        <p class="welcome">Review and answer the doctors who asked to join.</p>
+
+        <section class="sec1" aria-label="Requests summary">
+            <article class="card1">
+                <p class="card1-label">Total requests</p>
+                <p class="card1-number">6</p>
+                <p class="card1-note">2 new today</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Waiting</p>
+                <p class="card1-number">3</p>
+                <p class="card1-note">Need your answer</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Confirmed</p>
+                <p class="card1-number">2</p>
+                <p class="card1-note">Active on the platform</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Rejected</p>
+                <p class="card1-number">1</p>
+                <p class="card1-note">Declined this week</p>
+            </article>
+        </section>
+
+        <article class="card2 card2-wide">
+            <div class="card2-head">
+                <div>
+                    <h2 class="card2-label">All requests</h2>
+                    <p class="card2-note">Select a doctor to see the full file</p>
+                </div>
+                <a href="dashboard.html" class="btn-link">Back to dashboard</a>
+            </div>
+
+            <ul class="Doctors-list">
+                <li class="Doctors">
+                    <div class="doctor-row">
+                        <div class="person">
+                            <p class="name"><a href="doctorA.html">Dr. Robert Brown</a></p>
+                            <p class="spec">Cardiology</p>
+                        </div>
+                        <span class="status status-confirmed">Confirmed</span>
+                    </div>
+                </li>
+
+                <li class="Doctors">
+                    <div class="doctor-row">
+                        <div class="person">
+                            <p class="name"><a href="doctorB.html">Dr. Swati Jain</a></p>
+                            <p class="spec">Cardiology</p>
+                        </div>
+                        <span class="status status-rejected">Rejected</span>
+                    </div>
+                </li>
+
+                <li class="Doctors">
+                    <div class="doctor-row">
+                        <div class="person">
+                            <p class="name"><a href="doctorC.html">Dr. Youth Patel</a></p>
+                            <p class="spec">Cardiology</p>
+                        </div>
+                        <span class="status status-waiting">Waiting</span>
+                        <div class="request-actions">
+                            <button type="button" class="btn btn-accept">Accept</button>
+                            <button type="button" class="btn btn-reject">Reject</button>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="Doctors">
+                    <div class="doctor-row">
+                        <div class="person">
+                            <p class="name"><a href="doctorD.html">Dr. Maxim Krestover</a></p>
+                            <p class="spec">Cardiology</p>
+                        </div>
+                        <span class="status status-waiting">Waiting</span>
+                        <div class="request-actions">
+                            <button type="button" class="btn btn-accept">Accept</button>
+                            <button type="button" class="btn btn-reject">Reject</button>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="Doctors">
+                    <div class="doctor-row">
+                        <div class="person">
+                            <p class="name"><a href="doctorE.html">Dr. Amina Benali</a></p>
+                            <p class="spec">Pediatrics</p>
+                        </div>
+                        <span class="status status-waiting">Waiting</span>
+                        <div class="request-actions">
+                            <button type="button" class="btn btn-accept">Accept</button>
+                            <button type="button" class="btn btn-reject">Reject</button>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="Doctors">
+                    <div class="doctor-row">
+                        <div class="person">
+                            <p class="name"><a href="doctorF.html">Dr. Karim Messaoudi</a></p>
+                            <p class="spec">Neurology</p>
+                        </div>
+                        <span class="status status-confirmed">Confirmed</span>
+                    </div>
+                </li>
+            </ul>
+        </article>
+    </main>
+
+    <aside class="sidebar">
+        <nav aria-label="Main">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="doctor-requests.html" class="active" aria-current="page">Doctor requests</a>
+            <a href="notifications.html">Alerts &amp; notifications</a>
+            <a href="settings.html">Settings</a>
+        </nav>
+        <a href="../public/login.html" class="signout">Sign out</a>
+    </aside>
+
+    <footer>
+        <p>&copy; Tabibi</p>
+    </footer>
+</body>
+</html>
