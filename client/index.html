@@ -6,15 +6,45 @@
     <title>Tabibi</title>
 
     <link rel="stylesheet" href="css/public.css">
+    <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+  /* Sign-in section: the rectangle fills the view under the header */
+  #sign_in.auth-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    padding: calc(var(--header-h, 5rem) + 1rem) 5% 1.5rem;
+  }
+  #sign_in .auth-panel {
+    min-height: calc(100vh - var(--header-h, 5rem) - 2.5rem);
+    padding: clamp(1.25rem, 4.5vh, 3.75rem) 5%;
+  }
+  #sign_in .auth-card {
+    padding: clamp(1rem, 3vh, 1.875rem) 1.875rem;
+  }
+  #sign_in .auth-card .auth-sub {
+    margin-bottom: clamp(0.75rem, 2.2vh, 1.5rem);
+  }
+  #sign_in .auth-card input {
+height: 3.25rem;
+margin-bottom: 1.125rem;
+  }
+  #sign_in .forgot {
+    margin-bottom: clamp(0.6rem, 2vh, 1.25rem);
+  }
+  #sign_in .auth-questions {
+    margin-top: clamp(0.75rem, 2.2vh, 1.5rem);
+    padding-top: clamp(0.5rem, 1.5vh, 1rem);
+  }
+</style>
 </head>
-<body>
+<body data-base="">
 
     <header>
-        <div class="logo">
+        <a class="logo" href="#home">
             <img src="assets/icons/tabibi_logo.png" alt="Tabibi logo">
-       
-        </div>
+        </a>
 
         <nav>
             <a href="#home">Home</a>
@@ -33,99 +63,66 @@
                 <a href="#sign_in" class="home-btn">Join Us</a>
             </div>
 
-            <img src="assets/images/doctor_home_img.png" alt="home picture">
+            <img src="assets/images/doctor.png" alt="Smiling doctor">
         </section>
 
+        <section id="sign_in" class="auth-page">
+            <div class="auth-panel">
 
-<section id="sign_in">
-    <div class="sign_in-container">
+                <!-- Left side: promotional text -->
+                <div class="auth-text">
+                    <h2>Your health journey<br>starts here</h2>
+                    <p>Sign in to book appointments, follow your doctors, and keep your medical information organized.</p>
+                </div>
 
-        <!-- Left side: promotional text -->
-        <div class="sign_in-text">
-            <h2>Your health journey<br>starts here</h2>
-            <p>Create your account to book appointments, follow your doctors, and keep your medical information organized.</p>
-        </div>
+                <!-- Right side: patient sign-in form -->
+                <div class="auth-card">
+                    <h2 class="auth-title">Welcome back</h2>
+                    <p class="auth-sub">Sign in to manage your appointments.</p>
 
-        <!-- Right side: sign-in form -->
-        <div class="sign_in-form" id="sign_in-form">
-            <h3>Create your account</h3>
+                    <form id="login-form" data-form="login" data-role="patient" action="#" method="post">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" autocomplete="email" required>
 
-            <form>
-                <div class="name-fields">
-                    <div class="form-group">
-                        <label for="first-name">First name</label>
-                        <input type="text" id="first-name" placeholder="First name" required>
-                    </div>
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" autocomplete="current-password" required>
+                        <a class="forgot" href="pages/public/forgot-password.html">Forgot password?</a>
 
-                    <div class="form-group">
-                        <label for="last-name">Last name</label>
-                        <input type="text" id="last-name" placeholder="Last name" required>
+                        <button type="submit">Sign in</button>
+                    </form>
+
+                    <div class="auth-questions">
+                        <p class="auth-switch">New patient? <a href="pages/public/signup.html">Create an account</a></p>
+                        <p class="auth-switch">A doctor? <a href="pages/public/doctor-login.html">Join us</a></p>
                     </div>
                 </div>
 
-                <label for="email">Email</label>
-                <input type="email" id="email" placeholder="you@example.com" required>
-
-                <label for="password">Password</label>
-                <input type="password" id="password" placeholder="Create a password" required>
-
-                <button type="submit">Create account</button>
-
-                <p class="doctor-link">
-                    Are you a doctor?
-                    <a href="#doctor-registration">Join us here</a>
-                </p>
-            </form>
-        </div>
-
-    </div>
-</section>
+            </div>
+        </section>
 
         <section id="announcement">
             <h2>Latest Announcements</h2>
 
-            <div class="announcements-container">
-                <div class="announcement-card">
-                    <img class="announcement-img" src="assets/images/pink.jpg" alt="announcement image">
-                    <h3>Pink October: Breast Cancer Awareness Session</h3>
-                    <p>Dr Ichrak Ouafi / Ibn Khaldoun Hall</p>
-                    <p>Thursday, 24 October 2026, 10:00 AM–12:00 PM</p>
-                </div>
-
-                <div class="announcement-card">
-                    <img class="announcement-img" src="assets/images/diabete.jpg" alt="announcement image">
-                    <h3>Free Diabetes Awareness Session</h3>
-                    <p>Dr Roua Ouafi / Centre Culturel Mustapha Kateb</p>
-                    <p>Thursday, 24 December 2026, 10:00 AM–12:00 PM</p>
-                </div>
-                <div class="announcement-card">
-                    <img class="announcement-img" src="assets/images/pink.jpg" alt="announcement image">
-                    <h3>Pink October: Breast Cancer Awareness Session</h3>
-                    <p>Dr Ichrak Ouafi / Ibn Khaldoun Hall</p>
-                    <p>Thursday, 24 October 2026, 10:00 AM–12:00 PM</p>
-                </div>
-                <div class="announcement-card">
-                    <img class="announcement-img" src="assets/images/pink.jpg" alt="announcement image">
-                    <h3>Pink October: Breast Cancer Awareness Session</h3>
-                    <p>Dr Ichrak Ouafi / Ibn Khaldoun Hall</p>
-                    <p>Thursday, 24 October 2026, 10:00 AM–12:00 PM</p>
-                </div>
-            </div>
+            <!-- Cards are built by js/announcements.js from the list in js/data.js -->
+            <div class="announcements-container" aria-live="polite"></div>
         </section>
 
         <section id="contact">
             <h2>Contact Us</h2>
 
-            <p>Have a question, need assistance, or want to learn more about our services? We're here to help.</p>
+            <p>Have a question, need assistance, or want to learn more about our services? We’re here to help.</p>
 
             <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=aridj.ouafi@ensia.edu.dz" class="contact-btn" target="_blank" rel="noopener noreferrer">Send Us an Email</a>
 
             <footer>
-                <p>&copy; 2026 Meditech. All rights reserved.</p>
+                <p>&copy; 2026 Tabibi.This platform does not replace emergency care.</p>
             </footer>
         </section>
 
     </main>
 
+    <script src="js/public/data.js"></script>
+    <script src="js/public/announcement.js"></script>
+    <script src="js/public/auth.js"></script>
 </body>
 </html>

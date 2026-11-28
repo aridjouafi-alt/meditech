@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabibi: register as a doctor</title>
+  <link rel="stylesheet" href="../../css/public.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+  /* Same input size on every auth page, whatever the window height or scrolling */
+  .auth-card input,
+  .auth-card select {
+    height: 3.25rem;
+    margin-bottom: 1.125rem;
+  }
+  .auth-card input[type="file"] {
+    height: auto;
+  }
+  .auth-card .auth-sub {
+    margin-bottom: 1.25rem;
+  }
+  .field-error {
+    margin-top: -0.9rem;
+  }
+</style>
+</head>
+<body data-base="../../">
+
+  <header>
+    <a class="logo" href="../../index.html#home">
+      <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi logo">
+      <span class="brand-name">Tabibi</span>
+    </a>
+
+    <nav>
+      <a href="../../index.html#home">Home</a>
+      <a href="../../index.html#sign_in" class="active">Sign in</a>
+      <a href="../../index.html#announcement">Announcement</a>
+      <a href="../../index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-panel">
+
+      <!-- Left side: promotional text -->
+      <div class="auth-text">
+        <h2>Join our<br>medical team</h2>
+        <p>Register and upload your documents. Once we verify your license, you can start receiving patients.</p>
+      </div>
+
+      <!-- Right side: form card -->
+      <div class="auth-card">
+        <h1 class="auth-title">Register as a doctor</h1>
+        <p class="auth-sub">Your account is activated after we verify your license.</p>
+
+        <form id="doctor-signup-form" data-form="doctor-signup" action="#" method="post" enctype="multipart/form-data">
+          <div class="name-fields">
+            <div class="form-group">
+              <label for="first">First name</label>
+              <input type="text" id="first" name="first_name" autocomplete="given-name"
+                     required minlength="2" pattern="[\p{L}' \-]+"
+                     data-pattern-message="Use letters only.">
+            </div>
+            <div class="form-group">
+              <label for="last">Last name</label>
+              <input type="text" id="last" name="last_name" autocomplete="family-name"
+                     required minlength="2" pattern="[\p{L}' \-]+"
+                     data-pattern-message="Use letters only.">
+            </div>
+          </div>
+
+          <!-- Options are added by js/auth.js from SPECIALTIES in js/data.js -->
+          <label for="specialty">Specialty</label>
+          <select id="specialty" name="specialty" required>
+            <option value="" disabled selected>Choose a specialty</option>
+          </select>
+
+          <label for="license">Medical license number</label>
+          <input type="text" id="license" name="license_number" required
+                 pattern="[A-Za-z0-9\-]{4,20}"
+                 data-pattern-message="Use 4 to 20 letters, digits or hyphens.">
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password"
+                 required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}"
+                 data-pattern-message="Use at least one letter and one number.">
+
+          <fieldset class="docs">
+            <legend>Verification documents</legend>
+            <p class="docs-note">PDF, JPG or PNG, up to 5 MB each.</p>
+
+            <label for="license_file">Medical license</label>
+            <input type="file" id="license_file" name="license_file" accept=".pdf,.jpg,.jpeg,.png" required>
+
+            <label for="diploma_file">Medical degree or diploma</label>
+            <input type="file" id="diploma_file" name="diploma_file" accept=".pdf,.jpg,.jpeg,.png" required>
+
+            <label for="id_file">National ID or passport</label>
+            <input type="file" id="id_file" name="id_file" accept=".pdf,.jpg,.jpeg,.png" required>
+
+            <label for="other_files">Other certificates (optional)</label>
+            <input type="file" id="other_files" name="other_files" accept=".pdf,.jpg,.jpeg,.png" multiple>
+          </fieldset>
+
+          <button type="submit">Send registration</button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../../js/public/data.js"></script>
+  <script src="../../js/public/auth.js"></script>
+</body>
+</html>

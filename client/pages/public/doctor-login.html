@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabibi: doctor sign in</title>
+  <link rel="stylesheet" href="../../css/public.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+  /* Doctor sign in: the rectangle fills the view under the header */
+  main.auth-page {
+    min-height: 100vh;
+    padding: calc(var(--header-h, 5rem) + 1rem) 5% 1.5rem;
+  }
+  main.auth-page .auth-panel {
+    min-height: calc(100vh - var(--header-h, 5rem) - 2.5rem);
+    padding: clamp(1.25rem, 4.5vh, 3.75rem) 5%;
+  }
+  main.auth-page .auth-card {
+    padding: clamp(1rem, 3vh, 1.875rem) 1.875rem;
+  }
+  main.auth-page .auth-card .auth-sub {
+    margin-bottom: clamp(0.75rem, 2.2vh, 1.5rem);
+  }
+  main.auth-page .auth-card input {
+height: 3.25rem;
+margin-bottom: 1.125rem;
+  }
+  main.auth-page .forgot {
+    margin-bottom: clamp(0.6rem, 2vh, 1.25rem);
+  }
+  main.auth-page .auth-questions {
+    margin-top: clamp(0.75rem, 2.2vh, 1.5rem);
+    padding-top: clamp(0.5rem, 1.5vh, 1rem);
+  }
+
+  /* On tablets and phones the panel is only as tall as its content */
+  @media (max-width: 56.25em) {
+    main.auth-page .auth-panel { min-height: 0; }
+  }
+</style>
+</head>
+<body data-base="../../">
+
+  <header>
+    <a class="logo" href="../../index.html#home">
+      <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi logo">
+      <span class="brand-name">Tabibi</span>
+    </a>
+
+    <nav>
+      <a href="../../index.html#home">Home</a>
+      <a href="../../index.html#sign_in" class="active">Sign in</a>
+      <a href="../../index.html#announcement">Announcement</a>
+      <a href="../../index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-panel">
+
+      <!-- Left side: promotional text -->
+      <div class="auth-text">
+        <h2>Welcome back,<br>doctor</h2>
+        <p>Manage your schedule, review patient requests, and keep your patients’ information in one place.</p>
+      </div>
+
+      <!-- Right side: form card -->
+      <div class="auth-card">
+        <h1 class="auth-title">Doctor sign in</h1>
+        <p class="auth-sub">Access your schedule and patient requests.</p>
+
+        <form id="doctor-login-form" data-form="login" data-role="doctor" action="#" method="post">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <a class="forgot" href="forgot-password.html?role=doctor">Forgot password?</a>
+
+          <button type="submit">Sign in</button>
+        </form>
+
+        <div class="auth-questions">
+          <p class="auth-switch">New doctor? <a href="doctor-signup.html">Register and join us</a></p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../../js/public/data.js"></script>
+  <script src="../../js/public/auth.js"></script>
+</body>
+</html>

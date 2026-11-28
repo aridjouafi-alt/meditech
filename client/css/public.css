@@ -1,14 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap');
+/* public.css: header, landing page sections, footer. Auth styles are in auth.css.
 
+   Units (1rem = 16px by default):
+   rem  -> font sizes, spacing, widths, radii
+   em   -> button padding (scales with the button's own font size)
+   px   -> only 1-3px borders, outlines and focus rings
+   Media queries use em (56.25em = 900px, 40em = 640px). */
 
-* {
-    box-sizing: border-box;
+:root {
+  /*links buttons ....*/
+  --color-primary: #147d80; /*for h1,h2,...Sections in the side bar before focusing...*/
+  --color-accent: #f0b04a; /*special color*/
+  --color-primary-light: #e6f2f2; /* hovering light backgrounds*/
+  --color-primary-dark: #0f6063; /* when hovering an item with primary*/
+  /*text colors*/
+  --color-text: #14323b;/*main text color for paragraphs*/
+  --color-text-secondary: #5b717a; /*for footers..etc*/
+  --color-text-on-primary: #ffffff; /*text on teal backgrounds (header, buttons)*/
+  /*bg*/
+  --color-bg: #fbfdfd; /*the page*/
+  --color-cards: #ffffff;
+  --color-bg-header: #1a8385;
+  /*cards*/
+  --borders: 1px solid rgba(0, 0, 0, 0.5);  /*size(1px)+color(rgba(0,0,0,0.5))+type(solid)*/
+  --shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+  /*fonts*/
+  --font-heading: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-size-sidebar: 1.3rem;
+  --font-size-footer: 0.8125rem;
+  /*sizing*/
+  --radius: 0.75rem;
+  --logo-height: 3.5rem;
+  --logo-width: auto;
+  --header-h: 5rem; /* height of the fixed header: sections use it to stay clear of it */
+  --border-user-pic : 2px solid #ffffff;
 }
+
+*, *::before, *::after { box-sizing: border-box; }
 
 html {
     scroll-behavior: smooth;
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
     scrollbar-width: none;
 }
 
@@ -19,14 +53,20 @@ html::-webkit-scrollbar {
 body {
     margin: 0;
     padding: 0;
-    font-family: "Poppins", sans-serif;
-    color: #122c35;
-    background-color: #E1F1F0;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    color: var(--color-primary);
 }
 
 a {
     transition: 0.3s;
 }
+
 
 /* ==================== HEADER ==================== */
 
@@ -35,36 +75,69 @@ header {
     top: 0;
     left: 0;
     width: 100%;
+    min-height: var(--header-h);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 15px 9%;
-    background-color: #E1F1F0;
+    padding: 0.75rem 9%;
+    background-color: var(--color-bg-header);
     z-index: 1000;
+    box-shadow: var(--shadow);
+    border-radius: 0 0 1% 1%;
+}
+
+/* Logo (kept white) + the word "Tabibi" next to it */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
 }
 
 .logo img {
-    width: 100px;
-    height: 100px;
+    height: var(--logo-height);
+    width: var(--logo-width);
+    max-width: 6rem;
     object-fit: contain;
-    margin: -25px 0;
+    filter: brightness(0) invert(1); /* turns a dark logo white */
+}
+
+.brand-name {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-on-primary);
 }
 
 nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 30px;
+    gap: 1.875rem;
 }
 
 nav a {
-    color: #0e5f5d;
+    font-family: var(--font-heading);
+    color: var(--color-text-on-primary);
     text-decoration: none;
     font-weight: 500;
+    padding: 0.5rem 0.25rem;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
 }
 
-nav a:hover {
-    color: #FB829D;
+nav a:hover,
+nav a.active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+}
+
+nav a:focus-visible,
+.home-btn:focus-visible,
+.contact-btn:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
 }
 
 /* ==================== SECTIONS ==================== */
@@ -72,13 +145,11 @@ nav a:hover {
 section {
     position: relative;
     min-height: 100vh;
-    height: 100vh;
     scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 100px 10% 70px;
-    overflow: hidden;
+    padding: calc(var(--header-h) + 1.5rem) 10% 4.375rem;
 }
 
 /* ==================== HOME ==================== */
@@ -87,185 +158,71 @@ section {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
 }
 
 #home h1 {
-    font-family: "Poppins", sans-serif;
-    font-size: 53px;
-    padding-top: 90px;
+    font-family: var(--font-heading);
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    line-height: 1.15;
+    margin: 0;
 }
 
 #home p {
-    font-size: 22px;
-    color: #204e5d;
-    width: 550px;
-    margin: 35px 0;
+    font-family: var(--font-body);
+    font-size: 1.375rem;
+    color: var(--color-text);
+    width: 34.375rem;
+    max-width: 100%;
+    margin: 1.5rem 0 2rem;
 }
 
 #home img {
     position: absolute;
-    right: 100px;
-    width: 550px;
+    right: 6.25rem;
+    bottom: 2rem;
+    width: 34.375rem;
+    height: 34.375rem;
     object-fit: cover;
-    height: 550px;
 }
 
-#home > div:last-child {
-    margin-left: 50px;
-}
-
+/* Main call to action: accent color so it stands out from the teal header */
 .home-btn {
     display: inline-block;
-    padding: 12px 30px;
-    background-color: #0e5f5d;
-    color: #FFFFFF;
+    padding: 0.7em 1.75em;
+    background-color: var(--color-accent);
+    color: var(--color-text);
     text-decoration: none;
-    font-size: 17px;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
     font-weight: 600;
-    border-radius: 30px;
-    transition: 0.3s;
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, filter 0.15s;
 }
 
 .home-btn:hover {
-    background-color: #FB829D;
-    transform: translateY(-3px);
+    filter: brightness(0.95);
+    transform: translateY(-2px);
 }
 
-/* ==================== SIGN IN ==================== */
-
-#sign_in {
-    background-color: #207C78;
-    border-radius: 35px;
-    margin: 10px;
-    margin-top: 55px;
-    height: 80vh;
-    padding: 40px 5% 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: left;
-    transform: translateY(15px);
-}
-
-.sign_in-container {
-    width: 100%;
-    height: 500px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 60px;
-}
-
-.sign_in-text {
-    flex: 1;
-    color: white;
-}
-
-.sign_in-text h2 {
-    font-family: "Poppins", sans-serif;
-    font-size: 43px;
-    line-height: 1.2;
-    margin: 0 0 20px;
-}
-
-.sign_in-text p {
-    font-family: "Inter", sans-serif;
-    font-size: 20px;
-    line-height: 1.6;
-    max-width: 480px;
-    margin-bottom: 28px;
-    color: #E1F1F0;
-}
-
-.sign_in-form {
-    width: 400px;
-    flex-shrink: 0;
-    padding: 30px;
-    background-color: white;
-    border-radius: 25px;
-}
-
-.sign_in-form h3 {
-    margin: 0 0 24px;
-    font-size: 23px;
-    color: #122c35;
-}
-
-.sign_in-form form {
-    display: flex;
-    flex-direction: column;
-}
-
-.sign_in-form label {
-    margin-bottom: 6px;
-    font-size: 15px;
-    font-weight: 500;
-}
-
-.sign_in-form input {
-    width: 100%;
-    height: 60px;
-    padding: 0 15px;
-    margin-bottom: 20px;
-    border: 1px solid #D2E6E5;
-    border-radius: 16px;
-    background-color: #F1F7F7;
-    font-family: "Inter", sans-serif;
-    font-size: 16px;
-    outline: none;
-}
-
-.sign_in-form input:focus {
-    border-color: #207C78;
-}
-
-.name-fields {
-    display: flex;
-    gap: 15px;
-}
-
-.form-group {
-    flex: 1;
-    min-width: 0;
-}
-
-.form-group input {
-    width: 100%;
-}
-
-.sign_in-form button {
-    width: 100%;
-    padding: 18px;
-    border: none;
-    border-radius: 40px;
-    background-color: #40322D;
-    color: white;
-    font-family: "Poppins", sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.sign_in-form button:hover {
-    background-color: #df8804;
-}
-
-.doctor-link {
-    margin: 18px 0 0;
-    text-align: center;
-    font-size: 13px;
-    color: #647579;
-}
-
-.doctor-link a {
-    color: #207C78;
-    font-weight: 700;
+/* Secondary (outline) button: use for less important actions */
+.btn-secondary {
+    display: inline-block;
+    padding: 0.75em 1.875em;
+    background: transparent;
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-weight: 600;
     text-decoration: none;
 }
 
-.doctor-link a:hover {
-    text-decoration: underline;
+.btn-secondary:hover {
+    background: var(--color-primary-light);
+    color: var(--color-primary-dark);
 }
 
 /* ==================== ANNOUNCEMENTS ==================== */
@@ -273,128 +230,174 @@ section {
 #announcement {
     text-align: center;
     justify-content: center;
-    gap: 20px;
+    gap: 1.25rem;
 }
 
 #announcement h2 {
     position: relative;
     display: inline-block;
-    font-size: 40px;
-    margin: 0 0 20px;
+    align-self: center;
+    font-size: 2.5rem;
+    margin: 0 0 1.25rem;
     flex-shrink: 0;
 }
 
 #announcement h2::after {
     content: "";
     display: block;
-    width: 65px;
+    width: 4rem;
     height: 3px;
-    background-color: #122c35;
-    margin: 12px auto 0;
+    background-color: var(--color-accent);
+    margin: 0.75rem auto 0;
     border-radius: 2px;
 }
 
 .announcements-container {
     width: 100%;
-    max-width: 1000px;
-    height: 600px;
+    max-width: 62.5rem;
+    max-height: min(37.5rem, 70vh);
     margin: 0 auto;
     overflow-y: auto;
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
-    gap: 15px;
-    padding: 5px 15px 15px 5px;
+    gap: 0.9375rem;
+    padding: 0.3125rem 0.9375rem 0.9375rem 0.3125rem;
 }
 
 .announcement-card {
     width: 100%;
-    height: 160px;
+    min-height: 10rem;
     flex-shrink: 0;
     margin: 0;
-    padding: 15px;
-    border-radius: 12px;
-    background-color: white;
-    border-left: 5px solid #122c35;
+    padding: 0.9375rem;
+    border-radius: var(--radius);
+    background-color: var(--color-cards);
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--color-primary-dark);
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 20px;
+    gap: 1.25rem;
     text-align: left;
+    color: var(--color-text);
     transition: transform 0.3s, box-shadow 0.3s;
 }
 
+.announcement-card.is-past {
+    border-left-color: var(--color-text-secondary);
+    opacity: 0.8;
+}
+
 .announcement-img {
-    width: 200px;
-    height: 140px;
+    width: 12.5rem;
+    height: 8.75rem;
     flex-shrink: 0;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 0.5rem;
+}
+
+.announcement-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.announcement-body h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+
+.announcement-body p {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+    color: var(--color-text);
+}
+
+.announcement-tag {
+    display: inline-block;
+    margin-bottom: 0.375rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background-color: var(--color-primary-light);
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.announcement-empty {
+    margin: 2rem 0;
+    color: var(--color-text-secondary);
 }
 
 .announcement-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(18, 44, 53, 0.12);
+    box-shadow: 0 0.5rem 1.25rem rgba(20, 50, 59, 0.18);
 }
 
 .announcements-container::-webkit-scrollbar {
-    width: 8px;
+    width: 0.5rem;
 }
 
 .announcements-container::-webkit-scrollbar-thumb {
-    background-color: #0e5f5d;
-    border-radius: 10px;
+    background-color: var(--color-primary);
+    border-radius: 0.625rem;
 }
 
 .announcements-container::-webkit-scrollbar-track {
-    background-color: #cce3e1;
-    border-radius: 10px;
+    background-color: var(--color-primary-light);
+    border-radius: 0.625rem;
 }
 
 /* ==================== CONTACT ==================== */
 
 #contact {
     text-align: center;
-    padding-bottom: 150px;
+    padding-bottom: 9.375rem;
 }
 
 #contact h2 {
     position: relative;
     display: inline-block;
-    font-size: 40px;
-    margin-bottom: 20px;
+    align-self: center;
+    font-size: 2.5rem;
+    margin-bottom: 1.25rem;
 }
 
 #contact h2::after {
     content: "";
     display: block;
-    width: 65px;
+    width: 4rem;
     height: 3px;
-    background-color: #122c35;
-    margin: 12px auto 0;
+    background-color: var(--color-accent);
+    margin: 0.75rem auto 0;
     border-radius: 2px;
 }
 
 #contact p {
-    color: #204e5d;
-    font-size: 17px;
-    margin-bottom: 30px;
+    color: var(--color-text);
+    font-size: 1.0625rem;
+    margin-bottom: 1.875rem;
 }
 
+/* Same look as the Sign in button (accent color, bold, rounded) */
 .contact-btn {
     display: inline-block;
-    padding: 12px 28px;
-    background-color: #122c35;
-    color: #FFFFFF;
+    align-self: center;
+    padding: 1em 2.5em;
+    background-color: var(--color-accent);
+    color: var(--color-text);
     text-decoration: none;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: 0.3s;
+    border-radius: 2.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+    transition: transform 0.15s, filter 0.15s;
 }
 
 .contact-btn:hover {
-    background-color: #df8804;
-    transform: translateY(-3px);
+    filter: brightness(0.95);
+    transform: translateY(-2px);
 }
 
 /* ==================== FOOTER ==================== */
@@ -402,88 +405,114 @@ section {
 section footer {
     position: absolute;
     bottom: 0;
-    left: 10%;
-    right: 10%;
-    padding: 15px 0;
+    left: 1.5rem;
+    right: 1.5rem;
+    padding: 1rem 0 1.25rem;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    background-color: #E1F1F0;
-    border-top: 1px solid #E1F1F0;
+    justify-content: center;
+    text-align: center;
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-primary-light);
 }
 
 section footer p {
     margin: 0;
-    color: #204e5d;
-    font-size: 14px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-footer);
 }
 
-/* ==================== RESPONSIVE DESIGN ==================== */
 
-@media (max-width: 768px) {
+/* ==================== RESPONSIVE ==================== */
 
+/* Tablets and small laptops (up to 1024px) */
+@media (max-width: 64em) {
+    #home img {
+        width: 24rem;
+        height: 24rem;
+        right: 3rem;
+    }
+}
+
+/* Tablets in portrait (up to 900px): the hero stacks */
+@media (max-width: 56.25em) {
     header {
-        padding: 15px 5%;
-    }
-
-    nav {
-        gap: 12px;
-    }
-
-    nav a {
-        font-size: 13px;
-    }
-
-    section {
-        height: 100vh;
-        min-height: 100vh;
-        padding: 90px 5% 60px;
+        padding: 0.75rem 5%;
     }
 
     #home {
         flex-direction: column;
         justify-content: center;
         text-align: center;
-    }
-
-    #home > div:last-child {
-        margin-left: 0;
-        margin-top: 30px;
-    }
-
-    #home img {
-        width: 230px;
-        height: 230px;
-    }
-
-    #home h1 {
-        font-size: 38px;
+        gap: 1.5rem;
     }
 
     #home p {
-        font-size: 16px;
+        width: 100%;
+        margin-inline: auto;
     }
 
-    #sign_in h2,
+    #home img {
+        position: static;
+        width: min(20rem, 80%);
+        height: auto;
+    }
+}
+
+/* Phones (up to 640px): the header takes two rows (logo, then links) */
+@media (max-width: 40em) {
+    :root {
+        --header-h: 6.75rem;
+        --logo-height: 2.75rem;
+    }
+
+    section {
+        padding-inline: 6%;
+    }
+
+    header {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 1rem;
+        padding: 0.5rem 5%;
+    }
+
+    .brand-name {
+        font-size: 1.25rem;
+    }
+
+    nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    nav a {
+        padding: 0.4rem 0.1rem;
+        font-size: 0.875rem;
+    }
+
+    #home p {
+        font-size: 1.125rem;
+    }
+
     #announcement h2,
     #contact h2 {
-        font-size: 32px;
+        font-size: 2rem;
     }
 
     .announcement-card {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .announcement-img {
         width: 100%;
-        height: auto;
-        min-height: 150px;
+        height: 10rem;
     }
 
-    section footer {
-        left: 5%;
-        right: 5%;
-        padding: 6px 0;
-        font-size: 12px;
-    }
-
-    section footer p {
-        font-size: 12px;
+    #contact {
+        padding-bottom: 7rem;
     }
 }
