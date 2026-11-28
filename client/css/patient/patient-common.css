@@ -650,3 +650,30 @@ footer {
     transform: none;
   }
 }
+/*js classes*/
+.input-error {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2;
+}
+
+.input-error:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: #dc2626;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.save-notice {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 12px;
+  color: #16a34a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

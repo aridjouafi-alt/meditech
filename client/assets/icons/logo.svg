@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 64" width="230" height="64" role="img" aria-label="MediTech logo">
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="#2a7f82"/>
-  <rect x="28" y="14" width="8" height="36" rx="2" fill="#ffffff"/>
-  <rect x="14" y="28" width="36" height="8" rx="2" fill="#ffffff"/>
-  <text x="72" y="42" font-family="system-ui, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#17324d">Medi<tspan fill="#2a7f82">Tech</tspan></text>
-</svg>

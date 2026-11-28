@@ -175,16 +175,3 @@
     align-items: stretch;
   }
 }
-/* errors classes*/
-.input-error{
-  border: 1px solid #FF0000;
-}
-.input-error:focus
-{
-  border: 1px solid #FF0000;
-  outline: none;
-  box-shadow: var(--shadow);
-}
-.field-error{
-  color: #FF0000;
-}
