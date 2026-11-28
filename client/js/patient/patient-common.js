@@ -18,3 +18,30 @@ function clearError(input) {
     errorEl.remove();
   }
 }
+function showSaveNotice(form, message) {
+  const actions = form.querySelector(".form-actions");
+  if (!actions) return;
+  let notice = actions.querySelector(".save-notice");
+  if (!notice) {
+    notice = document.createElement("span");
+    notice.classList.add("save-notice");
+    actions.append(notice);
+  }
+  notice.textContent = message;
+  clearTimeout(notice.timeId);
+  notice.timeId = setTimeout(() => notice.remove(), 3000);
+}
+function fillWilayas() {
+  const selects = document.querySelectorAll("#profile-wilaya, #wilaya");
+  if (!selects) return;
+  selects.forEach((select) => {
+    if(!select) return;
+    wilayas.forEach(({ code, name }) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = `${code} - ${name}`;
+      select.append(option);
+    });
+  });
+}
+fillWilayas();
