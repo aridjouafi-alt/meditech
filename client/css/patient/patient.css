@@ -1,17 +1,30 @@
 :root {
   /*links buttons ....*/
-  --color-primary: #147d80;
-  --color-accent: #f0b04a;
-  --color-primary-light: #e6f2f2;
-  --color-primary-dark: #0f6063;
+  --color-primary: #147d80; /*for h1,h2,...*/
+  
+  --color-accent: #f0b04a; /*special color*/
+  --color-primary-light: #e6f2f2; /* hovering light backgrounds*/
+  --color-primary-dark: #0f6063; /* when hovering an item with primary*/
   /*text colors*/
-  --color-text: #14323b;
-  --color-text-secondary: #5b717a;
+  --color-text: #14323b;/*main text color for paragraphs*/
+  --color-text-secondary: #5b717a; /*for footers..etc*/
+  --color-sidebar-nav:rgba(255, 255, 255, 0.8);
   /*bg*/
-  --color-bg: #fbfdfd;
+  --color-bg: #fbfdfd; /*the page*/
   --color-cards: #ffffff;
-  --coler-border: #d3e0e2;
+  --color-bg-header: #1a8385;
+  /*cards*/
+  --borders: 1px solid rgba(0, 0, 0, 0.5);  /*size(1px)+color(rgba(0,0,0,0.5))+type(solid)*/
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   /*fonts*/
   --font-heading: "Poppins", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-size-sidebar: 1.3rem;
+  --font-size-footer: small;
+  /*sizing*/
+  --radius: 12px;
+  --logo-height: 40px;
+  --logo-width: auto;
+  --border-user-pic : 2px solid #ffffff;
+  
 }

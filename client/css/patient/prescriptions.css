@@ -1,0 +1,118 @@
+.prescriptions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.prescription-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.prescription-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: var(--borders);
+}
+
+.prescription-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.prescription-ref {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.prescription-date {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.medications-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background-color: var(--color-bg);
+  border: var(--borders);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+
+.medications-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.medication-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.medication-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--borders);
+}
+
+.medication-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.medication-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.medication-dosage {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.prescription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+@media (max-width: 900px) {
+  .prescriptions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .prescription-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .prescription-meta {
+    align-items: flex-start;
+  }
+
+  .prescription-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

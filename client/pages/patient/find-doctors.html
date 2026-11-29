@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/patient/patient.css" />
+    <link rel="stylesheet" href="../../css/patient/patient-common.css" />
+    <link rel="stylesheet" href="../../css/patient/find-doctors.css" />
+    <script src="../../js/shared/wilayas.js" defer></script>
+    <script src="../../js/patient/patient-common.js" defer></script>
+    <title>Find a Doctor - Tabibi</title>
+  </head>
+  <body>
+    <input
+      type="checkbox"
+      id="sidebar-toggle"
+      class="sidebar-toggle"
+      aria-hidden="true"
+    />
+
+    <header class="home-header">
+      <div class="header-left">
+        <label
+          for="sidebar-toggle"
+          class="hamburger-btn"
+          aria-label="Toggle navigation sidebar"
+          title="Menu"
+        >
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </label>
+
+        <a href="dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt="Tabibi logo"
+            class="brand-logo"
+          />
+        </a>
+
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="header-section-name">Find a Doctor</span>
+      </div>
+
+      <div class="header-user-section">
+        <a href="profile.html" class="patient-profile">
+          <img
+            src="../../assets/icons/no-profile-picture-icon.svg"
+            class="patient-profile-pic"
+            alt="patient's profile pic"
+          />
+          <span class="patient-username">Amine Tafer</span>
+        </a>
+        <div class="profile-interaction">
+          <a href="profile.html" class="prof-details-lnk">My profile</a>
+          <a href="../../index.html" class="patient-logout-lnk">Log out</a>
+        </div>
+      </div>
+    </header>
+
+    <label
+      for="sidebar-toggle"
+      class="sidebar-backdrop"
+      aria-label="Close navigation sidebar"
+    ></label>
+
+    <aside class="app-sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a href="dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt=""
+            class="brand-logo"
+          />
+        </a>
+        <label
+          for="sidebar-toggle"
+          class="sidebar-close-btn"
+          aria-label="Close sidebar"
+          title="Close menu"
+          >&times;</label
+        >
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a
+          href="find-doctors.html"
+          class="sidebar-link active"
+          aria-current="page"
+          >Find a Doctor</a
+        >
+        <a href="appointments.html" class="sidebar-link">Appointments</a>
+        <a href="history.html" class="sidebar-link">Consultations History</a>
+        <a href="prescriptions.html" class="sidebar-link">Prescriptions</a>
+        <a href="chat.html" class="sidebar-link">Messages</a>
+        <a href="inbox.html" class="sidebar-link">Notifications</a>
+        <a href="profile.html" class="sidebar-link">My Profile</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../../index.html" class="sidebar-link">Log out</a>
+      </div>
+    </aside>
+
+    <section class="search-section">
+      <h1>Find the Right <span>Doctor</span> for You</h1>
+      <p class="subtitle">
+        Search verified specialists across Algeria and book your consultation in
+        minutes.
+      </p>
+
+      <form class="search-form" action="#" method="get">
+        <input
+          type="search"
+          name="query"
+          class="search-box"
+          placeholder="Search by doctor name, specialty, or clinic..."
+          aria-label="Search doctors"
+        />
+
+        <div>
+          <label for="wilaya" class="choose-wilaya-text">Wilaya</label>
+          <select id="wilaya" name="wilaya" class="wilayas-selection"></select>
+        </div>
+
+        <button type="submit" class="search-button">Search</button>
+      </form>
+    </section>
+
+    <main class="main-content">
+      <aside class="filter-doctors" aria-label="Filter doctors">
+        <h2>Filters</h2>
+        <form class="filter-form" action="#" method="get">
+          <div class="filter-group">
+            <h3>Specialty</h3>
+            <select name="specialty" aria-label="Select specialty">
+              <option value="">All Specialties</option>
+              <option value="cardiology">Cardiology</option>
+              <option value="general">General Practice</option>
+              <option value="dermatology">Dermatology</option>
+              <option value="ophthalmology">Ophthalmology</option>
+              <option value="pediatrics">Pediatrics</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <h3>Availability</h3>
+            <label
+              ><input type="checkbox" name="avail" value="today" /> Today</label
+            >
+            <label
+              ><input type="checkbox" name="avail" value="week" /> This
+              week</label
+            >
+          </div>
+
+          <div class="filter-group">
+            <h3>Consultation Fee</h3>
+            <label
+              ><input type="radio" name="fee" value="all" checked /> Any
+              fee</label
+            >
+            <label
+              ><input type="radio" name="fee" value="2500" /> Under 2500
+              DZD</label
+            >
+            <label
+              ><input type="radio" name="fee" value="3500" /> Under 3500
+              DZD</label
+            >
+          </div>
+
+          <button type="reset">Reset filters</button>
+        </form>
+      </aside>
+
+      <section class="doctors-list" aria-label="Available doctors">
+        <article class="doctor-card">
+          <div class="doctor-info">
+            <img
+              src="../../assets/images/patient/doctor-pic.avif"
+              alt="Dr. Naima Idir"
+              class="doctor-pic"
+            />
+            <div class="doctor-main-info">
+              <h3>Dr. Naima Idir</h3>
+              <p class="doctor-speciality">Cardiology</p>
+              <p class="doctor-location">Tizi Ouzou</p>
+            </div>
+          </div>
+          <div class="rating">
+            <img
+              src="../../assets/icons/star-svgrepo-com.svg"
+              alt=""
+              class="star-icon"
+            />
+            <strong>4.9</strong>
+            <span class="reviews">(48 reviews)</span>
+          </div>
+          <p class="brief-description">
+            Senior cardiologist specializing in preventive heart care, ECG
+            diagnostics, and hypertension management.
+          </p>
+          <div class="booking">
+            <div class="fee">
+              <span>Consultation fee</span>
+              <span class="fee-value">3000 DZD</span>
+            </div>
+            <div class="actions">
+              <a href="#doctor-profile-modal" class="cta-profile">Profile</a>
+              <a href="#booking-modal" class="cta-book">Book</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="doctor-card">
+          <div class="doctor-info">
+            <img
+              src="../../assets/images/patient/doctor-pic.avif"
+              alt="Dr. Karim Benali"
+              class="doctor-pic"
+            />
+            <div class="doctor-main-info">
+              <h3>Dr. Karim Benali</h3>
+              <p class="doctor-speciality">General Practice</p>
+              <p class="doctor-location">Algiers</p>
+            </div>
+          </div>
+          <div class="rating">
+            <img
+              src="../../assets/icons/star-svgrepo-com.svg"
+              alt=""
+              class="star-icon"
+            />
+            <strong>4.8</strong>
+            <span class="reviews">(64 reviews)</span>
+          </div>
+          <p class="brief-description">
+            Family medicine physician providing comprehensive primary care,
+            routine checkups, and chronic illness follow-ups.
+          </p>
+          <div class="booking">
+            <div class="fee">
+              <span>Consultation fee</span>
+              <span class="fee-value">2000 DZD</span>
+            </div>
+            <div class="actions">
+              <a href="#doctor-profile-modal" class="cta-profile">Profile</a>
+              <a href="#booking-modal" class="cta-book">Book</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="doctor-card">
+          <div class="doctor-info">
+            <img
+              src="../../assets/images/patient/doctor-pic.avif"
+              alt="Dr. Samira Meziane"
+              class="doctor-pic"
+            />
+            <div class="doctor-main-info">
+              <h3>Dr. Samira Meziane</h3>
+              <p class="doctor-speciality">Dermatology</p>
+              <p class="doctor-location">Bejaia</p>
+            </div>
+          </div>
+          <div class="rating">
+            <img
+              src="../../assets/icons/star-svgrepo-com.svg"
+              alt=""
+              class="star-icon"
+            />
+            <strong>4.9</strong>
+            <span class="reviews">(52 reviews)</span>
+          </div>
+          <p class="brief-description">
+            Clinical dermatologist treating skin conditions, allergies, and
+            personalized dermatological care plans.
+          </p>
+          <div class="booking">
+            <div class="fee">
+              <span>Consultation fee</span>
+              <span class="fee-value">2500 DZD</span>
+            </div>
+            <div class="actions">
+              <a href="#doctor-profile-modal" class="cta-profile">Profile</a>
+              <a href="#booking-modal" class="cta-book">Book</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="doctor-card">
+          <div class="doctor-info">
+            <img
+              src="../../assets/images/patient/doctor-pic.avif"
+              alt="Dr. Yacine Ouali"
+              class="doctor-pic"
+            />
+            <div class="doctor-main-info">
+              <h3>Dr. Yacine Ouali</h3>
+              <p class="doctor-speciality">Ophthalmology</p>
+              <p class="doctor-location">Batna</p>
+            </div>
+          </div>
+          <div class="rating">
+            <img
+              src="../../assets/icons/star-svgrepo-com.svg"
+              alt=""
+              class="star-icon"
+            />
+            <strong>4.7</strong>
+            <span class="reviews">(31 reviews)</span>
+          </div>
+          <p class="brief-description">
+            Eye specialist offering comprehensive vision exams, retinal
+            screenings, and corrective prescriptions.
+          </p>
+          <div class="booking">
+            <div class="fee">
+              <span>Consultation fee</span>
+              <span class="fee-value">2500 DZD</span>
+            </div>
+            <div class="actions">
+              <a href="#doctor-profile-modal" class="cta-profile">Profile</a>
+              <a href="#booking-modal" class="cta-book">Book</a>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p>
+        For medical emergencies, contact your local emergency services
+        immediately.
+      </p>
+      <p>&copy; 2026 Tabibi</p>
+    </footer>
+    <div id="booking-modal" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div>
+            <h3>Dr. Nadia Belkacem</h3>
+            <p>
+              Cardiology &bull; 3000 DZD &bull; 12 Rue Didouche Mourad, Alger
+            </p>
+          </div>
+          <a href="#" class="modal-close" aria-label="Close">&times;</a>
+        </div>
+
+        <form class="booking-form" action="#" method="get">
+          <div class="form-group">
+            <label for="booking-date">Appointment Date</label>
+            <input type="date" id="booking-date" name="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="booking-time">Available Time Slot</label>
+            <select id="booking-time" name="time" required>
+              <option value="">Select a time slot</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="visit-type">Visit Type</label>
+            <select id="visit-type" name="visit-type" required>
+              <option value="in-person">In-Person Consultation</option>
+              <option value="follow-up">Follow-Up Visit</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="booking-reason">Reason for Visit</label>
+            <textarea
+              id="booking-reason"
+              name="reason"
+              rows="3"
+              placeholder="Describe your symptoms or checkup type..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a href="#" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary">Confirm Booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="doctor-profile-modal" class="modal-overlay">
+      <div class="modal-box profile-modal-box">
+        <div class="modal-header">
+          <div class="doc-profile-hero">
+            <img
+              src="../../assets/images/patient/doctor-pic.avif"
+              alt="Dr. Naima Idir"
+              class="doc-profile-avatar"
+            />
+            <div>
+              <span class="doc-specialty-badge">Cardiology</span>
+              <h3>Dr. Naima Idir</h3>
+              <div class="doc-profile-rating">
+                <img
+                  src="../../assets/icons/star.svg"
+                  alt=""
+                  class="star-icon"
+                />
+                <strong>4.9</strong>
+                <span>(48 reviews)</span>
+              </div>
+            </div>
+          </div>
+          <a href="#" class="modal-close" aria-label="Close">&times;</a>
+        </div>
+
+        <div class="doc-profile-body">
+          <div class="doc-info-grid">
+            <div class="doc-info-item">
+              <span class="doc-info-label">Location</span>
+              <strong>Boulevard Stiti Ali, Tizi Ouzou</strong>
+            </div>
+            <div class="doc-info-item">
+              <span class="doc-info-label">Consultation Fee</span>
+              <strong class="doc-fee-highlight">3000 DZD</strong>
+            </div>
+            <div class="doc-info-item">
+              <span class="doc-info-label">Working Days</span>
+              <strong>Sun, Mon, Wed, Thu</strong>
+            </div>
+            <div class="doc-info-item">
+              <span class="doc-info-label">Phone</span>
+              <strong>0550 11 22 33</strong>
+            </div>
+          </div>
+
+          <div class="doc-profile-section">
+            <h4>About the Doctor</h4>
+            <p>
+              Senior cardiologist specializing in preventive heart care, ECG
+              diagnostics, and hypertension management with over 12 years of
+              clinical experience.
+            </p>
+          </div>
+
+          <div class="doc-profile-section">
+            <h4>Services &amp; Focus Areas</h4>
+            <div class="doc-tags">
+              <span>Preventive Cardiology</span>
+              <span>ECG Diagnostics</span>
+              <span>Hypertension Care</span>
+              <span>Heart Checkups</span>
+            </div>
+          </div>
+
+          <div class="doc-profile-section">
+            <h4>Available Time Slots</h4>
+            <div class="doc-slots">
+              <span>09:00</span>
+              <span>10:00</span>
+              <span>11:00</span>
+              <span>14:00</span>
+              <span>15:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <a href="#" class="btn-secondary">Close</a>
+          <a href="#booking-modal" class="btn-primary">Book Appointment</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
