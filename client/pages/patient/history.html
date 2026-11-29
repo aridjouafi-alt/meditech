@@ -196,15 +196,22 @@
             </div>
 
             <div class="consultation-footer">
-              <span class="consultation-rating">
-                <img
-                  src="../../assets/icons/star.svg"
-                  alt=""
-                  class="star-icon"
-                />
-                Rated 5.0 / 5
-              </span>
+              <div class="consultation-rating">
+                <svg
+                  class="rating-star-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                  />
+                </svg>
+                <span>Rated 5.0 / 5</span>
+              </div>
               <div class="consultation-actions">
+                <a href="#rating-modal" class="btn btn-accent"
+                  >Rate Consultation</a
+                >
                 <a href="prescriptions.html" class="btn btn-primary"
                   >View Prescription</a
                 >
@@ -256,15 +263,13 @@
             </div>
 
             <div class="consultation-footer">
-              <span class="consultation-rating">
-                <img
-                  src="../../assets/icons/star.svg"
-                  alt=""
-                  class="star-icon"
-                />
-                Rated 4.8 / 5
-              </span>
+              <div class="consultation-rating is-unrated">
+                <span>Not rated yet</span>
+              </div>
               <div class="consultation-actions">
+                <a href="#rating-modal" class="btn btn-accent"
+                  >Rate Consultation</a
+                >
                 <a href="prescriptions.html" class="btn btn-primary"
                   >View Prescription</a
                 >
@@ -277,6 +282,78 @@
         </section>
       </div>
     </main>
+
+    <div
+      class="modal-overlay"
+      id="rating-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rating-modal-title"
+    >
+      <a href="#" class="modal-backdrop" aria-label="Close modal"></a>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="rating-modal-title" class="modal-title">
+              Rate Consultation
+            </h2>
+            <p class="modal-subtitle">
+              Select a star rating to share your experience
+            </p>
+          </div>
+          <a href="#" class="modal-close-btn" aria-label="Close modal"
+            >&times;</a
+          >
+        </div>
+
+        <div class="rating-picker" role="radiogroup" aria-label="Star rating">
+          <input
+            type="radio"
+            name="consultation-rating"
+            id="rate-5"
+            value="5"
+          />
+          <label for="rate-5" title="5 stars">&#9733;</label>
+
+          <input
+            type="radio"
+            name="consultation-rating"
+            id="rate-4"
+            value="4"
+          />
+          <label for="rate-4" title="4 stars">&#9733;</label>
+
+          <input
+            type="radio"
+            name="consultation-rating"
+            id="rate-3"
+            value="3"
+          />
+          <label for="rate-3" title="3 stars">&#9733;</label>
+
+          <input
+            type="radio"
+            name="consultation-rating"
+            id="rate-2"
+            value="2"
+          />
+          <label for="rate-2" title="2 stars">&#9733;</label>
+
+          <input
+            type="radio"
+            name="consultation-rating"
+            id="rate-1"
+            value="1"
+          />
+          <label for="rate-1" title="1 star">&#9733;</label>
+        </div>
+
+        <div class="modal-actions">
+          <a href="#" class="btn btn-secondary">Cancel</a>
+          <a href="#" class="btn btn-primary">Submit Rating</a>
+        </div>
+      </div>
+    </div>
 
     <footer class="page-footer">
       <p>
