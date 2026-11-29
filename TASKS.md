@@ -22,35 +22,40 @@
 
 ## Pages
 
+# Tasks
+
+## Pages
+
 | Page | File | Profile | Owner | Reviewer | Status |
 |------|------|---------|-------|----------|--------|
-| Home (landing) | `client/index.html` | all | @aridjouafi-alt | @lyna-badoud | To do |
-| Login | `client/pages/public/login.html` | all | @aridjouafi-alt | @lyna-badoud | To do |
-| Register patient | `client/pages/public/register-patient.html` | public | @aridjouafi-alt | @lyna-badoud | To do |
-| Register doctor | `client/pages/public/register-doctor.html` | public | @aridjouafi-alt | @lyna-badoud | To do |
-| Doctor documents | `client/pages/public/doctor-documents.html` | public | @aridjouafi-alt | @lyna-badoud | To do |
-| Forgot password | `client/pages/public/forgot-password.html` | public | @aridjouafi-alt | @lyna-badoud | To do |
-| Doctor dashboard | `client/pages/doctor/dashboard.html` | doctor | @lyna-badoud | @mohamed-laminetafer-boop | To do |
-| Edit profile | `client/pages/doctor/edit-profile.html` | doctor | @lyna-badoud | @mohamed-laminetafer-boop | To do |
-| Public profile | `client/pages/doctor/public-profile.html` | doctor | @lyna-badoud | @mohamed-laminetafer-boop | To do |
-| Schedule | `client/pages/doctor/schedule.html` | doctor | @lyna-badoud | @mohamed-laminetafer-boop | To do |
-| Requests | `client/pages/doctor/requests.html` | doctor | @lyna-badoud | @mohamed-laminetafer-boop | To do |
-| Waiting approval | `client/pages/doctor/waiting-approval.html` | doctor | @lyna-badoud | @mohamed-laminetafer-boop | To do |
-| Patient dashboard | `client/pages/patient/dashboard.html` | patient | @mohamed-laminetafer-boop | @moTemim | To do |
-| Doctors list | `client/pages/patient/doctors-list.html` | patient | @mohamed-laminetafer-boop | @moTemim | To do |
-| Doctor details | `client/pages/patient/doctor-details.html` | patient | @mohamed-laminetafer-boop | @moTemim | To do |
-| Book appointment | `client/pages/patient/book-appointment.html` | patient | @mohamed-laminetafer-boop | @moTemim | To do |
-| My appointments | `client/pages/patient/my-appointments.html` | patient | @mohamed-laminetafer-boop | @moTemim | To do |
-| Feedback | `client/pages/patient/feedback.html` | patient | @mohamed-laminetafer-boop | @moTemim | To do |
-| Admin dashboard | `client/pages/admin/dashboard.html` | admin | @moTemim | @aridjouafi-alt | To do |
-| Pending doctors | `client/pages/admin/pending-doctors.html` | admin | @moTemim | @aridjouafi-alt | To do |
-| Review doctor | `client/pages/admin/review-doctor.html` | admin | @moTemim | @aridjouafi-alt | To do |
-| Users | `client/pages/admin/users.html` | admin | @moTemim | @aridjouafi-alt | To do |
-| Chat | `client/pages/admin/chat.html` | admin | @moTemim | @aridjouafi-alt | To do |
-| Prescriptions | `client/pages/admin/prescriptions.html` | admin | @moTemim | @aridjouafi-alt | To do |
-| Notifications | `client/pages/admin/notifications.html` | admin | @moTemim | @aridjouafi-alt | To do |
+| Login (Doctor) | `doctor-login.html` | Auth | aridjouafi-alt | aridjouafi-alt | In review |
+| Sign up (Doctor) | `doctor-signup.html` | Auth | aridjouafi-alt | aridjouafi-alt | In review |
+| Forgot password | `forgot-password.html` | Auth | aridjouafi-alt | aridjouafi-alt | In review |
+| Sign up (Patient) | `signup.html` | Auth | aridjouafi-alt | aridjouafi-alt | In review |
+| Dashboard | `dashboard.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Appointments | `appointments.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Chat | `chat.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Find doctors | `find-doctors.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| History | `history.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Inbox | `inbox.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Prescriptions | `prescriptions.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Profile | `profile.html` | Patient | mohamed-laminetafer-boop | aridjouafi-alt | In review |
+| Dashboard | `doctor-dashboard.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Announcements | `doctor-announcements.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Appointments | `doctor-appointments.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Calendar | `doctor-calendar.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Chat | `doctor-chat.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Feedback | `doctor-feedback.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Logout | `doctor-logout.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Prescriptions | `doctor-prescriptions.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Profile | `doctor-profile.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Waiting room | `doctor-waiting.html` | Doctor | lyna-badoud | aridjouafi-alt | In review |
+| Dashboard | `dashboard.html` | Admin | moTemim | aridjouafi-alt | In review |
+| Doctor requests | `doctor-requests.html` | Admin | moTemim | aridjouafi-alt | In review |
+| Notifications | `notifications.html` | Admin | moTemim | aridjouafi-alt | In review |
+| Settings | `settings.html` | Admin | moTemim | aridjouafi-alt | In review |
+
 
 ## Deadlines
 
-- Template pushed: <24-10-2026>
-- All pages merged: <28-10-2026>
+- All pages merged: <29-11-2026>
