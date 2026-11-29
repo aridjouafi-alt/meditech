@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Doctor feedback</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+
+        <div class="profile">
+          <img id="doctor_picture" src="../../assets/images/doc.png" alt="Photo of the doctor" width="140" height="140" />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+
+        <nav aria-label="Doctor navigation">
+          <ul>
+            <li><a href="doctor-dashboard.html">Dashboard</a></li>
+            <li><a href="doctor-calendar.html">Calendar</a></li>
+            <li><a href="doctor-chat.html">Chat</a></li>
+            <li><a href="doctor-appointments.html">Appointments</a></li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
+            <li><a class="active" href="doctor-feedback.html" aria-current="page">Feedback</a></li>
+            <li><a href="doctor-profile.html">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>Feedback</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <section class="card" aria-labelledby="summary-title">
+          <h2 id="summary-title" class="section-title">Rating summary</h2>
+          <p class="review-average">
+            4.6 <span class="stars" aria-hidden="true">★★★★★</span>
+            <span>average rating, 120 reviews</span>
+          </p>
+
+          <ul class="review-list">
+            <li>
+              <label for="fb-excellent">Excellent</label>
+              <progress id="fb-excellent" max="100" value="70">70%</progress>
+            </li>
+            <li>
+              <label for="fb-great">Great</label>
+              <progress id="fb-great" max="100" value="20">20%</progress>
+            </li>
+            <li>
+              <label for="fb-good">Good</label>
+              <progress id="fb-good" max="100" value="7">7%</progress>
+            </li>
+            <li>
+              <label for="fb-average">Average</label>
+              <progress id="fb-average" max="100" value="3">3%</progress>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card reviews-card" aria-labelledby="reviews-title">
+          <h2 id="reviews-title" class="section-title">
+            Patient reviews <span class="count">120</span>
+          </h2>
+
+          <div class="table-scroll">
+            <table class="appointment-table wide-table">
+              <caption class="visually-hidden">Feedback left by patients after completed appointments</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="visually-hidden">Photo</span></th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Comment</th>
+                  <th scope="col">Consultation</th>
+                  <th scope="col">Date</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr data-rating="5">
+                  <td><img src="../../assets/images/sick3.png" alt="" class="patient-photo" width="40" height="40" /></td>
+                  <td><span class="patient-name">Sara Mensah</span></td>
+                  <td><span class="stars" aria-label="5 out of 5 stars">★★★★★</span></td>
+                  <td>Clear explanations and very patient. I received my medicine list the same day.</td>
+                  <td><span class="patient-diagnosis">Health checkup</span></td>
+                  <td>20 October 2026</td>
+                </tr>
+
+                <tr data-rating="4">
+                  <td><img src="../../assets/images/sick2.png" alt="" class="patient-photo" width="40" height="40" /></td>
+                  <td><span class="patient-name">Alex Driak</span></td>
+                  <td><span class="stars" aria-label="4 out of 5 stars">★★★★☆</span></td>
+                  <td>Helpful consultation. Fast answers in the chat, but I waited 10 minutes at the start.</td>
+                  <td><span class="patient-diagnosis">Brain aneurysm</span></td>
+                  <td>14 October 2026</td>
+                </tr>
+
+                <tr data-rating="5">
+                  <td><img src="../../assets/images/sick1.png" alt="" class="patient-photo" width="40" height="40" /></td>
+                  <td><span class="patient-name">Nina Welson</span></td>
+                  <td><span class="stars" aria-label="5 out of 5 stars">★★★★★</span></td>
+                  <td>Thank you for taking the time to answer all my questions.</td>
+                  <td><span class="patient-diagnosis">Brain tumor</span></td>
+                  <td>2 October 2026</td>
+                </tr>
+
+                <tr data-rating="3">
+                  <td><img src="../../assets/images/sick4.png" alt="" class="patient-photo" width="40" height="40" /></td>
+                  <td><span class="patient-name">John Doe</span></td>
+                  <td><span class="stars" aria-label="3 out of 5 stars">★★★☆☆</span></td>
+                  <td>Good advice, but the appointment was moved once.</td>
+                  <td><span class="patient-diagnosis">Post-surgery follow-up</span></td>
+                  <td>18 September 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="week-nav" aria-label="Reviews pages">
+            <a class="btn-nav" href="#">Previous</a>
+            <a class="btn-nav" href="#">Next</a>
+          </nav>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            For medical emergencies, contact your local emergency services
+            immediately.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

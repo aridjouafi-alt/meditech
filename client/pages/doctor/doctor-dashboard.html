@@ -3,21 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CuraLink – Doctor dashboard</title>
-    <link rel="icon" href="images/curalink-logo.png" type="image/png" />
+    <title>Tabibi – Doctor dashboard</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
     <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js"></script>
   </head>
   <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <div class="layout">
       <aside class="sidebar">
         <a class="brand" href="doctor-dashboard.html">
-          <img src="images/curalink-logo.png" alt="" width="36" height="36" />
-          <span>CuraLink</span>
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
         </a>
         <div class="profile">
           <img
             id="doctor_picture"
-            src="images/doc.png"
+            src="../../assets/images/doc.png"
             alt="Photo of the doctor"
             width="140"
             height="140"
@@ -34,24 +59,26 @@
             <li><a href="doctor-chat.html">Chat</a></li>
             <li><a href="doctor-appointments.html">Appointments</a></li>
             <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
             <li><a href="doctor-feedback.html">Feedback</a></li>
             <li><a href="doctor-profile.html">My profile</a></li>
             <li><a href="doctor-logout.html">Log out</a></li>
           </ul>
         </nav>
       </aside>
+
       <main>
         <header class="topbar">
           <h1>Dashboard</h1>
           <button class="bell" aria-label="Notifications, 9 unread">
-            <img src="images/bell.png" alt="" width="24" height="24" />
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
             <span class="badge">9</span>
           </button>
         </header>
 
         <section class="stats">
           <div class="stat-card">
-            <img src="images/total-patient.png" alt="" width="64" height="64" />
+            <img src="../../assets/images/total-patient.png" alt="" width="64" height="64" />
             <div>
               <h2>Total patients</h2>
               <p class="stat-number">200+</p>
@@ -59,7 +86,7 @@
             </div>
           </div>
           <div class="stat-card">
-            <img src="images/today-patient.png" alt="" width="64" height="64" />
+            <img src="../../assets/images/today-patient.png" alt="" width="64" height="64" />
             <div>
               <h2>Today's patients</h2>
               <p class="stat-number">10</p>
@@ -68,7 +95,7 @@
           </div>
           <div class="stat-card">
             <img
-              src="images/today-appointments.png"
+              src="../../assets/images/today-appointments.png"
               alt=""
               width="64"
               height="64"
@@ -92,7 +119,7 @@
             <ul class="chart-legend">
               <li><span class="dot dot-new"></span>New patients</li>
               <li><span class="dot dot-old"></span>Old patients</li>
-              <li><span class="dot dot-total"></span>Total patients</li>
+              <li><span class="dot dot-total"></span>Other patients</li>
             </ul>
           </article>
 
@@ -101,8 +128,8 @@
             <table class="appointment-table">
               <thead>
                 <tr>
-                  <th>Patient</th>
-                  <th>Name</th>
+                  <th>Patient picture</th>
+                  <th>Patient name</th>
                   <th>Diagnosis</th>
                   <th>Time</th>
                 </tr>
@@ -111,7 +138,7 @@
                 <tr>
                   <td>
                     <img
-                      src="images/sick1.png"
+                      src="../../assets/images/sick1.png"
                       alt="Nina Welson"
                       class="patient-photo"
                       width="40"
@@ -125,7 +152,7 @@
                 <tr>
                   <td>
                     <img
-                      src="images/sick2.png"
+                      src="../../assets/images/sick2.png"
                       alt="Alex Driak"
                       class="patient-photo"
                       width="40"
@@ -140,11 +167,12 @@
             </table>
             <a class="see-all" href="doctor-appointments.html">See all</a>
           </article>
+
           <article class="card next-patient-card">
             <h3>Next patient details</h3>
             <div class="next-patient-header">
               <img
-                src="images/sick3.png"
+                src="../../assets/images/sick3.png"
                 alt="Sara Mensah"
                 class="patient-photo"
                 width="48"
@@ -168,12 +196,13 @@
               <a href="doctor-chat.html" class="btn">Chat</a>
             </div>
           </article>
+
           <article class="card requests-card">
             <h3>Appointment requests</h3>
             <ul class="request-list">
               <li class="request">
                 <img
-                  src="images/sick3.png"
+                  src="../../assets/images/sick3.png"
                   alt=""
                   class="patient-photo"
                   width="40"
@@ -204,7 +233,7 @@
               </li>
               <li class="request">
                 <img
-                  src="images/sick4.png"
+                  src="../../assets/images/sick4.png"
                   alt=""
                   class="patient-photo"
                   width="40"
@@ -236,6 +265,7 @@
             </ul>
             <a class="see-all" href="doctor-appointments.html">See all</a>
           </article>
+
           <article class="card review-card">
             <h3>Patients review</h3>
             <p class="review-average">
@@ -263,6 +293,7 @@
             </ul>
             <a class="see-all" href="doctor-feedback.html">See all feedback</a>
           </article>
+
           <article class="card calendar-card">
             <table class="mini-calendar">
               <caption>
@@ -330,12 +361,12 @@
             <a class="see-all" href="doctor-calendar.html">Open calendar</a>
           </article>
         </section>
+
         <footer class="page-footer">
           <p>
-            CuraLink does not replace emergency care. In an emergency, call your
-            local emergency number.
+            For medical emergencies, contact your local emergency services immediately.
           </p>
-          <p>&copy; 2026 CuraLink</p>
+          <p>&copy; 2026 Tabibi</p>
         </footer>
       </main>
     </div>

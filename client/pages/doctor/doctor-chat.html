@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Doctor chat</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+
+        <div class="profile">
+          <img
+            id="doctor_picture"
+            src="../../assets/images/doc.png"
+            alt="Photo of the doctor"
+            width="140"
+            height="140"
+          />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+
+        <nav aria-label="Doctor navigation">
+          <ul>
+            <li><a href="doctor-dashboard.html">Dashboard</a></li>
+            <li><a href="doctor-calendar.html">Calendar</a></li>
+            <li>
+              <a class="active" href="doctor-chat.html" aria-current="page">Chat</a>
+            </li>
+            <li><a href="doctor-appointments.html">Appointments</a></li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
+            <li><a href="doctor-feedback.html">Feedback</a></li>
+            <li><a href="doctor-profile.html">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>Chat</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <section class="announce-grid chat-grid">
+          <article class="card" aria-labelledby="conversations-title">
+            <h2 id="conversations-title" class="section-title">
+              Conversations <span class="count">3</span>
+            </h2>
+
+            <ul class="block-list conversation-list">
+              <li>
+                <a class="conversation" href="doctor-chat.html" aria-current="true">
+                  <img src="../../assets/images/sick1.png" alt="" class="patient-photo" width="40" height="40" />
+                  <span class="conversation-info">
+                    <span class="patient-name">Nina Welson</span>
+                    <span class="patient-diagnosis">Thank you, doctor!</span>
+                  </span>
+                  <span class="status-badge confirmed">Confirmed</span>
+                </a>
+              </li>
+
+              <li>
+                <a class="conversation" href="doctor-chat.html">
+                  <img src="../../assets/images/sick2.png" alt="" class="patient-photo" width="40" height="40" />
+                  <span class="conversation-info">
+                    <span class="patient-name">Alex Driak</span>
+                    <span class="patient-diagnosis">See you at 12:30.</span>
+                  </span>
+                  <span class="status-badge confirmed">Confirmed</span>
+                </a>
+              </li>
+
+              <li>
+                <a class="conversation" href="doctor-chat.html">
+                  <img src="../../assets/images/sick3.png" alt="" class="patient-photo" width="40" height="40" />
+                  <span class="conversation-info">
+                    <span class="patient-name">Sara Mensah</span>
+                    <span class="patient-diagnosis">I received the medicine list.</span>
+                  </span>
+                  <span class="status-badge completed">Completed</span>
+                </a>
+              </li>
+            </ul>
+
+            <p class="field-hint">Chat opens once an appointment is confirmed.</p>
+          </article>
+
+          <article class="card" aria-labelledby="chat-title">
+            <div class="next-patient-header">
+              <img src="../../assets/images/sick1.png" alt="" class="patient-photo" width="40" height="40" />
+              <div>
+                <h2 id="chat-title" class="patient-name">Nina Welson</h2>
+                <p class="patient-diagnosis">Brain tumor &middot; 26 October, 9:00 AM</p>
+              </div>
+              <a href="doctor-prescriptions.html" class="btn btn-small">Medicine list</a>
+            </div>
+
+            <ol class="messages" aria-label="Messages with Nina Welson">
+              <li class="day-divider"><span>25 October 2026</span></li>
+
+              <li class="message from-patient">
+                <p>Good morning doctor, should I bring my previous scans?</p>
+                <time datetime="2026-10-25T18:05">25 Oct, 6:05 PM</time>
+              </li>
+
+              <li class="message from-doctor">
+                <p>Good morning Nina. Yes, please bring all your scans and the last blood test.</p>
+                <time datetime="2026-10-25T18:20">25 Oct, 6:20 PM</time>
+              </li>
+
+              <li class="message from-patient">
+                <p>Thank you, doctor!</p>
+                <time datetime="2026-10-25T18:22">25 Oct, 6:22 PM</time>
+              </li>
+            </ol>
+
+            <form class="announce-form chat-form" action="#" method="post">
+              <label for="chat-message" class="visually-hidden">Write a message</label>
+              <div class="field-row">
+                <input
+                  id="chat-message"
+                  name="message"
+                  type="text"
+                  placeholder="Write a message…"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" class="btn-primary btn-send">Send</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            For medical emergencies, contact your local emergency services
+            immediately.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

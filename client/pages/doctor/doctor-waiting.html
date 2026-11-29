@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Waiting for approval</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <link rel="stylesheet" href="../../css/doctor-waiting.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-waiting.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-waiting.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+
+        <div class="profile">
+          <img id="doctor_picture" src="../../assets/images/doc.png" alt="Photo of the doctor" width="140" height="140" />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+
+        <nav aria-label="Doctor navigation">
+          <ul>
+            <li><a class="active" href="doctor-waiting.html" aria-current="page">Application status</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>Application status</h1>
+          <button class="bell" aria-label="Notifications, 1 unread">
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">1</span>
+          </button>
+        </header>
+
+        <!-- STATE 1: PENDING (default) -->
+        <section class="card" aria-labelledby="status-title">
+          <h2 id="status-title" class="section-title">
+            Your application is being reviewed <span class="status-badge pending">Pending</span>
+          </h2>
+          <p class="status-text">
+            Thank you for registering, Dr. Sara. An administrator is checking
+            your documents. You will be notified as soon as a decision is made.
+            Until then, you can only see this page.
+          </p>
+
+          <ol class="steps" aria-label="Application steps">
+            <li class="done">Account created</li>
+            <li class="done">Documents submitted</li>
+            <li class="current" aria-current="step">Admin review</li>
+            <li>Decision</li>
+          </ol>
+        </section>
+
+        <!-- STATE 2: REJECTED – replace the card above with this one
+        <section class="card" aria-labelledby="status-title">
+          <h2 id="status-title" class="section-title">
+            Your application was not approved <span class="status-badge cancelled">Rejected</span>
+          </h2>
+          <div class="reason">
+            <p class="patient-name">Reason from the admin</p>
+            <p>The medical license is unreadable. Please upload a clear copy.</p>
+          </div>
+          <p class="status-text">Replace the documents below, then send your application again.</p>
+        </section>
+        -->
+
+        <section class="card" aria-labelledby="docs-title">
+          <h2 id="docs-title" class="section-title">
+            Your documents <span class="count">3</span>
+          </h2>
+          <div class="table-scroll">
+            <table class="appointment-table wide-table">
+              <caption class="visually-hidden">Documents uploaded for approval</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Document</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Uploaded</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="patient-name">Medical degree</span></td>
+                  <td><a class="see-all" href="#">degree.pdf</a></td>
+                  <td>14 October 2026</td>
+                  <td class="row-actions"><button type="button" class="btn-refuse btn-small" aria-label="Remove Medical degree">Remove</button></td>
+                </tr>
+                <tr>
+                  <td><span class="patient-name">License to practice</span></td>
+                  <td><a class="see-all" href="#">license.pdf</a></td>
+                  <td>14 October 2026</td>
+                  <td class="row-actions"><button type="button" class="btn-refuse btn-small" aria-label="Remove License to practice">Remove</button></td>
+                </tr>
+                <tr>
+                  <td><span class="patient-name">ID card</span></td>
+                  <td><a class="see-all" href="#">id-card.jpg</a></td>
+                  <td>14 October 2026</td>
+                  <td class="row-actions"><button type="button" class="btn-refuse btn-small" aria-label="Remove ID card">Remove</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <form class="announce-form block-form" action="#" method="post" enctype="multipart/form-data">
+            <div class="field-row">
+              <div class="field">
+                <label for="doc-type">Document type</label>
+                <select id="doc-type" name="type" required>
+                  <option value="">Choose a type</option>
+                  <option value="degree">Medical degree</option>
+                  <option value="license">License to practice</option>
+                  <option value="id">ID card</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="doc-file">File</label>
+                <input id="doc-file" name="file" type="file" accept=".pdf, image/png, image/jpeg" required />
+              </div>
+            </div>
+            <span class="field-hint">PDF, JPG or PNG, up to 5 MB. Only you and the admin can see these files.</span>
+            <button type="submit" class="btn-primary">Upload document</button>
+          </form>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            For medical emergencies, contact your local emergency services
+            immediately.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

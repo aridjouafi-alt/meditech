@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Doctor calendar</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+        <div class="profile">
+          <img
+            id="doctor_picture"
+            src="../../assets/images/doc.png"
+            alt="Photo of the doctor"
+            width="140"
+            height="140"
+          />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="doctor-dashboard.html">Dashboard</a></li>
+            <li>
+              <a class="active" href="doctor-calendar.html" aria-current="page"
+                >Calendar</a
+              >
+            </li>
+            <li><a href="doctor-chat.html">Chat</a></li>
+            <li><a href="doctor-appointments.html">Appointments</a></li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
+            <li><a href="doctor-feedback.html">Feedback</a></li>
+            <li><a href="doctor-profile.html">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>Calendar</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <section class="card calendar-week" aria-labelledby="week-title">
+          <div class="week-toolbar">
+            <h2 id="week-title">26 October &ndash; 1 November 2026</h2>
+            <div class="week-nav">
+              <button type="button" class="btn-nav">Previous week</button>
+              <button type="button" class="btn-nav">This week</button>
+              <button type="button" class="btn-nav">Next week</button>
+            </div>
+          </div>
+
+          <ul class="status-legend">
+            <li><span class="swatch pending"></span>Pending</li>
+            <li><span class="swatch confirmed"></span>Confirmed</li>
+            <li><span class="swatch completed"></span>Completed</li>
+            <li><span class="swatch cancelled"></span>Cancelled</li>
+            <li><span class="swatch blocked"></span>Unavailable</li>
+          </ul>
+
+          <div class="week-scroll">
+            <table class="week-grid">
+              <caption class="visually-hidden">
+                Appointments for the week of 26 October 2026
+              </caption>
+              <thead>
+                <tr>
+                  <th class="corner" scope="col">Time</th>
+                  <th scope="col" abbr="Monday">
+                    <span class="day-name">Mon</span>
+                    <span class="day-number">26</span>
+                  </th>
+                  <th scope="col" abbr="Tuesday">
+                    <span class="day-name">Tue</span>
+                    <span class="day-number">27</span>
+                  </th>
+                  <th scope="col" abbr="Wednesday">
+                    <span class="day-name">Wed</span>
+                    <span class="day-number">28</span>
+                  </th>
+                  <th scope="col" abbr="Thursday">
+                    <span class="day-name">Thu</span>
+                    <span class="day-number">29</span>
+                  </th>
+                  <th scope="col" abbr="Friday">
+                    <span class="day-name">Fri</span>
+                    <span class="day-number">30</span>
+                  </th>
+                  <th scope="col" abbr="Saturday">
+                    <span class="day-name">Sat</span>
+                    <span class="day-number">31</span>
+                  </th>
+                  <th scope="col" abbr="Sunday">
+                    <span class="day-name">Sun</span>
+                    <span class="day-number">1</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" class="hour">8:00 AM</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">9:00 AM</th>
+                  <td>
+                    <a class="event confirmed" href="doctor-appointments.html">
+                      <span class="event-time">9:00 AM</span>
+                      <span class="event-name">Nina Welson</span>
+                      <span class="event-diagnosis">Brain tumor</span>
+                      <span class="event-status">Confirmed</span>
+                    </a>
+                  </td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">10:00 AM</th>
+                  <td></td>
+                  <td>
+                    <a class="event pending" href="doctor-appointments.html">
+                      <span class="event-time">10:00 AM</span>
+                      <span class="event-name">Maria Sarafat</span>
+                      <span class="event-diagnosis">Recurrent migraines</span>
+                      <span class="event-status">Pending</span>
+                    </a>
+                  </td>
+                  <td></td>
+                  <td></td>
+                  <td>
+                    <a class="event confirmed" href="doctor-appointments.html">
+                      <span class="event-time">10:00 AM</span>
+                      <span class="event-name">Lina Haddad</span>
+                      <span class="event-diagnosis">Second opinion</span>
+                      <span class="event-status">Confirmed</span>
+                    </a>
+                  </td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">11:00 AM</th>
+                  <td>
+                    <a class="event confirmed" href="doctor-appointments.html">
+                      <span class="event-time">11:00 AM</span>
+                      <span class="event-name">Alex Driak</span>
+                      <span class="event-diagnosis">Brain aneurysm</span>
+                      <span class="event-status">Confirmed</span>
+                    </a>
+                  </td>
+                  <td>
+                    <a class="event pending" href="doctor-appointments.html">
+                      <span class="event-time">11:30 AM</span>
+                      <span class="event-name">John Doe</span>
+                      <span class="event-diagnosis">Persistent headaches</span>
+                      <span class="event-status">Pending</span>
+                    </a>
+                  </td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">12:00 PM</th>
+                  <td class="blocked"><span>Unavailable</span></td>
+                  <td class="blocked"><span>Unavailable</span></td>
+                  <td class="blocked"><span>Unavailable</span></td>
+                  <td class="blocked"><span>Unavailable</span></td>
+                  <td class="blocked"><span>Unavailable</span></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">1:00 PM</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">2:00 PM</th>
+                  <td></td>
+                  <td></td>
+                  <td>
+                    <a class="event confirmed" href="doctor-appointments.html">
+                      <span class="event-time">2:00 PM</span>
+                      <span class="event-name">Sara Mensah</span>
+                      <span class="event-diagnosis">MRI results review</span>
+                      <span class="event-status">Confirmed</span>
+                    </a>
+                  </td>
+                  <td></td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">3:00 PM</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>
+                    <a class="event cancelled" href="doctor-appointments.html">
+                      <span class="event-time">3:00 PM</span>
+                      <span class="event-name">Omar Benali</span>
+                      <span class="event-diagnosis">Post-surgery follow-up</span>
+                      <span class="event-status">Cancelled</span>
+                    </a>
+                  </td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="hour">4:00 PM</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="off"></td>
+                  <td class="off"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <a class="see-all" href="doctor-appointments.html"
+            >Manage requests in Appointments</a
+          >
+        </section>
+
+        <section class="settings" aria-labelledby="settings-title">
+          <h2 id="settings-title" class="section-title">Schedule settings</h2>
+
+          <div class="settings-grid">
+            <form class="card" action="#" method="post">
+              <h3>Working days and hours</h3>
+              <table class="hours-table">
+                <caption class="visually-hidden">
+                  Working hours for each day of the week
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Day</th>
+                    <th scope="col">From</th>
+                    <th scope="col">To</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-mon" checked />
+                        Monday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-mon">Monday start time</label>
+                      <input type="time" id="start-mon" name="start-mon" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-mon">Monday end time</label>
+                      <input type="time" id="end-mon" name="end-mon" value="17:00" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-tue" checked />
+                        Tuesday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-tue">Tuesday start time</label>
+                      <input type="time" id="start-tue" name="start-tue" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-tue">Tuesday end time</label>
+                      <input type="time" id="end-tue" name="end-tue" value="17:00" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-wed" checked />
+                        Wednesday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-wed">Wednesday start time</label>
+                      <input type="time" id="start-wed" name="start-wed" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-wed">Wednesday end time</label>
+                      <input type="time" id="end-wed" name="end-wed" value="17:00" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-thu" checked />
+                        Thursday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-thu">Thursday start time</label>
+                      <input type="time" id="start-thu" name="start-thu" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-thu">Thursday end time</label>
+                      <input type="time" id="end-thu" name="end-thu" value="17:00" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-fri" checked />
+                        Friday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-fri">Friday start time</label>
+                      <input type="time" id="start-fri" name="start-fri" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-fri">Friday end time</label>
+                      <input type="time" id="end-fri" name="end-fri" value="17:00" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-sat" />
+                        Saturday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-sat">Saturday start time</label>
+                      <input type="time" id="start-sat" name="start-sat" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-sat">Saturday end time</label>
+                      <input type="time" id="end-sat" name="end-sat" value="17:00" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <label class="check">
+                        <input type="checkbox" name="working-sun" />
+                        Sunday
+                      </label>
+                    </th>
+                    <td>
+                      <label class="visually-hidden" for="start-sun">Sunday start time</label>
+                      <input type="time" id="start-sun" name="start-sun" value="08:00" />
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="end-sun">Sunday end time</label>
+                      <input type="time" id="end-sun" name="end-sun" value="17:00" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="field">
+                <label for="duration">Consultation duration</label>
+                <select id="duration" name="duration">
+                  <option value="15">15 minutes</option>
+                  <option value="20">20 minutes</option>
+                  <option value="30" selected>30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">60 minutes</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn-primary">Save schedule</button>
+            </form>
+
+            <div class="card">
+              <h3>Block unavailable time</h3>
+              <form class="block-form" action="#" method="post">
+                <div class="field">
+                  <label for="block-date">Date</label>
+                  <input type="date" id="block-date" name="block-date" required />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="block-from">From</label>
+                    <input type="time" id="block-from" name="block-from" required />
+                  </div>
+                  <div class="field">
+                    <label for="block-to">To</label>
+                    <input type="time" id="block-to" name="block-to" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="block-reason">Reason (optional)</label>
+                  <input
+                    type="text"
+                    id="block-reason"
+                    name="block-reason"
+                    placeholder="Surgery, conference, leave&hellip;"
+                  />
+                </div>
+                <button type="submit" class="btn-primary">Block this time</button>
+              </form>
+
+              <h4>Blocked times</h4>
+              <ul class="block-list">
+                <li>
+                  <div>
+                    <p class="patient-name">Lunch break</p>
+                    <p class="patient-diagnosis">
+                      Every working day &middot; 12:00 PM &ndash; 1:00 PM
+                    </p>
+                  </div>
+                  <button type="button" class="btn-refuse btn-small" aria-label="Remove lunch break">Remove</button>
+                </li>
+                <li>
+                  <div>
+                    <p class="patient-name">Surgery</p>
+                    <p class="patient-diagnosis">
+                      2 November 2026 &middot; 8:00 AM &ndash; 12:00 PM
+                    </p>
+                  </div>
+                  <button type="button" class="btn-refuse btn-small" aria-label="Remove surgery block">Remove</button>
+                </li>
+                <li>
+                  <div>
+                    <p class="patient-name">Medical conference</p>
+                    <p class="patient-diagnosis">
+                      12 November 2026 &middot; All day
+                    </p>
+                  </div>
+                  <button type="button" class="btn-refuse btn-small" aria-label="Remove medical conference block">Remove</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            For medical emergencies, contact your local emergency services immediately.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

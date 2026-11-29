@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Doctor profile</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+
+        <div class="profile">
+          <img id="doctor_picture" src="../../assets/images/doc.png" alt="Photo of the doctor" width="140" height="140" />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+
+        <nav aria-label="Doctor navigation">
+          <ul>
+            <li><a href="doctor-dashboard.html">Dashboard</a></li>
+            <li><a href="doctor-calendar.html">Calendar</a></li>
+            <li><a href="doctor-chat.html">Chat</a></li>
+            <li><a href="doctor-appointments.html">Appointments</a></li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
+            <li><a href="doctor-feedback.html">Feedback</a></li>
+            <li><a class="active" href="doctor-profile.html" aria-current="page">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>My profile</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <section class="announce-grid">
+          <article class="card" aria-labelledby="preview-title">
+            <h2 id="preview-title" class="section-title">
+              Public profile <span class="status-badge confirmed">Approved</span>
+            </h2>
+
+            <div class="profile-head">
+              <img src="../../assets/images/doc.png" alt="Photo of Dr. Sara" class="profile-photo" width="96" height="96" />
+              <div>
+                <p class="patient-name">Dr. Sara</p>
+                <p class="patient-diagnosis">Neurosurgeon</p>
+                <p class="patient-diagnosis">4.6 average rating, 120 reviews</p>
+              </div>
+            </div>
+
+            <dl class="patient-info">
+              <dt>Experience</dt>
+              <dd>12 years</dd>
+
+              <dt>City</dt>
+              <dd>Algiers</dd>
+
+              <dt>Languages</dt>
+              <dd>Arabic, French, English</dd>
+            </dl>
+
+            <h3>About</h3>
+            <p class="bio">
+              Neurosurgeon focused on brain and spine surgery. I explain each
+              step of the treatment in simple words and follow my patients
+              before and after the operation.
+            </p>
+
+            <h3>Work showcase</h3>
+            <ul class="block-list">
+              <li>
+                <span><strong>Brain tumor surgery</strong></span>
+                <span class="patient-diagnosis">Over 150 operations</span>
+              </li>
+              <li>
+                <span><strong>Aneurysm treatment</strong></span>
+                <span class="patient-diagnosis">Minimally invasive</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="card" aria-labelledby="edit-title">
+            <h2 id="edit-title" class="section-title">Edit profile</h2>
+
+            <form class="announce-form block-form profile-form" action="#" method="post" enctype="multipart/form-data">
+              <div class="field">
+                <label for="pf-photo">Profile photo</label>
+                <input id="pf-photo" name="photo" type="file" accept="image/png, image/jpeg" />
+                <span class="field-hint">JPG or PNG, up to 2 MB.</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="pf-name">Full name</label>
+                  <input id="pf-name" name="full_name" type="text" value="Dr. Sara" required />
+                </div>
+
+                <div class="field">
+                  <label for="pf-specialty">Specialty</label>
+                  <input id="pf-specialty" name="specialty" type="text" value="Neurosurgeon" required />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="pf-experience">Years of experience</label>
+                  <input id="pf-experience" name="experience" type="text" inputmode="numeric" value="12" />
+                </div>
+
+                <div class="field">
+                  <label for="pf-city">City</label>
+                  <input id="pf-city" name="city" type="text" value="Algiers" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pf-languages">Languages</label>
+                <input id="pf-languages" name="languages" type="text" value="Arabic, French, English" />
+              </div>
+
+              <div class="field">
+                <label for="pf-bio">Biography</label>
+                <textarea id="pf-bio" name="bio" rows="5">Neurosurgeon focused on brain and spine surgery. I explain each step of the treatment in simple words and follow my patients before and after the operation.</textarea>
+              </div>
+
+              <div class="patient-actions">
+                <button type="submit" class="btn-primary">Save changes</button>
+                <button type="reset" class="btn-nav">Cancel</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <section class="card" aria-labelledby="showcase-title">
+          <h2 id="showcase-title" class="section-title">
+            Work showcase <span class="count">2</span>
+          </h2>
+
+          <ul class="block-list">
+            <li>
+              <span>
+                <strong>Brain tumor surgery</strong><br />
+                <span class="patient-diagnosis">Over 150 operations</span>
+              </span>
+              <button type="button" class="btn-refuse btn-small" aria-label="Remove Brain tumor surgery">Remove</button>
+            </li>
+
+            <li>
+              <span>
+                <strong>Aneurysm treatment</strong><br />
+                <span class="patient-diagnosis">Minimally invasive</span>
+              </span>
+              <button type="button" class="btn-refuse btn-small" aria-label="Remove Aneurysm treatment">Remove</button>
+            </li>
+          </ul>
+
+          <form class="announce-form block-form" action="#" method="post">
+            <div class="field-row">
+              <div class="field">
+                <label for="sh-title">Title</label>
+                <input id="sh-title" name="title" type="text" placeholder="e.g. Spine surgery" required />
+              </div>
+
+              <div class="field">
+                <label for="sh-detail">Short description</label>
+                <input id="sh-detail" name="detail" type="text" placeholder="e.g. Over 80 operations" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Add to showcase</button>
+          </form>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            Tabibi does not replace emergency care. In an emergency, call your
+            local emergency number.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

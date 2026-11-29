@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Doctor appointments</title>
+    <link
+      rel="icon"
+      href="../../assets/icons/tabibi_logo.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt=""
+            width="36"
+            height="36"
+          />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt=""
+            width="36"
+            height="36"
+          />
+          <span>Tabibi</span>
+        </a>
+
+        <div class="profile">
+          <img
+            id="doctor_picture"
+            src="../../assets/images/doc.png"
+            alt="Photo of the doctor"
+            width="140"
+            height="140"
+          />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+
+        <nav aria-label="Doctor navigation">
+          <ul>
+            <li><a href="doctor-dashboard.html">Dashboard</a></li>
+            <li><a href="doctor-calendar.html">Calendar</a></li>
+            <li><a href="doctor-chat.html">Chat</a></li>
+            <li>
+              <a
+                href="doctor-appointments.html"
+                class="active"
+                aria-current="page"
+              >
+                Appointments
+              </a>
+            </li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
+            <li><a href="doctor-feedback.html">Feedback</a></li>
+            <li><a href="doctor-profile.html">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>Appointments</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img
+              src="../../assets/images/bell.png"
+              alt=""
+              width="24"
+              height="24"
+            />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <section class="card" aria-labelledby="requests-title">
+          <h2 id="requests-title" class="section-title">
+            New requests <span class="count">2</span>
+          </h2>
+
+          <ul class="request-list">
+            <li class="request request-full">
+              <img
+                src="../../assets/images/sick3.png"
+                alt=""
+                class="patient-photo"
+                width="40"
+                height="40"
+              />
+              <div class="request-info">
+                <p class="patient-name">Maria Sarafat</p>
+                <p class="patient-diagnosis">
+                  Recurrent migraines &middot; 27 October, 10:00 AM
+                </p>
+                <p class="patient-note">
+                  &ldquo;The migraines come with blurred vision, about twice a
+                  week.&rdquo;
+                </p>
+              </div>
+              <div class="request-actions">
+                <button
+                  type="button"
+                  class="btn-accept"
+                  aria-label="Accept Maria Sarafat"
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  class="btn-refuse"
+                  aria-label="Refuse Maria Sarafat"
+                >
+                  Refuse
+                </button>
+              </div>
+            </li>
+
+            <li class="request request-full">
+              <img
+                src="../../assets/images/sick4.png"
+                alt=""
+                class="patient-photo"
+                width="40"
+                height="40"
+              />
+              <div class="request-info">
+                <p class="patient-name">John Doe</p>
+                <p class="patient-diagnosis">
+                  Persistent headaches &middot; 27 October, 11:30 AM
+                </p>
+                <p class="patient-note">
+                  &ldquo;Severe headaches every morning for the past two
+                  weeks.&rdquo;
+                </p>
+              </div>
+              <div class="request-actions">
+                <button
+                  type="button"
+                  class="btn-accept"
+                  aria-label="Accept John Doe"
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  class="btn-refuse"
+                  aria-label="Refuse John Doe"
+                >
+                  Refuse
+                </button>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="upcoming-title">
+          <h2 id="upcoming-title" class="section-title">
+            Upcoming appointments <span class="count">3</span>
+          </h2>
+
+          <div class="table-scroll">
+            <table class="appointment-table wide-table">
+              <caption class="visually-hidden">
+                Confirmed upcoming appointments
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span class="visually-hidden">Photo</span>
+                  </th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Date and time</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick1.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Nina Welson</span></td>
+                  <td><span class="patient-diagnosis">Brain tumor</span></td>
+                  <td>26 October, 9:00 AM</td>
+                  <td><span class="status-badge confirmed">Confirmed</span></td>
+                  <td class="row-actions">
+                    <a href="doctor-chat.html" class="btn btn-small">Chat</a>
+                    <button
+                      type="button"
+                      class="btn-refuse btn-small"
+                      aria-label="Cancel appointment with Nina Welson"
+                    >
+                      Cancel
+                    </button>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick2.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Alex Driak</span></td>
+                  <td><span class="patient-diagnosis">Brain aneurysm</span></td>
+                  <td>26 October, 11:00 AM</td>
+                  <td><span class="status-badge confirmed">Confirmed</span></td>
+                  <td class="row-actions">
+                    <a href="doctor-chat.html" class="btn btn-small">Chat</a>
+                    <button
+                      type="button"
+                      class="btn-refuse btn-small"
+                      aria-label="Cancel appointment with Alex Driak"
+                    >
+                      Cancel
+                    </button>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick3.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Sara Mensah</span></td>
+                  <td>
+                    <span class="patient-diagnosis">MRI results review</span>
+                  </td>
+                  <td>28 October, 2:00 PM</td>
+                  <td><span class="status-badge confirmed">Confirmed</span></td>
+                  <td class="row-actions">
+                    <a href="doctor-chat.html" class="btn btn-small">Chat</a>
+                    <button
+                      type="button"
+                      class="btn-refuse btn-small"
+                      aria-label="Cancel appointment with Sara Mensah"
+                    >
+                      Cancel
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="history-title">
+          <h2 id="history-title" class="section-title">Past appointments</h2>
+
+          <div class="table-scroll">
+            <table class="appointment-table wide-table">
+              <caption class="visually-hidden">
+                Completed, cancelled and refused appointments
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span class="visually-hidden">Photo</span>
+                  </th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Date and time</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick3.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Sara Mensah</span></td>
+                  <td>
+                    <span class="patient-diagnosis">MRI results review</span>
+                  </td>
+                  <td>15 September, 10:00 AM</td>
+                  <td><span class="status-badge completed">Completed</span></td>
+                  <td class="row-actions">
+                    <a href="doctor-chat.html" class="btn btn-small"
+                      >Medicine list</a
+                    >
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick4.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Omar Benali</span></td>
+                  <td>
+                    <span class="patient-diagnosis"
+                      >Post-surgery follow-up</span
+                    >
+                  </td>
+                  <td>29 October, 3:00 PM</td>
+                  <td><span class="status-badge cancelled">Cancelled</span></td>
+                  <td class="row-actions">
+                    <span class="patient-diagnosis">No documents</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick4.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">John Doe</span></td>
+                  <td>
+                    <span class="patient-diagnosis"
+                      >Post-surgery follow-up</span
+                    >
+                  </td>
+                  <td>9 September, 3:00 PM</td>
+                  <td><span class="status-badge cancelled">Cancelled</span></td>
+                  <td class="row-actions">
+                    <span class="patient-diagnosis">No documents</span>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <img
+                      src="../../assets/images/sick1.png"
+                      alt=""
+                      class="patient-photo"
+                      width="40"
+                      height="40"
+                    />
+                  </td>
+                  <td><span class="patient-name">Nina Welson</span></td>
+                  <td><span class="patient-diagnosis">Brain tumor</span></td>
+                  <td>2 September, 9:00 AM</td>
+                  <td><span class="status-badge completed">Completed</span></td>
+                  <td class="row-actions">
+                    <a href="doctor-chat.html" class="btn btn-small"
+                      >Medicine list</a
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            For medical emergencies, contact your local emergency services
+            immediately.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabibi – Doctor prescriptions</title>
+    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a class="header-brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+      </div>
+
+      <a class="header-home" href="index.html">Home</a>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="doctor-dashboard.html">
+          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+          <span>Tabibi</span>
+        </a>
+
+        <div class="profile">
+          <img id="doctor_picture" src="../../assets/images/doc.png" alt="Photo of the doctor" width="140" height="140" />
+          <h2 id="doctor-name">Dr. Sara</h2>
+          <p id="doctor-specialty">Neurosurgeon</p>
+        </div>
+
+        <nav aria-label="Doctor navigation">
+          <ul>
+            <li><a href="doctor-dashboard.html">Dashboard</a></li>
+            <li><a href="doctor-calendar.html">Calendar</a></li>
+            <li><a href="doctor-chat.html">Chat</a></li>
+            <li><a href="doctor-appointments.html">Appointments</a></li>
+            <li><a href="doctor-announcements.html">Announcements</a></li>
+            <li><a class="active" href="doctor-prescriptions.html" aria-current="page">Prescriptions</a></li>
+            <li><a href="doctor-feedback.html">Feedback</a></li>
+            <li><a href="doctor-profile.html">My profile</a></li>
+            <li><a href="doctor-logout.html">Log out</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1>Prescriptions</h1>
+          <button class="bell" aria-label="Notifications, 9 unread">
+            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
+            <span class="badge">9</span>
+          </button>
+        </header>
+
+        <!-- New prescription form -->
+        <section class="card" aria-labelledby="prescription-title">
+          <h2 id="prescription-title" class="section-title">Write a new prescription</h2>
+
+          <form action="#" method="post">
+            <div class="prescription-form">
+              <div class="form-group">
+                <label for="patient">Select patient</label>
+                <select id="patient" name="patient" required>
+                  <option value="">Choose a patient</option>
+                  <option value="sara-mensah">Sara Mensah</option>
+                  <option value="alex-driak">Alex Driak</option>
+                  <option value="nina-welson">Nina Welson</option>
+                  <option value="john-doe">John Doe</option>
+                </select>
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="diagnosis">Diagnosis</label>
+                <input type="text" id="diagnosis" name="diagnosis" placeholder="Enter the diagnosis" required />
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="medication">Medication name</label>
+                <input type="text" id="medication" name="medication" placeholder="Enter medication name" required />
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="dosage">Dosage</label>
+                <input type="text" id="dosage" name="dosage" placeholder="e.g. 500 mg" required />
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="frequency">Frequency</label>
+                <input type="text" id="frequency" name="frequency" placeholder="e.g. Twice a day" required />
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="duration">Duration</label>
+                <input type="text" id="duration" name="duration" placeholder="e.g. 7 days" required />
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="start-date">Start date</label>
+                <input type="date" id="start-date" name="start-date" required />
+              </div>
+              <br />
+              <div class="form-group">
+                <label for="end-date">End date</label>
+                <input type="date" id="end-date" name="end-date" required />
+              </div>
+              <br />
+              <div class="form-group full-width">
+                <label for="instructions">Instructions for the patient</label>
+                <textarea id="instructions" name="instructions" rows="4" placeholder="Write instructions for the patient..."></textarea>
+              </div>
+              <br />
+              <div class="form-group full-width">
+                <label for="notes">Additional medical notes</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Additional notes..."></textarea>
+              </div>
+            </div>
+            <br />
+            <div class="prescription-actions">
+              <button type="reset" class="btn-nav">Clear form</button>
+              <button type="submit" class="btn-primary">Create prescription</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Previous prescriptions -->
+        <section class="card prescriptions-card" aria-labelledby="history-title">
+          <h2 id="history-title" class="section-title">Previous prescriptions</h2>
+
+          <div class="prescription-search">
+            <label for="search-prescription">Search prescriptions</label>
+            <input
+              type="search"
+              id="search-prescription"
+              name="search-prescription"
+              placeholder="Search by patient name or medication..."
+            />
+          </div>
+
+          <div class="table-scroll">
+            <table class="appointment-table wide-table">
+              <caption class="visually-hidden">Previously issued prescriptions</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Patient</th>
+                  <th scope="col">Medication</th>
+                  <th scope="col">Dosage</th>
+                  <th scope="col">Date issued</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td><span class="patient-name">Sara Mensah</span></td>
+                  <td>Paracetamol</td>
+                  <td>500 mg</td>
+                  <td>20 October 2026</td>
+                  <td><span class="status-badge active">Active</span></td>
+                  <td class="row-actions"><a href="#" class="btn-nav">View</a></td>
+                </tr>
+
+                <tr>
+                  <td><span class="patient-name">Alex Driak</span></td>
+                  <td>Aspirin</td>
+                  <td>100 mg</td>
+                  <td>14 October 2026</td>
+                  <td><span class="status-badge active">Active</span></td>
+                  <td class="row-actions"><a href="#" class="btn-nav">View</a></td>
+                </tr>
+
+                <tr>
+                  <td><span class="patient-name">Nina Welson</span></td>
+                  <td>Ibuprofen</td>
+                  <td>200 mg</td>
+                  <td>2 October 2026</td>
+                  <td><span class="status-badge completed">Completed</span></td>
+                  <td class="row-actions"><a href="#" class="btn-nav">View</a></td>
+                </tr>
+
+                <tr>
+                  <td><span class="patient-name">John Doe</span></td>
+                  <td>Omeprazole</td>
+                  <td>20 mg</td>
+                  <td>18 September 2026</td>
+                  <td><span class="status-badge completed">Completed</span></td>
+                  <td class="row-actions"><a href="#" class="btn-nav">View</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            For medical emergencies, contact your local emergency services
+            immediately.
+          </p>
+          <p>&copy; 2026 Tabibi</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
