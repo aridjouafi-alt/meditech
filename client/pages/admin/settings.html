@@ -27,6 +27,7 @@
             </div>
             <a href="settings.html" class="header-link">My profile</a>
             <a href="../public/login.html" class="header-link">Log out</a>
+            <script src="../../js/settings.js" defer></script>
         </div>
     </header>
 
@@ -49,7 +50,7 @@
                     </div>
                 </div>
 
-                <form class="form">
+                <form class="form" id="profile-form" novalidate>
                     <div class="field">
                         <label for="full-name">Full name</label>
                         <input type="text" id="full-name" name="full-name" value="Admin Tabibi" autocomplete="name">
@@ -62,6 +63,7 @@
                         <label for="phone">Phone</label>
                         <input type="tel" id="phone" name="phone" placeholder="0X XX XX XX XX" autocomplete="tel">
                     </div>
+                    <p class="form-message" id="profile-message" role="status" aria-live="polite"></p>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-accept">Save changes</button>
                     </div>
@@ -76,19 +78,29 @@
                     </div>
                 </div>
 
-                <form class="form">
+                <form class="form" id="password-form" novalidate>
                     <div class="field">
                         <label for="current-password">Current password</label>
-                        <input type="password" id="current-password" name="current-password" autocomplete="current-password">
+                        <div class="password-wrap">
+                            <input type="password" id="current-password" name="current-password" autocomplete="current-password">
+                            <button type="button" class="toggle-password" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
                     </div>
                     <div class="field">
                         <label for="new-password">New password</label>
-                        <input type="password" id="new-password" name="new-password" minlength="8" autocomplete="new-password">
+                        <div class="password-wrap">
+                            <input type="password" id="new-password" name="new-password" minlength="8" autocomplete="new-password">
+                            <button type="button" class="toggle-password" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
                     </div>
                     <div class="field">
                         <label for="confirm-password">Confirm new password</label>
-                        <input type="password" id="confirm-password" name="confirm-password" minlength="8" autocomplete="new-password">
+                        <div class="password-wrap">
+                            <input type="password" id="confirm-password" name="confirm-password" minlength="8" autocomplete="new-password">
+                            <button type="button" class="toggle-password" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
                     </div>
+                    <p class="form-message" id="password-message" role="status" aria-live="polite"></p>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-accept">Update password</button>
                     </div>
@@ -104,13 +116,14 @@
                 </div>
             </div>
 
-            <form class="form">
+            <form class="form" id="notifications-form" novalidate>
                 <div class="check-list">
                     <label><input type="checkbox" name="notify" value="stock" checked> Low stock alerts</label>
                     <label><input type="checkbox" name="notify" value="appointments" checked> Appointments pending confirmation</label>
                     <label><input type="checkbox" name="notify" value="equipment" checked> Equipment maintenance reminders</label>
                     <label><input type="checkbox" name="notify" value="doctors"> New doctor requests</label>
                 </div>
+                <p class="form-message" id="notifications-message" role="status" aria-live="polite"></p>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-accept">Save preferences</button>
                 </div>
@@ -142,5 +155,7 @@
     <footer>
         <p>&copy; 2026 Tabibi. This platform does not replace emergency care.</p>
     </footer>
+
+    
 </body>
 </html>

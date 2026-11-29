@@ -30,6 +30,13 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; }
+
+img { max-width: 100%; }
+
+/* make the hidden attribute always win over display: flex / grid */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   padding: 0 1.5rem 1.5rem;
@@ -40,6 +47,7 @@ body {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
   min-height: 100vh;
+  min-height: 100dvh;
   gap: 1.5rem;
   align-items: start;
 }
@@ -472,13 +480,6 @@ footer p { margin: 0; }
   .sec2 { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 700px) {
-  body, body:has(#menu-toggle:checked) { grid-template-columns: minmax(0, 1fr); padding: 0 1rem 1rem; }
-  .sec1 { grid-template-columns: 1fr; }
-  .user { border-right: none; padding-right: 0; }
-  .user-name { display: none; }
-  footer { margin: 1rem -1rem -1rem; }
-}
 
 /* ---------- Doctor requests page ---------- */
 
@@ -543,10 +544,6 @@ footer p { margin: 0; }
   outline-offset: 2px;
 }
 
-@media (max-width: 700px) {
-  .doctor-row { grid-template-columns: 1fr auto; }
-  .request-actions { grid-column: 1 / -1; justify-content: flex-start; }
-}
 
 /* ---------- Alerts page ---------- */
 
@@ -657,8 +654,307 @@ footer p { margin: 0; }
   outline-offset: 2px;
 }
 
-@media (max-width: 700px) {
-  .blocks, .hero { margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem; }
-  .hero { flex-direction: column; align-items: flex-start; padding-top: 1.5rem; padding-bottom: 1.5rem; }
-  .hero h1 { font-size: 1.9rem; }
+
+/* ---------- Doctor profile page ---------- */
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
 }
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.profile-head .status { display: inline-block; margin-top: 0.5rem; }
+
+.details {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.details dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.not-found { font-size: 1.2rem; }
+.not-found a { color: var(--color-primary); font-weight: 600; }
+
+#doc-actions { gap: 0.75rem; margin-top: 1.5rem; }
+
+.form-message {
+  margin: 0;
+  font-weight: 600;
+}
+
+.form-message:empty { display: none; }
+.form-message.success { color: #1b6b3a; }
+.form-message.error { color: #c0392b; }
+
+.password-wrap { position: relative; }
+
+.password-wrap input { padding-right: 4.5rem; }
+
+.toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-password:hover { color: var(--color-primary-dark); }
+
+.toggle-password:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 700px) {
+  body,
+  body:has(#menu-toggle:checked) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 1rem 1rem;
+    gap: 1rem;
+  }
+
+  /* header + hero + footer go edge to edge */
+  .blocks, .hero {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .blocks { min-height: 56px; }
+  .brand-name { font-size: 1.35rem; }
+  .header-left { gap: 0.5rem; }
+  .header-right { gap: 0.75rem; }
+  .header-link { display: none; }   /* My profile and Log out are in the menu */
+  .user { border-right: none; padding-right: 0; }
+
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: -1rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .hero h1 { font-size: 1.8rem; }
+  .hero p { font-size: 1rem; }
+  .btn-accent { text-align: center; }
+
+  .sec1 { gap: 0.75rem; }
+  .card1 { padding: 0.9rem 1rem; }
+  .card1-number { font-size: 1.6rem; }
+  .badge { font-size: 0.7rem; }
+
+  .sec2 { gap: 1rem; margin-top: 1rem; }
+  .card2 { padding: 1rem; }
+  .card2-head { flex-wrap: wrap; }
+  .card2-label { font-size: 1.3rem; }
+  .card2-note { font-size: 1rem; }
+
+  .name { font-size: 1.05rem; }
+  .spec { font-size: 0.95rem; }
+  .status { font-size: 0.9rem; }
+  .alert { padding: 0.75rem; }
+  .alert p { font-size: 1rem; }
+
+  .doctor-row { grid-template-columns: 1fr auto; }
+  .request-actions { grid-column: 1 / -1; justify-content: stretch; }
+  .request-actions .btn { flex: 1; }
+
+  /* easier to tap */
+  .btn, .btn-link, .btn-accent { min-height: 44px; }
+  .btn-link { display: inline-flex; align-items: center; }
+  .check-list label { min-height: 44px; font-size: 1rem; }
+  .form-actions .btn { flex: 1; }
+
+  .profile-head { gap: 1rem; }
+  .avatar { width: 72px; height: 72px; font-size: 1.5rem; }
+
+  .sidebar nav a { padding: 1rem 1.5rem; }
+  .sidebar-head { padding: 1rem 1.5rem; }
+  .signout { padding: 1.25rem 1.5rem; }
+
+  footer { margin: 1rem -1rem -1rem; padding: 1.5rem 1rem; }
+}
+
+@media (max-width: 340px) {
+  .sec1 { grid-template-columns: 1fr; }
+}
+
+/* ---------- Confirmation window ---------- */
+
+.confirm-dialog {
+  width: min(420px, 90vw);
+  padding: 1.5rem;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--color-cards);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+.confirm-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  color: var(--color-text);
+}
+
+.confirm-dialog p {
+  margin: 0 0 1.25rem;
+  color: var(--color-text-secondary);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.btn-cancel {
+  background: var(--color-cards);
+  border: 1px solid var(--color-text-secondary);
+  color: var(--color-text);
+}
+
+.btn-cancel:hover { background: var(--color-primary-light); }
+
+.btn-danger {
+  background: #c0392b;
+  border: 1px solid #c0392b;
+  color: var(--color-cards);
+}
+
+.btn-danger:hover {
+  background: #a93226;
+  border-color: #a93226;
+}
+
+@media (max-width: 700px) {
+  .confirm-actions .btn { flex: 1; }
+}
+
+/* ---------- Notification types ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filter-btn {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-cards);
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn:hover { background: var(--color-primary-light); }
+
+.filter-btn[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-cards);
+}
+
+.filter-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.alert-request { border-left-color: var(--color-accent); }
+.alert-rating  { border-left-color: var(--color-primary); }
+.alert-email   { border-left-color: var(--color-text-secondary); }
+
+.alert-body p a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.alert-detail {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.stars {
+  color: var(--color-accent);
+  letter-spacing: 0.1em;
+}
+
+.type-tag {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius);
+  background: var(--color-cards);
+  color: var(--color-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .filter-btn { min-height: 44px; }
+}
+
+/* Rows and cards that open a page when clicked */
+.clickable { cursor: pointer; }
+
+.doctor-row.clickable:hover {
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.alert.clickable:hover { box-shadow: var(--shadow); }
