@@ -90,6 +90,7 @@ p {
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
+  filter: brightness(0) invert(1);
 }
 
 .brand-logo {
@@ -588,13 +589,18 @@ p {
 
 /* Footer */
 footer {
-  color: var(--color-text-secondary);
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-top: 60px;
-  padding: 1.5rem;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: var(--border-subtle);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-footer);
+}
+footer p {
+  margin: 0;
 }
 
 @media (max-width: 900px) {
