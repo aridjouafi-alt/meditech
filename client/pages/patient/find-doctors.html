@@ -93,7 +93,12 @@
 
       <nav class="sidebar-nav">
         <a href="dashboard.html" class="sidebar-link">Dashboard</a>
-        <a href="find-doctors.html" class="sidebar-link active" aria-current="page">Find a Doctor</a>
+        <a
+          href="find-doctors.html"
+          class="sidebar-link active"
+          aria-current="page"
+          >Find a Doctor</a
+        >
         <a href="appointments.html" class="sidebar-link">Appointments</a>
         <a href="history.html" class="sidebar-link">Consultations History</a>
         <a href="prescriptions.html" class="sidebar-link">Prescriptions</a>
@@ -125,8 +130,7 @@
 
         <div>
           <label for="wilaya" class="choose-wilaya-text">Wilaya</label>
-          <select id="wilaya" name="wilaya" class="wilayas-selection">
-          </select>
+          <select id="wilaya" name="wilaya" class="wilayas-selection"></select>
         </div>
 
         <button type="submit" class="search-button">Search</button>
@@ -151,15 +155,29 @@
 
           <div class="filter-group">
             <h3>Availability</h3>
-            <label><input type="checkbox" name="avail" value="today" /> Today</label>
-            <label><input type="checkbox" name="avail" value="week" /> This week</label>
+            <label
+              ><input type="checkbox" name="avail" value="today" /> Today</label
+            >
+            <label
+              ><input type="checkbox" name="avail" value="week" /> This
+              week</label
+            >
           </div>
 
           <div class="filter-group">
             <h3>Consultation Fee</h3>
-            <label><input type="radio" name="fee" value="all" checked /> Any fee</label>
-            <label><input type="radio" name="fee" value="2500" /> Under 2500 DZD</label>
-            <label><input type="radio" name="fee" value="3500" /> Under 3500 DZD</label>
+            <label
+              ><input type="radio" name="fee" value="all" checked /> Any
+              fee</label
+            >
+            <label
+              ><input type="radio" name="fee" value="2500" /> Under 2500
+              DZD</label
+            >
+            <label
+              ><input type="radio" name="fee" value="3500" /> Under 3500
+              DZD</label
+            >
           </div>
 
           <button type="reset">Reset filters</button>
@@ -181,11 +199,7 @@
             </div>
           </div>
           <div class="rating">
-            <img
-              src="../../assets/icons/star.svg"
-              alt=""
-              class="star-icon"
-            />
+            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
             <strong>4.9</strong>
             <span class="reviews">(48 reviews)</span>
           </div>
@@ -200,7 +214,7 @@
             </div>
             <div class="actions">
               <a href="#" class="cta-profile">Profile</a>
-              <a href="appointments.html" class="cta-book">Book</a>
+              <a href="#booking-modal" class="cta-book">Book</a>
             </div>
           </div>
         </article>
@@ -219,11 +233,7 @@
             </div>
           </div>
           <div class="rating">
-            <img
-              src="../../assets/icons/star.svg"
-              alt=""
-              class="star-icon"
-            />
+            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
             <strong>4.8</strong>
             <span class="reviews">(64 reviews)</span>
           </div>
@@ -257,11 +267,7 @@
             </div>
           </div>
           <div class="rating">
-            <img
-              src="../../assets/icons/star.svg"
-              alt=""
-              class="star-icon"
-            />
+            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
             <strong>4.9</strong>
             <span class="reviews">(52 reviews)</span>
           </div>
@@ -295,11 +301,7 @@
             </div>
           </div>
           <div class="rating">
-            <img
-              src="../../assets/icons/star.svg"
-              alt=""
-              class="star-icon"
-            />
+            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
             <strong>4.7</strong>
             <span class="reviews">(31 reviews)</span>
           </div>
@@ -325,5 +327,60 @@
       <p>&copy; 2026 Tabibi.&nbsp;</p>
       <p>This platform does not replace emergency care.</p>
     </footer>
+    <div id="booking-modal" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div>
+            <h3>Dr. Nadia Belkacem</h3>
+            <p>
+              Cardiology &bull; 3000 DZD &bull; 12 Rue Didouche Mourad, Alger
+            </p>
+          </div>
+          <a href="#" class="modal-close" aria-label="Close">&times;</a>
+        </div>
+
+        <form class="booking-form" action="#" method="get">
+          <div class="form-group">
+            <label for="booking-date">Appointment Date</label>
+            <input type="date" id="booking-date" name="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="booking-time">Available Time Slot</label>
+            <select id="booking-time" name="time" required>
+              <option value="">Select a time slot</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="visit-type">Visit Type</label>
+            <select id="visit-type" name="visit-type" required>
+              <option value="in-person">In-Person Consultation</option>
+              <option value="follow-up">Follow-Up Visit</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="booking-reason">Reason for Visit</label>
+            <textarea
+              id="booking-reason"
+              name="reason"
+              rows="3"
+              placeholder="Describe your symptoms or checkup type..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a href="#" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary">Confirm Booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </body>
 </html>
