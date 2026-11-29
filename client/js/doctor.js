@@ -1,27 +1,2794 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const menuToggle = document.getElementById("menuToggle");
-  const sidebar = document.querySelector(".sidebar");
-  const overlay = document.getElementById("sidebarOverlay");
+(() => {
+  "use strict";
 
-  if (!menuToggle || !sidebar || !overlay) return;
-
-  function setSidebar(open) {
-    sidebar.classList.toggle("open", open);
-    overlay.classList.toggle("active", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("no-scroll", open);
+  function onReady(callback) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", callback);
+    } else {
+      callback();
+    }
   }
 
-  menuToggle.addEventListener("click", () => {
-    setSidebar(!sidebar.classList.contains("open"));
+  const store = window.TABIBI_DATA || {
+    state: {},
+    save() {},
+    reset() {},
+  };
+
+  let pushNotification = () => {};
+
+  onReady(() => {
+    // Shared UI & Dynamic Data Hydration (runs on all pages)
+    initSharedDoctorProfile();
+    initSharedFooter();
+    initSidebarToggle();
+    initNotificationBell();
+
+    // Page-specific modules (each checks for its own containers before running)
+    initDashboardPage();
+    initAppointmentsPage();
+    initCalendarPage();
+    initPrescriptionsPage();
+    initAnnouncementsPage();
+    initChatPage();
+    initFeedbackPage();
+    initProfilePage();
+    initPasswordChange();
+    initWaitingPage();
   });
 
-  overlay.addEventListener("click", () => setSidebar(false));
+  /* =========================================================================
+   * 0. SHARED: Dynamic Doctor Profile & Footer
+   * ========================================================================= */
+  function initSharedDoctorProfile() {
+    const doc = store.state.doctor;
+    if (!doc) return;
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setSidebar(false);
-  });
-  sidebar.querySelectorAll("nav a").forEach((link) => {
-    link.addEventListener("click", () => setSidebar(false));
-  });
-});
+    const picEl = document.getElementById("doctor_picture");
+    const nameEl = document.getElementById("doctor-name");
+    const specEl = document.getElementById("doctor-specialty");
+
+    if (picEl) {
+      picEl.src = doc.photo;
+      picEl.alt = doc.name;
+    }
+    if (nameEl) nameEl.textContent = doc.name;
+    if (specEl) specEl.textContent = doc.specialty;
+  }
+
+  function initSharedFooter() {
+    const footerData = store.state.footer;
+    const footerEl = document.querySelector(".page-footer");
+    if (!footerData || !footerEl) return;
+
+    footerEl.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = footerData.copyright;
+    footerEl.appendChild(p);
+  }
+
+  /* =========================================================================
+   * 1. SHARED: App Sidebar Drawer (JS-driven)
+   * ========================================================================= */
+  function initSidebarToggle() {
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.querySelector(".app-sidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    const closeBtn = document.getElementById("sidebarCloseBtn");
+
+    if (!menuToggle || !sidebar || !backdrop) return;
+
+    const setMenuState = (isOpen) => {
+      sidebar.classList.toggle("open", isOpen);
+      backdrop.classList.toggle("active", isOpen);
+      document.body.classList.toggle("no-scroll", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+      sidebar.setAttribute("aria-hidden", String(!isOpen));
+
+      if (!isOpen && document.activeElement && sidebar.contains(document.activeElement)) {
+        menuToggle.focus();
+      }
+    };
+
+    menuToggle.addEventListener("click", () => {
+      setMenuState(!sidebar.classList.contains("open"));
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => setMenuState(false));
+    }
+
+    backdrop.addEventListener("click", () => setMenuState(false));
+
+    sidebar.addEventListener("click", (event) => {
+      if (event.target.closest(".sidebar-link")) {
+        setMenuState(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && sidebar.classList.contains("open")) {
+        setMenuState(false);
+      }
+    });
+  }
+
+  /* =========================================================================
+   * 2. SHARED: Dynamic Notification Bell Dropdown
+   * ========================================================================= */
+  function initNotificationBell() {
+    const bellBtn = document.querySelector(".bell");
+    if (!bellBtn) return;
+
+    const notifPanel = document.getElementById("notif-panel");
+    const badge = bellBtn.querySelector(".badge");
+    const notifList = document.getElementById("notifList");
+    const markAllBtn = document.getElementById("notifMarkAll");
+
+    if (!Array.isArray(store.state.notifications)) {
+      store.state.notifications = [];
+    }
+
+    const renderNotifications = () => {
+      const items = store.state.notifications;
+      const unreadCount = items.filter((n) => n.unread).length;
+
+      if (badge) {
+        badge.textContent = String(unreadCount);
+        badge.hidden = unreadCount === 0;
+      }
+      bellBtn.setAttribute("aria-label", `Notifications, ${unreadCount} unread`);
+
+      if (!notifList) return;
+      notifList.innerHTML = "";
+
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.className = "notif-item";
+        li.innerHTML = `<a href="#"><span class="patient-diagnosis">No notifications right now.</span></a>`;
+        notifList.appendChild(li);
+        return;
+      }
+
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = item.unread ? "notif-item unread" : "notif-item";
+        li.dataset.notifId = item.id;
+
+        const link = document.createElement("a");
+        link.href = item.href || "#";
+
+        const strong = document.createElement("strong");
+        strong.textContent = item.title;
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "notif-time";
+        timeSpan.textContent = item.time;
+
+        link.append(strong, document.createTextNode(` ${item.text}`), timeSpan);
+        li.appendChild(link);
+        notifList.appendChild(li);
+      });
+    };
+
+    renderNotifications();
+
+    pushNotification = (titleText, bodyText, href = "#") => {
+      store.state.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        title: titleText,
+        text: bodyText,
+        href,
+        time: "Just now",
+        unread: true,
+      });
+      store.save();
+      renderNotifications();
+    };
+
+    if (!notifPanel) return;
+
+    const setPanelOpen = (open) => {
+      notifPanel.hidden = !open;
+      bellBtn.setAttribute("aria-expanded", String(open));
+    };
+
+    bellBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      setPanelOpen(notifPanel.hidden);
+    });
+
+    if (markAllBtn) {
+      markAllBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        store.state.notifications.forEach((n) => {
+          n.unread = false;
+        });
+        store.save();
+        renderNotifications();
+      });
+    }
+
+    if (notifList) {
+      notifList.addEventListener("click", (event) => {
+        const li = event.target.closest(".notif-item");
+        if (!li) return;
+        const found = store.state.notifications.find((n) => n.id === li.dataset.notifId);
+        if (found) {
+          found.unread = false;
+          store.save();
+          renderNotifications();
+        }
+        const link = li.querySelector("a");
+        if (link && link.getAttribute("href") === "#") {
+          event.preventDefault();
+          setPanelOpen(false);
+        }
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      if (
+        !notifPanel.hidden &&
+        !notifPanel.contains(event.target) &&
+        !bellBtn.contains(event.target)
+      ) {
+        setPanelOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !notifPanel.hidden) {
+        setPanelOpen(false);
+      }
+    });
+  }
+
+  /* =========================================================================
+   * 3. PAGE: Doctor Dashboard (doctor-dashboard.html)
+   * ========================================================================= */
+  function initDashboardPage() {
+    const statsSection = document.getElementById("dashboard-stats");
+    if (!statsSection) return;
+
+    const renderStats = () => {
+      const s = store.state.dashboardStats;
+      const pendingCount = (store.state.appointmentRequests || []).length;
+      if (!s) return;
+
+      statsSection.innerHTML = `
+        <article class="stat-card">
+          <img src="${s.todayIcon}" alt="" />
+          <div>
+            <h2>Today's Appointments</h2>
+            <p class="stat-number">${s.todayAppointments}</p>
+            <p class="stat-note">${s.todayNote}</p>
+          </div>
+        </article>
+        <article class="stat-card">
+          <img src="${s.pendingIcon}" alt="" />
+          <div>
+            <h2>Pending Requests</h2>
+            <p class="stat-number">${pendingCount}</p>
+            <p class="stat-note">${s.pendingNote}</p>
+          </div>
+        </article>
+        <article class="stat-card">
+          <img src="${s.totalIcon}" alt="" />
+          <div>
+            <h2>Total Patients</h2>
+            <p class="stat-number">${s.totalPatients}</p>
+            <p class="stat-note">${s.totalNote}</p>
+          </div>
+        </article>
+      `;
+    };
+
+    const renderNextPatient = () => {
+      const container = document.getElementById("next-patient-card");
+      const np = store.state.nextPatient;
+      if (!container || !np) return;
+
+      container.innerHTML = `
+        <h3>Next Patient</h3>
+        <div class="next-patient-header">
+          <img src="${np.photo}" alt="${escapeHtml(np.name)}" class="patient-photo" />
+          <div>
+            <p class="patient-name">${escapeHtml(np.name)}</p>
+            <p class="patient-diagnosis">${escapeHtml(np.diagnosis)}</p>
+          </div>
+          <a href="doctor-chat.html" class="btn">Chat</a>
+        </div>
+        <dl class="patient-info">
+          <dt>Time</dt>
+          <dd>${escapeHtml(np.time)}</dd>
+          <dt>Age / Gender</dt>
+          <dd>${escapeHtml(np.ageGender)}</dd>
+          <dt>Visit Type</dt>
+          <dd>${escapeHtml(np.visitType)}</dd>
+        </dl>
+        <div class="patient-actions">
+          <a href="doctor-prescriptions.html" class="btn">Prescribe</a>
+          <a href="doctor-calendar.html" class="btn">Reschedule</a>
+        </div>
+      `;
+    };
+
+    const renderDashboardRequests = () => {
+      const list = document.getElementById("dashboard-requests-list");
+      if (!list) return;
+      const requests = store.state.appointmentRequests || [];
+      list.innerHTML = "";
+
+      if (requests.length === 0) {
+        list.innerHTML = `<li class="empty-state"><p class="patient-diagnosis">No pending appointment requests.</p></li>`;
+        return;
+      }
+
+      requests.slice(0, 2).forEach((req) => {
+        const li = document.createElement("li");
+        li.className = "request";
+        li.dataset.reqId = req.id;
+        li.innerHTML = `
+          <img src="${req.photo}" alt="" class="patient-photo" />
+          <div class="request-info">
+            <p class="patient-name">${escapeHtml(req.patientName)}</p>
+            <p class="patient-diagnosis">${escapeHtml(req.reason)} · ${escapeHtml(req.dateTime)}</p>
+          </div>
+          <div class="request-actions">
+            <button type="button" class="btn-accept" aria-label="Accept ${escapeHtml(req.patientName)}">Accept</button>
+            <button type="button" class="btn-refuse" aria-label="Refuse ${escapeHtml(req.patientName)}">Refuse</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    };
+
+    const reqListEl = document.getElementById("dashboard-requests-list");
+    if (reqListEl) {
+      reqListEl.addEventListener("click", (event) => {
+        const acceptBtn = event.target.closest(".btn-accept");
+        const refuseBtn = event.target.closest(".btn-refuse");
+        if (!acceptBtn && !refuseBtn) return;
+
+        const li = event.target.closest("li.request");
+        if (!li) return;
+        const reqId = li.dataset.reqId;
+        const idx = store.state.appointmentRequests.findIndex((r) => r.id === reqId);
+        if (idx === -1) return;
+
+        const [req] = store.state.appointmentRequests.splice(idx, 1);
+        if (acceptBtn) {
+          store.state.upcomingAppointments.push({
+            id: `app-${Date.now()}`,
+            patientName: req.patientName,
+            photo: req.photo,
+            reason: req.reason,
+            visitCategory: req.visitCategory || "new",
+            dateTime: req.dateTime,
+            status: "Confirmed",
+          });
+          pushNotification("Appointment confirmed:", `${req.patientName} (${req.dateTime})`, "doctor-appointments.html");
+        }
+        store.save();
+        renderStats();
+        renderDashboardRequests();
+        renderDemographics();
+      });
+    }
+
+    const renderTodaySchedule = () => {
+      const tbody = document.getElementById("dashboard-schedule-tbody");
+      if (!tbody) return;
+      const rows = store.state.todaySchedule || [];
+      tbody.innerHTML = "";
+
+      rows.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><img src="${item.photo}" alt="" class="patient-photo" /></td>
+          <td><span class="patient-name">${escapeHtml(item.name)}</span></td>
+          <td><span class="time-badge${item.ongoing ? " ongoing" : ""}">${escapeHtml(item.time)}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
+
+    const classifyVisitCategory = (visit) => {
+      if (visit && visit.visitCategory) return visit.visitCategory;
+      const text = `${visit?.reason || ""} ${visit?.diagnosis || ""}`.toLowerCase();
+      if (text.includes("follow") || text.includes("post-treatment") || text.includes("check")) {
+        return "followup";
+      }
+      if (text.includes("review") || text.includes("monitoring") || text.includes("stress")) {
+        return "returning";
+      }
+      return "new";
+    };
+
+    const computePatientSummary = () => {
+      const baseCategories = (store.state.patientDemographics || [
+        { key: "new", label: "New Patients", dotClass: "dot-new", color: "var(--color-accent)" },
+        { key: "returning", label: "Returning Patients", dotClass: "dot-old", color: "var(--color-primary)" },
+        { key: "followup", label: "Follow-up Visits", dotClass: "dot-total", color: "var(--color-text)" },
+      ]).map((cat, idx) => ({
+        key: cat.key || ["new", "returning", "followup"][idx] || `cat-${idx}`,
+        label: cat.label,
+        dotClass: cat.dotClass,
+        color: cat.color,
+        count: 0,
+        percent: 0,
+      }));
+
+      const byKey = new Map(baseCategories.map((c) => [c.key, c]));
+
+      const allVisits = [];
+      (store.state.upcomingAppointments || []).forEach((app) => allVisits.push(app));
+      (store.state.appointmentRequests || []).forEach((req) => allVisits.push(req));
+
+      const weeks = store.state.calendar?.weeks || {};
+      Object.values(weeks).forEach((weekSlots) => {
+        Object.values(weekSlots).forEach((dayMap) => {
+          Object.values(dayMap).forEach((slot) => {
+            if (slot && slot.type === "event" && slot.status === "completed") {
+              allVisits.push(slot);
+            }
+          });
+        });
+      });
+
+      allVisits.forEach((visit) => {
+        const key = classifyVisitCategory(visit);
+        const target = byKey.get(key) || baseCategories[0];
+        if (target) target.count += 1;
+      });
+
+      const total = baseCategories.reduce((sum, c) => sum + c.count, 0);
+      if (total > 0) {
+        const exact = baseCategories.map((c) => (c.count / total) * 100);
+        const floored = exact.map((val) => Math.floor(val));
+        let remainder = 100 - floored.reduce((a, b) => a + b, 0);
+        const order = exact
+          .map((val, i) => ({ i, frac: val - floored[i] }))
+          .sort((a, b) => b.frac - a.frac);
+        for (let k = 0; k < remainder; k++) {
+          floored[order[k % order.length].i] += 1;
+        }
+        baseCategories.forEach((c, i) => {
+          c.percent = floored[i];
+        });
+      }
+
+      return { categories: baseCategories, total };
+    };
+
+    const renderDemographics = () => {
+      const donut = document.getElementById("patients-donut");
+      const legend = document.getElementById("patients-legend");
+      const wrapper = document.getElementById("patients-donut-wrapper");
+      const tooltip = document.getElementById("patients-donut-tooltip");
+      const subtitle = document.getElementById("patients-summary-subtitle");
+      if (!donut || !legend) return;
+
+      const { categories, total } = computePatientSummary();
+      if (subtitle) {
+        subtitle.textContent = `${total} ${total === 1 ? "visit" : "visits"}`;
+      }
+
+      const size = 180;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 66;
+      const strokeWidth = 28;
+      const circumference = 2 * Math.PI * radius;
+
+      let cumulativeLength = 0;
+      const segmentsHtml = categories
+        .map((cat, idx) => {
+          if (total === 0 || cat.count === 0) return "";
+          const segLength = (cat.count / total) * circumference;
+          const dashArray = `${segLength.toFixed(2)} ${(circumference - segLength).toFixed(2)}`;
+          const dashOffset = (-cumulativeLength).toFixed(2);
+          cumulativeLength += segLength;
+
+          return `
+            <circle
+              class="donut-segment"
+              data-index="${idx}"
+              cx="${cx}"
+              cy="${cy}"
+              r="${radius}"
+              fill="none"
+              stroke="${cat.color}"
+              stroke-width="${strokeWidth}"
+              stroke-dasharray="${dashArray}"
+              stroke-dashoffset="${dashOffset}"
+              tabindex="0"
+              role="button"
+              aria-label="${escapeHtml(cat.label)}: ${cat.count} (${cat.percent}%)"
+            />
+          `;
+        })
+        .join("");
+
+      donut.innerHTML = `
+        <svg class="donut-svg" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+          <circle
+            class="donut-track"
+            cx="${cx}"
+            cy="${cy}"
+            r="${radius}"
+            fill="none"
+            stroke-width="${strokeWidth}"
+          />
+          <g transform="rotate(-90 ${cx} ${cy})">
+            ${segmentsHtml}
+          </g>
+        </svg>
+        <div class="donut-center" aria-hidden="true">
+          <span class="donut-center-value" id="donut-center-value">${total}</span>
+          <span class="donut-center-label" id="donut-center-label">Total Visits</span>
+        </div>
+      `;
+
+      donut.setAttribute(
+        "aria-label",
+        total > 0
+          ? categories.map((d) => `${d.percent}% ${d.label.toLowerCase()} (${d.count})`).join(", ")
+          : "No patient visits recorded"
+      );
+
+      legend.innerHTML = categories
+        .map(
+          (d, idx) => `
+            <li data-index="${idx}" tabindex="0" role="button" aria-label="${escapeHtml(d.label)}: ${d.count} (${d.percent}%)">
+              <span class="dot ${d.dotClass}"></span>
+              <span class="legend-text">${escapeHtml(d.label)}</span>
+              <span class="legend-metric">${d.count} (${d.percent}%)</span>
+            </li>
+          `
+        )
+        .join("");
+
+      const centerValEl = document.getElementById("donut-center-value");
+      const centerLblEl = document.getElementById("donut-center-label");
+      const segmentEls = Array.from(donut.querySelectorAll(".donut-segment"));
+      const legendEls = Array.from(legend.querySelectorAll("li"));
+      let pinnedIndex = null;
+
+      const setActiveSlice = (idx, pointerEvent = null) => {
+        const hasSelection = idx !== null && categories[idx];
+
+        segmentEls.forEach((seg) => {
+          const segIdx = Number(seg.dataset.index);
+          seg.classList.toggle("is-active", hasSelection && segIdx === idx);
+          seg.classList.toggle("is-dimmed", hasSelection && segIdx !== idx);
+        });
+
+        legendEls.forEach((li) => {
+          const liIdx = Number(li.dataset.index);
+          li.classList.toggle("is-active", hasSelection && liIdx === idx);
+        });
+
+        if (centerValEl && centerLblEl) {
+          if (hasSelection) {
+            centerValEl.textContent = `${categories[idx].percent}%`;
+            centerLblEl.textContent = categories[idx].label;
+          } else {
+            centerValEl.textContent = String(total);
+            centerLblEl.textContent = "Total Visits";
+          }
+        }
+
+        if (tooltip && wrapper) {
+          if (hasSelection) {
+            const item = categories[idx];
+            tooltip.innerHTML = `<strong>${escapeHtml(item.label)}</strong>: ${item.count} ${item.count === 1 ? "visit" : "visits"} (${item.percent}%)`;
+            tooltip.hidden = false;
+
+            if (pointerEvent && typeof pointerEvent.clientX === "number") {
+              const rect = wrapper.getBoundingClientRect();
+              const x = Math.min(Math.max(pointerEvent.clientX - rect.left, 48), rect.width - 48);
+              const y = Math.max(pointerEvent.clientY - rect.top - 14, 12);
+              tooltip.style.left = `${x}px`;
+              tooltip.style.top = `${y}px`;
+            } else {
+              tooltip.style.left = "50%";
+              tooltip.style.top = "8px";
+            }
+          } else {
+            tooltip.hidden = true;
+          }
+        }
+      };
+
+      const bindInteractiveItem = (el) => {
+        const idx = Number(el.dataset.index);
+        el.addEventListener("mouseenter", (e) => setActiveSlice(idx, e));
+        el.addEventListener("mousemove", (e) => setActiveSlice(idx, e));
+        el.addEventListener("mouseleave", () => setActiveSlice(pinnedIndex));
+        el.addEventListener("focus", () => setActiveSlice(idx));
+        el.addEventListener("blur", () => setActiveSlice(pinnedIndex));
+        el.addEventListener("click", () => {
+          pinnedIndex = pinnedIndex === idx ? null : idx;
+          setActiveSlice(pinnedIndex);
+        });
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pinnedIndex = pinnedIndex === idx ? null : idx;
+            setActiveSlice(pinnedIndex);
+          }
+        });
+      };
+
+      segmentEls.forEach(bindInteractiveItem);
+      legendEls.forEach(bindInteractiveItem);
+    };
+
+    const renderDashboardReviews = () => {
+      const avgEl = document.getElementById("dashboard-review-average");
+      const barsEl = document.getElementById("dashboard-review-bars");
+      const rev = store.state.reviewsData;
+      if (!avgEl || !barsEl || !rev) return;
+
+      avgEl.innerHTML = `
+        ${escapeHtml(rev.average)} <span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        <span>Based on ${rev.totalCount} verified reviews</span>
+      `;
+
+      barsEl.innerHTML = rev.breakdown
+        .map(
+          (b) =>
+            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
+        )
+        .join("");
+    };
+
+    const renderMiniCalendar = () => {
+      const table = document.getElementById("dashboard-mini-calendar");
+      const cal = store.state.miniCalendar;
+      if (!table || !cal) return;
+
+      const monthName = new Intl.DateTimeFormat("en-GB", {
+        month: "long",
+        year: "numeric",
+      }).format(new Date(cal.year, cal.monthIndex, 1));
+
+      const firstDayJs = new Date(cal.year, cal.monthIndex, 1).getDay(); // 0=Sun..6=Sat
+      const startOffset = (firstDayJs + 6) % 7; // Monday=0..Sunday=6
+      const daysInMonth = new Date(cal.year, cal.monthIndex + 1, 0).getDate();
+
+      let rowsHtml = "";
+      let day = 1;
+      for (let r = 0; r < 6 && day <= daysInMonth; r++) {
+        let cells = "";
+        for (let c = 0; c < 7; c++) {
+          if ((r === 0 && c < startOffset) || day > daysInMonth) {
+            cells += "<td></td>";
+          } else {
+            const cls = day === cal.todayDay ? ' class="today"' : "";
+            cells += `<td${cls}>${day}</td>`;
+            day++;
+          }
+        }
+        rowsHtml += `<tr>${cells}</tr>`;
+      }
+
+      table.innerHTML = `
+        <caption>${monthName}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mo</th>
+            <th scope="col">Tu</th>
+            <th scope="col">We</th>
+            <th scope="col">Th</th>
+            <th scope="col">Fr</th>
+            <th scope="col">Sa</th>
+            <th scope="col">Su</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      `;
+    };
+
+    renderStats();
+    renderNextPatient();
+    renderDashboardRequests();
+    renderTodaySchedule();
+    renderDemographics();
+    renderDashboardReviews();
+    renderMiniCalendar();
+  }
+
+  /* =========================================================================
+   * 4. PAGE: Doctor Appointments (doctor-appointments.html)
+   * ========================================================================= */
+  function initAppointmentsPage() {
+    const requestList = document.getElementById("appointments-request-list");
+    const upcomingBody = document.getElementById("upcoming-appointments-tbody");
+    if (!requestList || !upcomingBody) return;
+
+    const requestCount = document.getElementById("requests-count");
+    const upcomingCount = document.getElementById("upcoming-count");
+
+    const renderAppointments = () => {
+      const requests = store.state.appointmentRequests || [];
+      const upcoming = store.state.upcomingAppointments || [];
+
+      if (requestCount) requestCount.textContent = String(requests.length);
+      if (upcomingCount) upcomingCount.textContent = String(upcoming.length);
+
+      requestList.innerHTML = "";
+      if (requests.length === 0) {
+        requestList.innerHTML = `<li class="empty-state"><p class="patient-diagnosis">No pending appointment requests.</p></li>`;
+      } else {
+        requests.forEach((req) => {
+          const li = document.createElement("li");
+          li.className = "request";
+          li.dataset.reqId = req.id;
+          li.innerHTML = `
+            <img src="${req.photo}" alt="" class="patient-photo" />
+            <div class="request-info">
+              <p class="patient-name">${escapeHtml(req.patientName)}</p>
+              <p class="patient-diagnosis">${escapeHtml(req.reason)} · ${escapeHtml(req.dateTime)}</p>
+            </div>
+            <div class="request-actions">
+              <button type="button" class="btn-accept" aria-label="Accept ${escapeHtml(req.patientName)}">Accept</button>
+              <button type="button" class="btn-refuse" aria-label="Refuse ${escapeHtml(req.patientName)}">Refuse</button>
+            </div>
+          `;
+          requestList.appendChild(li);
+        });
+      }
+
+      upcomingBody.innerHTML = "";
+      if (upcoming.length === 0) {
+        upcomingBody.innerHTML = `<tr><td colspan="6"><span class="patient-diagnosis">No upcoming appointments scheduled.</span></td></tr>`;
+      } else {
+        upcoming.forEach((app) => {
+          const tr = document.createElement("tr");
+          tr.dataset.appId = app.id;
+          tr.innerHTML = `
+            <td><img src="${app.photo}" alt="" class="patient-photo" /></td>
+            <td><span class="patient-name">${escapeHtml(app.patientName)}</span></td>
+            <td><span class="patient-diagnosis">${escapeHtml(app.reason)}</span></td>
+            <td>${escapeHtml(app.dateTime)}</td>
+            <td><span class="status-badge confirmed">${escapeHtml(app.status)}</span></td>
+            <td class="row-actions">
+              <a href="doctor-chat.html" class="btn btn-small">Chat</a>
+              <button type="button" class="btn-refuse btn-small" aria-label="Cancel appointment with ${escapeHtml(app.patientName)}">Cancel</button>
+            </td>
+          `;
+          upcomingBody.appendChild(tr);
+        });
+      }
+    };
+
+    requestList.addEventListener("click", (event) => {
+      const acceptBtn = event.target.closest(".btn-accept");
+      const refuseBtn = event.target.closest(".btn-refuse");
+      if (!acceptBtn && !refuseBtn) return;
+
+      const item = event.target.closest("li.request");
+      if (!item) return;
+
+      const idx = store.state.appointmentRequests.findIndex(
+        (r) => r.id === item.dataset.reqId
+      );
+      if (idx === -1) return;
+
+      const [req] = store.state.appointmentRequests.splice(idx, 1);
+      if (acceptBtn) {
+        store.state.upcomingAppointments.push({
+          id: `app-${Date.now()}`,
+          patientName: req.patientName,
+          photo: req.photo,
+          reason: req.reason,
+          visitCategory: req.visitCategory || "new",
+          dateTime: req.dateTime,
+          status: "Confirmed",
+        });
+        pushNotification(
+          "Appointment confirmed:",
+          `${req.patientName} · ${req.dateTime}`,
+          "doctor-appointments.html"
+        );
+      }
+
+      store.save();
+      renderAppointments();
+    });
+
+    upcomingBody.addEventListener("click", (event) => {
+      const cancelBtn = event.target.closest(".btn-refuse");
+      if (!cancelBtn) return;
+      const tr = cancelBtn.closest("tr");
+      if (!tr) return;
+
+      const idx = store.state.upcomingAppointments.findIndex(
+        (a) => a.id === tr.dataset.appId
+      );
+      if (idx !== -1) {
+        store.state.upcomingAppointments.splice(idx, 1);
+        store.save();
+        renderAppointments();
+      }
+    });
+
+    renderAppointments();
+  }
+
+  /* =========================================================================
+   * 5. PAGE: Doctor Calendar (doctor-calendar.html)
+   * ========================================================================= */
+  function initCalendarPage() {
+    const calendarSection = document.querySelector(".calendar-week");
+    if (!calendarSection) return;
+
+    const calData = store.state.calendar;
+    const weekTitle = document.getElementById("week-title");
+    const gridHead = document.getElementById("week-grid-head");
+    const gridBody = document.getElementById("week-grid-tbody");
+    const navButtons = calendarSection.querySelectorAll(".week-nav .btn-nav");
+
+    const baseMonday = new Date(`${calData.baseMonday}T00:00:00`);
+    let weekOffset = 0;
+
+    const MONTHS_EN = {
+      january: "01",
+      february: "02",
+      march: "03",
+      april: "04",
+      may: "05",
+      june: "06",
+      july: "07",
+      august: "08",
+      september: "09",
+      october: "10",
+      november: "11",
+      december: "12",
+    };
+
+    const toLocalIsoDate = (dateObj) => {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    };
+
+    const getBlockedSlotIsoDate = (slot) => {
+      if (!slot) return "";
+      if (slot.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(slot.isoDate)) {
+        return slot.isoDate;
+      }
+      if (typeof slot.date === "string") {
+        const trimmed = slot.date.trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+        const m = trimmed.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+        if (m) {
+          const monthNum = MONTHS_EN[m[2].toLowerCase()];
+          if (monthNum) {
+            return `${m[3]}-${monthNum}-${String(Number(m[1])).padStart(2, "0")}`;
+          }
+        }
+      }
+      return "";
+    };
+
+    const parseHourInt = (hhmm, fallback) => {
+      if (!hhmm || typeof hhmm !== "string") return fallback;
+      const h = parseInt(hhmm.split(":")[0], 10);
+      return Number.isNaN(h) ? fallback : h;
+    };
+
+    const toMinutes = (hhmm) => {
+      if (!hhmm || typeof hhmm !== "string") return null;
+      const parts = hhmm.split(":");
+      if (parts.length < 2) return null;
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    };
+
+    const findBlockedSlotForCell = (cellIsoDate, hour) => {
+      const rowStart = toMinutes(hour);
+      if (rowStart === null) return null;
+      const rowEnd = rowStart + 60;
+
+      return (
+        (calData.blockedSlots || []).find((blk) => {
+          if (getBlockedSlotIsoDate(blk) !== cellIsoDate) return false;
+          const bStart = toMinutes(blk.from);
+          const bEnd = toMinutes(blk.to);
+          if (bStart === null || bEnd === null) return false;
+          return bStart < rowEnd && bEnd > rowStart;
+        }) || null
+      );
+    };
+
+    const getScheduleHours = () => {
+      const enabledDays = (calData.workingHours || []).filter((d) => d.enabled);
+      let startHour = 9;
+      let endHour = 17;
+
+      if (enabledDays.length > 0) {
+        startHour = Math.min(...enabledDays.map((d) => parseHourInt(d.start, 9)));
+        endHour = Math.max(...enabledDays.map((d) => parseHourInt(d.end, 17)));
+      }
+
+      const hourSet = new Set();
+      for (let h = startHour; h < Math.max(endHour, startHour + 1); h++) {
+        hourSet.add(`${String(h).padStart(2, "0")}:00`);
+      }
+
+      Object.values(calData.weeks || {}).forEach((weekSlots) => {
+        Object.keys(weekSlots || {}).forEach((h) => hourSet.add(h));
+      });
+
+      (calData.blockedSlots || []).forEach((blk) => {
+        const startH = parseHourInt(blk.from, 9);
+        const endParts = (blk.to || "").split(":");
+        const endH = parseInt(endParts[0], 10);
+        const endM = parseInt(endParts[1] || "0", 10);
+        const lastH = Number.isNaN(endH) ? startH : endM > 0 ? endH : endH - 1;
+        for (let h = startH; h <= Math.max(startH, lastH); h++) {
+          if (h >= 0 && h <= 23) {
+            hourSet.add(`${String(h).padStart(2, "0")}:00`);
+          }
+        }
+      });
+
+      return Array.from(hourSet).sort();
+    };
+
+    const isSlotWithinWorkingHours = (dayIndex, hour) => {
+      const dayCfg = (calData.workingHours || [])[dayIndex];
+      if (!dayCfg || !dayCfg.enabled) return false;
+      const start = (dayCfg.start || "09:00").slice(0, 5);
+      const end = (dayCfg.end || "17:00").slice(0, 5);
+      return hour >= start && hour < end;
+    };
+
+    const renderWeek = () => {
+      const start = new Date(baseMonday);
+      start.setDate(baseMonday.getDate() + weekOffset * 7);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+
+      const fmtMonth = new Intl.DateTimeFormat("en-GB", { month: "long" });
+      if (weekTitle) {
+        const startMonth = fmtMonth.format(start);
+        const endMonth = fmtMonth.format(end);
+        weekTitle.textContent =
+          startMonth === endMonth
+            ? `${start.getDate()} – ${end.getDate()} ${endMonth} ${end.getFullYear()}`
+            : `${start.getDate()} ${startMonth} – ${end.getDate()} ${endMonth} ${end.getFullYear()}`;
+      }
+
+      if (gridHead) {
+        const ths = calData.dayNames
+          .map((dayName, idx) => {
+            const d = new Date(start);
+            d.setDate(start.getDate() + idx);
+            return `<th scope="col"><span class="day-name">${dayName}</span><span class="day-number">${d.getDate()}</span></th>`;
+          })
+          .join("");
+        gridHead.innerHTML = `<tr><th class="corner" scope="col">Time</th>${ths}</tr>`;
+      }
+
+      if (gridBody) {
+        const hoursList = getScheduleHours();
+        calData.hours = hoursList;
+        const weekSlots = calData.weeks[String(weekOffset)] || {};
+        const weekDayIsos = [];
+        for (let d = 0; d < 7; d++) {
+          const cellDate = new Date(start);
+          cellDate.setDate(start.getDate() + d);
+          weekDayIsos.push(toLocalIsoDate(cellDate));
+        }
+
+        gridBody.innerHTML = hoursList
+          .map((hour) => {
+            const rowSlots = weekSlots[hour] || {};
+            let tds = "";
+            for (let d = 0; d < 7; d++) {
+              const slot = rowSlots[d];
+              const blockedSlot = findBlockedSlotForCell(weekDayIsos[d], hour);
+
+              if (slot && slot.type === "event") {
+                tds += `
+                  <td>
+                    <a href="doctor-appointments.html" class="event ${slot.status}">
+                      <span class="event-time">${escapeHtml(slot.time)}</span>
+                      <span class="event-name">${escapeHtml(slot.name)}</span>
+                      <span class="event-diagnosis">${escapeHtml(slot.diagnosis)}</span>
+                      <span class="event-status">${escapeHtml(slot.statusLabel)}</span>
+                    </a>
+                  </td>
+                `;
+              } else if (blockedSlot) {
+                tds += `<td class="blocked" title="${escapeHtml(`${blockedSlot.reason} (${blockedSlot.from} – ${blockedSlot.to})`)}" data-block-id="${escapeHtml(blockedSlot.id || "")}">${escapeHtml(blockedSlot.reason)}</td>`;
+              } else if (slot && slot.type === "blocked") {
+                tds += `<td class="blocked">${escapeHtml(slot.label)}</td>`;
+              } else if (slot && slot.type === "off") {
+                tds += `<td class="off"></td>`;
+              } else {
+                const active = isSlotWithinWorkingHours(d, hour);
+                tds += active ? `<td></td>` : `<td class="off"></td>`;
+              }
+            }
+            return `<tr><th class="hour" scope="row">${hour}</th>${tds}</tr>`;
+          })
+          .join("");
+      }
+    };
+
+    renderWeek();
+
+    if (navButtons.length === 3) {
+      navButtons[0].addEventListener("click", () => {
+        weekOffset -= 1;
+        renderWeek();
+      });
+      navButtons[1].addEventListener("click", () => {
+        weekOffset = 0;
+        renderWeek();
+      });
+      navButtons[2].addEventListener("click", () => {
+        weekOffset += 1;
+        renderWeek();
+      });
+    }
+
+    // Working Hours Dynamic Render + HTML & JS Validation
+    const hoursTbody = document.getElementById("working-hours-tbody");
+    const slotSelect = document.getElementById("slot-duration");
+    const hoursForm = document.getElementById("working-hours-form");
+    const hoursStatus = document.getElementById("hours-form-status");
+
+    if (hoursTbody && calData.workingHours) {
+      hoursTbody.innerHTML = calData.workingHours
+        .map(
+          (row, idx) => `
+          <tr data-day-index="${idx}">
+            <th><label class="check"><input type="checkbox" ${row.enabled ? "checked" : ""} /> ${escapeHtml(row.day)}</label></th>
+            <td><input type="time" value="${row.start}" aria-label="${escapeHtml(row.day)} start time" required /></td>
+            <td><input type="time" value="${row.end}" aria-label="${escapeHtml(row.day)} end time" required /></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    if (slotSelect) {
+      slotSelect.value = calData.slotDuration || "30";
+    }
+
+    if (hoursForm && hoursTbody) {
+      hoursForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        hideStatusBanner(hoursStatus);
+
+        const rows = Array.from(hoursTbody.querySelectorAll("tr"));
+        let enabledCount = 0;
+        let isValid = true;
+        const updated = [];
+
+        rows.forEach((tr, idx) => {
+          const cb = tr.querySelector('input[type="checkbox"]');
+          const timeInputs = tr.querySelectorAll('input[type="time"]');
+          const startInput = timeInputs[0];
+          const endInput = timeInputs[1];
+          startInput.removeAttribute("aria-invalid");
+          endInput.removeAttribute("aria-invalid");
+
+          const dayName = calData.workingHours[idx]?.day || `Day ${idx + 1}`;
+          const enabled = cb.checked;
+          const start = startInput.value;
+          const end = endInput.value;
+
+          if (enabled) {
+            enabledCount++;
+            if (!start || !end || start >= end) {
+              isValid = false;
+              startInput.setAttribute("aria-invalid", "true");
+              endInput.setAttribute("aria-invalid", "true");
+            }
+          }
+          updated.push({ day: dayName, enabled, start, end });
+        });
+
+        if (enabledCount === 0) {
+          showStatusBanner(
+            hoursStatus,
+            "Please select at least one active working day.",
+            "error"
+          );
+          return;
+        }
+
+        if (!isValid) {
+          showStatusBanner(
+            hoursStatus,
+            "Each active day must have a valid start time earlier than the end time.",
+            "error"
+          );
+          return;
+        }
+
+        calData.workingHours = updated;
+        if (slotSelect) calData.slotDuration = slotSelect.value;
+        store.save();
+        renderWeek();
+        showStatusBanner(
+          hoursStatus,
+          "Working hours and consultation duration saved.",
+          "success"
+        );
+      });
+    }
+
+    // Block Unavailable Time Dynamic Render + HTML & JS Validation
+    const blockForm = document.getElementById("block-time-form");
+    const blockList = document.getElementById("blocked-slots-list");
+    const blockDateInput = document.getElementById("block-date");
+    const blockFromInput = document.getElementById("block-from");
+    const blockToInput = document.getElementById("block-to");
+    const blockReasonInput = document.getElementById("block-reason");
+    const blockStatus = document.getElementById("block-form-status");
+
+    const renderBlockedSlots = () => {
+      if (!blockList) return;
+      const slots = calData.blockedSlots || [];
+      blockList.innerHTML = "";
+
+      if (slots.length === 0) {
+        blockList.innerHTML = `<li class="empty-state"><span class="patient-diagnosis">No blocked time slots.</span></li>`;
+        return;
+      }
+
+      slots.forEach((slot) => {
+        const li = document.createElement("li");
+        li.dataset.blockId = slot.id;
+        li.innerHTML = `
+          <div>
+            <p class="patient-name">${escapeHtml(slot.reason)}</p>
+            <p class="patient-diagnosis">${escapeHtml(slot.date)} · ${escapeHtml(slot.from)} – ${escapeHtml(slot.to)}</p>
+          </div>
+          <button type="button" class="btn-refuse btn-small" aria-label="Remove ${escapeHtml(slot.reason)}">Remove</button>
+        `;
+        blockList.appendChild(li);
+      });
+    };
+
+    renderBlockedSlots();
+
+    if (blockList) {
+      blockList.addEventListener("click", (event) => {
+        const removeBtn = event.target.closest(".btn-refuse");
+        if (!removeBtn) return;
+        const li = removeBtn.closest("li");
+        if (!li) return;
+        const idx = calData.blockedSlots.findIndex(
+          (b) => b.id === li.dataset.blockId
+        );
+        if (idx !== -1) {
+          calData.blockedSlots.splice(idx, 1);
+          store.save();
+          renderBlockedSlots();
+          renderWeek();
+        }
+      });
+    }
+
+    if (blockForm) {
+      [
+        [blockDateInput, "err-block-date"],
+        [blockFromInput, "err-block-from"],
+        [blockToInput, "err-block-to"],
+        [blockReasonInput, "err-block-reason"],
+      ].forEach(([el, errId]) => {
+        if (!el) return;
+        el.addEventListener("input", () => setFieldError(el, errId, ""));
+        el.addEventListener("change", () => setFieldError(el, errId, ""));
+      });
+
+      blockForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        hideStatusBanner(blockStatus);
+
+        const dateVal = blockDateInput?.value || "";
+        const fromVal = blockFromInput?.value || "";
+        const toVal = blockToInput?.value || "";
+        const reasonVal = blockReasonInput?.value.trim() || "";
+
+        let isValid = true;
+        let firstInvalid = null;
+        const fail = (el, errId, msg) => {
+          setFieldError(el, errId, msg);
+          isValid = false;
+          if (!firstInvalid && el) firstInvalid = el;
+        };
+
+        if (!dateVal) {
+          fail(blockDateInput, "err-block-date", "Please select a date.");
+        }
+        if (!fromVal) {
+          fail(blockFromInput, "err-block-from", "Select a start time.");
+        }
+        if (!toVal) {
+          fail(blockToInput, "err-block-to", "Select an end time.");
+        } else if (fromVal && fromVal >= toVal) {
+          fail(
+            blockToInput,
+            "err-block-to",
+            "End time must be later than start time."
+          );
+        }
+        if (reasonVal.length < 3) {
+          fail(
+            blockReasonInput,
+            "err-block-reason",
+            "Please enter a reason (at least 3 characters)."
+          );
+        }
+
+        if (!isValid) {
+          showStatusBanner(
+            blockStatus,
+            "Please fix the highlighted errors before blocking the time slot.",
+            "error"
+          );
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        const formattedDate = new Intl.DateTimeFormat("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }).format(new Date(`${dateVal}T00:00:00`));
+
+        calData.blockedSlots.push({
+          id: `blk-${Date.now()}`,
+          isoDate: dateVal,
+          reason: reasonVal,
+          date: formattedDate,
+          from: fromVal,
+          to: toVal,
+        });
+
+        const targetDate = new Date(`${dateVal}T00:00:00`);
+        if (!Number.isNaN(targetDate.getTime()) && !Number.isNaN(baseMonday.getTime())) {
+          const baseUtc = Date.UTC(
+            baseMonday.getFullYear(),
+            baseMonday.getMonth(),
+            baseMonday.getDate()
+          );
+          const targetUtc = Date.UTC(
+            targetDate.getFullYear(),
+            targetDate.getMonth(),
+            targetDate.getDate()
+          );
+          const diffDays = Math.round((targetUtc - baseUtc) / (24 * 60 * 60 * 1000));
+          weekOffset = Math.floor(diffDays / 7);
+        }
+
+        store.save();
+        renderBlockedSlots();
+        renderWeek();
+        blockForm.reset();
+        showStatusBanner(blockStatus, "Time slot blocked successfully.", "success");
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 6. PAGE: Doctor Prescriptions (doctor-prescriptions.html)
+   * ========================================================================= */
+  function initPrescriptionsPage() {
+    const form = document.getElementById("prescription-form");
+    const historyBody = document.getElementById("rx-history-tbody");
+    if (!form || !historyBody) return;
+
+    const patientSelect = document.getElementById("patient");
+    const medInput = document.getElementById("medication");
+    const dosageInput = document.getElementById("dosage");
+    const instrInput = document.getElementById("instructions");
+    const searchInput = document.getElementById("search-prescription");
+    const formStatus = document.getElementById("rx-form-status");
+
+    // Modal elements
+    const modalBackdrop = document.getElementById("rx-modal-backdrop");
+    const modalBody = document.getElementById("rx-modal-body");
+    const modalClose = document.getElementById("rx-modal-close");
+
+    // Populate patient select options dynamically from JS
+    if (patientSelect && Array.isArray(store.state.patients)) {
+      patientSelect.innerHTML = `<option value="">Choose a patient...</option>`;
+      store.state.patients.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        patientSelect.appendChild(opt);
+      });
+    }
+
+    const renderPrescriptions = (filterQuery = "") => {
+      const list = store.state.prescriptions || [];
+      const q = filterQuery.trim().toLowerCase();
+      const filtered = q
+        ? list.filter(
+            (rx) =>
+              rx.patientName.toLowerCase().includes(q) ||
+              rx.medication.toLowerCase().includes(q) ||
+              rx.dosage.toLowerCase().includes(q)
+          )
+        : list;
+
+      historyBody.innerHTML = "";
+      if (filtered.length === 0) {
+        historyBody.innerHTML = `<tr><td colspan="6"><span class="patient-diagnosis">No matching prescriptions found.</span></td></tr>`;
+        return;
+      }
+
+      filtered.forEach((rx) => {
+        const tr = document.createElement("tr");
+        tr.dataset.rxId = rx.id;
+        tr.innerHTML = `
+          <td><span class="patient-name">${escapeHtml(rx.patientName)}</span></td>
+          <td>${escapeHtml(rx.medication)}</td>
+          <td>${escapeHtml(rx.dosage)}</td>
+          <td>${escapeHtml(rx.date)}</td>
+          <td><span class="status-badge active">${escapeHtml(rx.status)}</span></td>
+          <td class="row-actions"><button type="button" class="btn-nav btn-small">View</button></td>
+        `;
+        historyBody.appendChild(tr);
+      });
+    };
+
+    renderPrescriptions();
+
+    [
+      [patientSelect, "err-rx-patient"],
+      [medInput, "err-rx-medication"],
+      [dosageInput, "err-rx-dosage"],
+      [instrInput, "err-rx-instructions"],
+    ].forEach(([el, errId]) => {
+      if (!el) return;
+      el.addEventListener("input", () => setFieldError(el, errId, ""));
+      el.addEventListener("change", () => setFieldError(el, errId, ""));
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(formStatus);
+
+      const patientId = patientSelect?.value || "";
+      const patientName =
+        patientSelect?.options[patientSelect.selectedIndex]?.textContent.trim() ||
+        "";
+      const medication = medInput?.value.trim() || "";
+      const dosage = dosageInput?.value.trim() || "";
+      const instructions = instrInput?.value.trim() || "";
+
+      let isValid = true;
+      let firstInvalid = null;
+      const fail = (el, errId, msg) => {
+        setFieldError(el, errId, msg);
+        isValid = false;
+        if (!firstInvalid && el) firstInvalid = el;
+      };
+
+      if (!patientId) {
+        fail(patientSelect, "err-rx-patient", "Please select a patient.");
+      }
+      if (medication.length < 2) {
+        fail(
+          medInput,
+          "err-rx-medication",
+          "Enter a valid medication name (at least 2 characters)."
+        );
+      }
+      if (dosage.length < 3) {
+        fail(
+          dosageInput,
+          "err-rx-dosage",
+          "Enter dosage and frequency (at least 3 characters)."
+        );
+      }
+      if (instructions.length < 10) {
+        fail(
+          instrInput,
+          "err-rx-instructions",
+          "Please provide clinical instructions (at least 10 characters)."
+        );
+      }
+
+      if (!isValid) {
+        showStatusBanner(
+          formStatus,
+          "Please correct the highlighted prescription fields.",
+          "error"
+        );
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const today = new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date());
+
+      store.state.prescriptions.unshift({
+        id: `rx-${Date.now()}`,
+        patientId,
+        patientName,
+        medication,
+        dosage,
+        date: today,
+        status: "Active",
+        instructions,
+      });
+
+      store.save();
+      form.reset();
+      renderPrescriptions(searchInput ? searchInput.value : "");
+      showStatusBanner(
+        formStatus,
+        `Digital prescription for ${patientName} created and sent.`,
+        "success"
+      );
+      pushNotification(
+        "Prescription issued:",
+        `${medication} for ${patientName}`,
+        "doctor-prescriptions.html"
+      );
+    });
+
+    historyBody.addEventListener("click", (event) => {
+      const viewBtn = event.target.closest("button");
+      if (!viewBtn) return;
+      const tr = viewBtn.closest("tr");
+      if (!tr) return;
+
+      const rx = store.state.prescriptions.find(
+        (item) => item.id === tr.dataset.rxId
+      );
+      if (!rx || !modalBackdrop || !modalBody) return;
+
+      modalBody.innerHTML = `
+        <dl class="patient-info">
+          <dt>Patient</dt><dd>${escapeHtml(rx.patientName)}</dd>
+          <dt>Medication</dt><dd>${escapeHtml(rx.medication)}</dd>
+          <dt>Dosage</dt><dd>${escapeHtml(rx.dosage)}</dd>
+          <dt>Issued On</dt><dd>${escapeHtml(rx.date)}</dd>
+          <dt>Status</dt><dd><span class="status-badge active">${escapeHtml(rx.status)}</span></dd>
+          <dt>Instructions</dt><dd>${escapeHtml(rx.instructions)}</dd>
+        </dl>
+      `;
+      modalBackdrop.hidden = false;
+    });
+
+    if (modalClose && modalBackdrop) {
+      modalClose.addEventListener("click", () => {
+        modalBackdrop.hidden = true;
+      });
+      modalBackdrop.addEventListener("click", (event) => {
+        if (event.target === modalBackdrop) modalBackdrop.hidden = true;
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        renderPrescriptions(searchInput.value);
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 7. PAGE: Doctor Announcements (doctor-announcements.html)
+   * ========================================================================= */
+  function initAnnouncementsPage() {
+    const form = document.getElementById("announcement-form");
+    const listEl = document.getElementById("announcement-list");
+    if (!form || !listEl) return;
+
+    const categorySelect = document.getElementById("ann-category");
+    const titleInput = document.getElementById("ann-title");
+    const messageInput = document.getElementById("ann-message");
+    const msgCounter = document.getElementById("ann-msg-counter");
+    const countBadge = document.getElementById("published-count");
+    const formHeading = document.getElementById("new-announcement-title");
+    const submitBtn = document.getElementById("ann-submit-btn");
+    const cancelEditBtn = document.getElementById("ann-cancel-edit");
+    const formStatus = document.getElementById("ann-form-status");
+
+    let editingId = null;
+
+    // Populate categories dynamically from JS
+    if (categorySelect && Array.isArray(store.state.announcementCategories)) {
+      categorySelect.innerHTML = "";
+      store.state.announcementCategories.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat.value;
+        opt.textContent = cat.label;
+        categorySelect.appendChild(opt);
+      });
+    }
+
+    const updateCounter = () => {
+      if (!messageInput || !msgCounter) return;
+      const max = messageInput.getAttribute("maxlength") || 500;
+      msgCounter.textContent = `${messageInput.value.length} / ${max} characters`;
+    };
+
+    const resetEditMode = () => {
+      editingId = null;
+      if (formHeading) formHeading.textContent = "New announcement";
+      if (submitBtn) submitBtn.textContent = "Publish announcement";
+      if (cancelEditBtn) cancelEditBtn.hidden = true;
+    };
+
+    const renderAnnouncements = () => {
+      const items = store.state.announcements || [];
+      if (countBadge) countBadge.textContent = String(items.length);
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<li class="empty-state"><p class="patient-diagnosis">No announcements published yet. Create one using the form.</p></li>`;
+        return;
+      }
+
+      items.forEach((ann) => {
+        const li = document.createElement("li");
+        li.className = "announcement";
+        li.dataset.annId = ann.id;
+        li.innerHTML = `
+          <div class="announcement-head">
+            <span class="category-badge ${escapeHtml(ann.category)}">${escapeHtml(ann.categoryLabel)}</span>
+            <time datetime="${escapeHtml(ann.isoDate)}">${escapeHtml(ann.displayDate)}</time>
+          </div>
+          <h3>${escapeHtml(ann.title)}</h3>
+          <p>${escapeHtml(ann.message)}</p>
+          <div class="announcement-actions">
+            <button type="button" class="btn btn-small btn-edit-ann">Edit</button>
+            <button type="button" class="btn-refuse btn-small btn-delete-ann" aria-label="Delete announcement: ${escapeHtml(ann.title)}">Delete</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    };
+
+    renderAnnouncements();
+    updateCounter();
+
+    if (messageInput) {
+      messageInput.addEventListener("input", () => {
+        updateCounter();
+        setFieldError(messageInput, "err-ann-message", "");
+      });
+    }
+    if (titleInput) {
+      titleInput.addEventListener("input", () =>
+        setFieldError(titleInput, "err-ann-title", "")
+      );
+    }
+    if (categorySelect) {
+      categorySelect.addEventListener("change", () =>
+        setFieldError(categorySelect, "err-ann-category", "")
+      );
+    }
+
+    if (cancelEditBtn) {
+      cancelEditBtn.addEventListener("click", () => {
+        form.reset();
+        resetEditMode();
+        updateCounter();
+        hideStatusBanner(formStatus);
+      });
+    }
+
+    listEl.addEventListener("click", (event) => {
+      const editBtn = event.target.closest(".btn-edit-ann");
+      const deleteBtn = event.target.closest(".btn-delete-ann");
+      const li = event.target.closest("li.announcement");
+      if (!li) return;
+
+      const annId = li.dataset.annId;
+      const idx = store.state.announcements.findIndex((a) => a.id === annId);
+      if (idx === -1) return;
+
+      if (deleteBtn) {
+        const removed = store.state.announcements.splice(idx, 1)[0];
+        if (editingId === annId) {
+          form.reset();
+          resetEditMode();
+          updateCounter();
+        }
+        store.save();
+        renderAnnouncements();
+        showStatusBanner(
+          formStatus,
+          `Announcement "${removed.title}" deleted.`,
+          "info"
+        );
+        return;
+      }
+
+      if (editBtn) {
+        const target = store.state.announcements[idx];
+        editingId = target.id;
+        if (categorySelect) categorySelect.value = target.category;
+        if (titleInput) titleInput.value = target.title;
+        if (messageInput) messageInput.value = target.message;
+        updateCounter();
+
+        if (formHeading) formHeading.textContent = "Edit announcement";
+        if (submitBtn) submitBtn.textContent = "Save changes";
+        if (cancelEditBtn) cancelEditBtn.hidden = false;
+        hideStatusBanner(formStatus);
+        titleInput?.focus();
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(formStatus);
+
+      const category = categorySelect?.value || "";
+      const categoryLabel =
+        categorySelect?.options[categorySelect.selectedIndex]?.textContent.trim() ||
+        "Announcement";
+      const title = titleInput?.value.trim() || "";
+      const message = messageInput?.value.trim() || "";
+
+      let isValid = true;
+      let firstInvalid = null;
+      const fail = (el, errId, msg) => {
+        setFieldError(el, errId, msg);
+        isValid = false;
+        if (!firstInvalid && el) firstInvalid = el;
+      };
+
+      if (!category) {
+        fail(categorySelect, "err-ann-category", "Please select a category.");
+      }
+      if (title.length < 5 || title.length > 80) {
+        fail(
+          titleInput,
+          "err-ann-title",
+          "Title must be between 5 and 80 characters."
+        );
+      }
+      if (message.length < 15 || message.length > 500) {
+        fail(
+          messageInput,
+          "err-ann-message",
+          "Message must be between 15 and 500 characters."
+        );
+      }
+
+      if (!isValid) {
+        showStatusBanner(
+          formStatus,
+          "Please fix the highlighted errors before publishing.",
+          "error"
+        );
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const now = new Date();
+      const isoDate = now.toISOString().slice(0, 10);
+      const displayDate = new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(now);
+
+      if (editingId) {
+        const existing = store.state.announcements.find(
+          (a) => a.id === editingId
+        );
+        if (existing) {
+          existing.category = category;
+          existing.categoryLabel = categoryLabel;
+          existing.title = title;
+          existing.message = message;
+        }
+        resetEditMode();
+        showStatusBanner(
+          formStatus,
+          `Announcement "${title}" updated successfully.`,
+          "success"
+        );
+      } else {
+        store.state.announcements.unshift({
+          id: `ann-${Date.now()}`,
+          category,
+          categoryLabel,
+          isoDate,
+          displayDate,
+          title,
+          message,
+        });
+        showStatusBanner(
+          formStatus,
+          `Announcement "${title}" published to all patients.`,
+          "success"
+        );
+        pushNotification(
+          "Announcement published:",
+          title,
+          "doctor-announcements.html"
+        );
+      }
+
+      store.save();
+      form.reset();
+      updateCounter();
+      renderAnnouncements();
+    });
+  }
+
+  /* =========================================================================
+   * 8. PAGE: Doctor Chat (doctor-chat.html)
+   * ========================================================================= */
+  function initChatPage() {
+    const chatForm = document.getElementById("chat-form");
+    const messagesList = document.getElementById("chat-messages");
+    const convList = document.getElementById("conversation-list");
+    if (!chatForm || !messagesList || !convList) return;
+
+    const messageInput = document.getElementById("chat-message");
+    const chatError = document.getElementById("err-chat-message");
+    const chatTitle = document.getElementById("chat-title");
+    const chatSubtitle = document.getElementById("chat-subtitle");
+    const chatPhoto = document.getElementById("chat-header-photo");
+
+    const conversations = store.state.conversations || [];
+    let activeId = conversations[0]?.id || "";
+
+    const getLastSnippet = (conv) => {
+      const msgs = (conv.messages || []).filter((m) => m.text && !m.type);
+      return msgs.length ? msgs[msgs.length - 1].text : "";
+    };
+
+    const renderConversations = () => {
+      convList.innerHTML = "";
+      conversations.forEach((conv) => {
+        const isCurrent = conv.id === activeId;
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <a href="#" class="conversation" data-conv-id="${conv.id}"${isCurrent ? ' aria-current="true"' : ""}>
+            <img src="${conv.photo}" alt="" class="patient-photo" />
+            <div class="conversation-info">
+              <span class="patient-name">${escapeHtml(conv.patientName)}</span>
+              <span class="patient-diagnosis">${escapeHtml(getLastSnippet(conv))}</span>
+            </div>
+          </a>
+        `;
+        convList.appendChild(li);
+      });
+    };
+
+    const renderActiveThread = () => {
+      const conv = conversations.find((c) => c.id === activeId);
+      if (!conv) return;
+
+      if (chatTitle) chatTitle.textContent = conv.patientName;
+      if (chatSubtitle) chatSubtitle.textContent = conv.subtitle;
+      if (chatPhoto) {
+        chatPhoto.src = conv.photo;
+        chatPhoto.alt = conv.patientName;
+      }
+
+      messagesList.setAttribute("aria-label", `Messages with ${conv.patientName}`);
+      messagesList.innerHTML = "";
+
+      (conv.messages || []).forEach((m) => {
+        const li = document.createElement("li");
+        if (m.type === "divider") {
+          li.className = "day-divider";
+          li.innerHTML = `<span>${escapeHtml(m.text)}</span>`;
+        } else {
+          li.className =
+            m.sender === "doctor" ? "message from-doctor" : "message from-patient";
+          li.innerHTML = `
+            <p>${escapeHtml(m.text)}</p>
+            <time>${escapeHtml(m.time)}</time>
+          `;
+        }
+        messagesList.appendChild(li);
+      });
+
+      messagesList.scrollTop = messagesList.scrollHeight;
+    };
+
+    renderConversations();
+    renderActiveThread();
+
+    convList.addEventListener("click", (event) => {
+      const link = event.target.closest("a.conversation");
+      if (!link) return;
+      event.preventDefault();
+      activeId = link.dataset.convId;
+      if (chatError) chatError.textContent = "";
+      messageInput?.removeAttribute("aria-invalid");
+      renderConversations();
+      renderActiveThread();
+    });
+
+    if (messageInput) {
+      messageInput.addEventListener("input", () => {
+        if (chatError) chatError.textContent = "";
+        messageInput.removeAttribute("aria-invalid");
+      });
+    }
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!messageInput) return;
+
+      const text = messageInput.value.trim();
+      if (!text) {
+        if (chatError) chatError.textContent = "Please enter a message before sending.";
+        messageInput.setAttribute("aria-invalid", "true");
+        messageInput.focus();
+        return;
+      }
+
+      const conv = conversations.find((c) => c.id === activeId);
+      if (!conv) return;
+
+      const now = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date());
+
+      conv.messages.push({
+        sender: "doctor",
+        text,
+        time: now,
+      });
+
+      store.save();
+      messageInput.value = "";
+      renderConversations();
+      renderActiveThread();
+    });
+  }
+
+  /* =========================================================================
+   * 9. PAGE: Doctor Feedback / Reviews (doctor-feedback.html)
+   * ========================================================================= */
+  function initFeedbackPage() {
+    const reviewsListEl = document.getElementById("reviews-list");
+    const revData = store.state.reviewsData;
+    if (!reviewsListEl || !revData) return;
+
+    const avgEl = document.getElementById("feedback-overall-average");
+    const breakdownEl = document.getElementById("feedback-breakdown-list");
+    const totalCountEl = document.getElementById("reviews-total-count");
+    const prevBtn = document.getElementById("reviews-prev-btn");
+    const nextBtn = document.getElementById("reviews-next-btn");
+    const pageInfoEl = document.getElementById("reviews-page-info");
+
+    if (avgEl) {
+      avgEl.innerHTML = `
+        ${escapeHtml(revData.average)} <span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        <span>Based on ${revData.totalCount} verified consultations</span>
+      `;
+    }
+
+    if (breakdownEl) {
+      breakdownEl.innerHTML = revData.breakdown
+        .map(
+          (b) =>
+            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
+        )
+        .join("");
+    }
+
+    if (totalCountEl) {
+      totalCountEl.textContent = String(revData.totalCount);
+    }
+
+    const pageSize = revData.pageSize || 3;
+    const totalPages = Math.max(1, Math.ceil(revData.reviews.length / pageSize));
+    let currentPage = 1;
+
+    const renderPage = () => {
+      const start = (currentPage - 1) * pageSize;
+      const slice = revData.reviews.slice(start, start + pageSize);
+
+      reviewsListEl.innerHTML = slice
+        .map((r) => {
+          const filled = "&#9733;".repeat(r.rating);
+          const empty = "&#9734;".repeat(Math.max(0, 5 - r.rating));
+          return `
+            <li class="announcement">
+              <div class="announcement-head">
+                <strong>${escapeHtml(r.patientName)}</strong>
+                <span class="stars" aria-label="${r.rating} out of 5 stars">${filled}${empty}</span>
+              </div>
+              <p>${escapeHtml(r.comment)}</p>
+              <span class="field-hint">${escapeHtml(r.date)}</span>
+            </li>
+          `;
+        })
+        .join("");
+
+      if (pageInfoEl) {
+        pageInfoEl.textContent = `Page ${currentPage} of ${totalPages}`;
+      }
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    };
+
+    renderPage();
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderPage();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderPage();
+        }
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 10. PAGE: Doctor Profile Management (doctor-profile.html)
+   * ========================================================================= */
+  function initProfilePage() {
+    const profileForm = document.getElementById("profile-form");
+    const previewCard = document.querySelector(
+      'article[aria-labelledby="preview-title"]'
+    );
+    if (!profileForm || !previewCard) return;
+
+    const doc = store.state.doctor;
+
+    const photoInput = document.getElementById("pf-photo");
+    const nameInput = document.getElementById("pf-name");
+    const specialtyInput = document.getElementById("pf-specialty");
+    const emailInput = document.getElementById("pf-email");
+    const dobInput = document.getElementById("pf-dob");
+    const experienceInput = document.getElementById("pf-experience");
+    const cityInput = document.getElementById("pf-city");
+    const languagesInput = document.getElementById("pf-languages");
+    const bioInput = document.getElementById("pf-bio");
+    const bioCounter = document.getElementById("bio-counter");
+    const formStatus = document.getElementById("profile-form-status");
+
+    const previewPhoto = previewCard.querySelector(".profile-photo");
+    const previewName = document.getElementById("preview-name");
+    const previewSpecCreds = document.getElementById("preview-specialty-creds");
+    const previewEmail = document.getElementById("preview-email");
+    const previewDob = document.getElementById("preview-dob");
+    const previewExperience = document.getElementById("preview-experience");
+    const previewCity = document.getElementById("preview-city");
+    const previewLanguages = document.getElementById("preview-languages");
+    const previewBio = document.getElementById("preview-bio");
+
+    const formatDobDisplay = (isoDate) => {
+      if (!isoDate) return "";
+      const parsed = new Date(`${isoDate}T00:00:00`);
+      if (Number.isNaN(parsed.getTime())) return isoDate;
+      return new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(parsed);
+    };
+
+    const calculateAge = (isoDate) => {
+      const birthDate = new Date(`${isoDate}T00:00:00`);
+      if (Number.isNaN(birthDate.getTime())) return null;
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < birthDate.getDate())
+      ) {
+        age--;
+      }
+      return age;
+    };
+
+    const populateFromState = () => {
+      if (!doc) return;
+      if (nameInput) nameInput.value = doc.name;
+      if (specialtyInput) specialtyInput.value = doc.specialty;
+      if (emailInput) emailInput.value = doc.email;
+      if (dobInput) dobInput.value = doc.dob;
+      if (experienceInput) experienceInput.value = doc.experience;
+      if (cityInput) cityInput.value = doc.city;
+      if (languagesInput) languagesInput.value = doc.languages;
+      if (bioInput) bioInput.value = doc.bio;
+
+      if (previewPhoto) {
+        previewPhoto.src = doc.photo;
+        previewPhoto.alt = doc.name;
+      }
+      if (previewName) previewName.textContent = doc.name;
+      if (previewSpecCreds) {
+        previewSpecCreds.textContent = `${doc.specialty} · ${doc.credentials}`;
+      }
+      if (previewEmail) previewEmail.textContent = doc.email;
+      if (previewDob) previewDob.textContent = formatDobDisplay(doc.dob);
+      if (previewExperience)
+        previewExperience.textContent = `${doc.experience} years`;
+      if (previewCity) previewCity.textContent = doc.city;
+      if (previewLanguages) previewLanguages.textContent = doc.languages;
+      if (previewBio) previewBio.textContent = doc.bio;
+    };
+
+    populateFromState();
+
+    [nameInput, specialtyInput].forEach((lockedInput) => {
+      if (lockedInput) {
+        lockedInput.readOnly = true;
+        lockedInput.disabled = true;
+      }
+    });
+
+    let pendingPhotoSrc = null;
+
+    const updateBioCounter = () => {
+      if (!bioInput || !bioCounter) return;
+      const max = bioInput.getAttribute("maxlength") || 600;
+      bioCounter.textContent = `${bioInput.value.length} / ${max} characters`;
+    };
+
+    if (bioInput) {
+      updateBioCounter();
+      bioInput.addEventListener("input", () => {
+        updateBioCounter();
+        setFieldError(bioInput, "err-pf-bio", "");
+      });
+    }
+
+    [
+      [emailInput, "err-pf-email"],
+      [dobInput, "err-pf-dob"],
+      [experienceInput, "err-pf-experience"],
+      [cityInput, "err-pf-city"],
+      [languagesInput, "err-pf-languages"],
+    ].forEach(([input, errorId]) => {
+      if (!input) return;
+      input.addEventListener("input", () => setFieldError(input, errorId, ""));
+      input.addEventListener("change", () => setFieldError(input, errorId, ""));
+    });
+
+    if (photoInput) {
+      photoInput.addEventListener("change", () => {
+        setFieldError(photoInput, "err-pf-photo", "");
+        const file = photoInput.files[0];
+        if (!file) {
+          pendingPhotoSrc = null;
+          return;
+        }
+
+        const validTypes = ["image/jpeg", "image/png"];
+        if (!validTypes.includes(file.type)) {
+          setFieldError(
+            photoInput,
+            "err-pf-photo",
+            "Only JPG or PNG images are accepted."
+          );
+          photoInput.value = "";
+          pendingPhotoSrc = null;
+          return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+          setFieldError(
+            photoInput,
+            "err-pf-photo",
+            "Image must be 2 MB or smaller."
+          );
+          photoInput.value = "";
+          pendingPhotoSrc = null;
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          pendingPhotoSrc = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    profileForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(formStatus);
+
+      const email = emailInput ? emailInput.value.trim() : "";
+      const dob = dobInput ? dobInput.value.trim() : "";
+      const experience = experienceInput ? experienceInput.value.trim() : "";
+      const city = cityInput ? cityInput.value.trim() : "";
+      const languages = languagesInput ? languagesInput.value.trim() : "";
+      const bio = bioInput ? bioInput.value.trim() : "";
+
+      let isValid = true;
+      let firstInvalid = null;
+
+      const fail = (input, errorId, msg) => {
+        setFieldError(input, errorId, msg);
+        isValid = false;
+        if (!firstInvalid && input) firstInvalid = input;
+      };
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+        fail(
+          emailInput,
+          "err-pf-email",
+          "Please enter a valid email address (e.g. doctor@tabibi.dz)."
+        );
+      }
+
+      const age = calculateAge(dob);
+      if (!dob || age === null) {
+        fail(dobInput, "err-pf-dob", "Please select a valid date of birth.");
+      } else if (age < 23 || age > 100) {
+        fail(
+          dobInput,
+          "err-pf-dob",
+          "Doctor age must be between 23 and 100 years."
+        );
+      }
+
+      if (
+        experience === "" ||
+        !/^\d+$/.test(experience) ||
+        Number(experience) < 0 ||
+        Number(experience) > 70
+      ) {
+        fail(
+          experienceInput,
+          "err-pf-experience",
+          "Enter a valid number of years between 0 and 70."
+        );
+      }
+
+      if (city.length < 2) {
+        fail(cityInput, "err-pf-city", "Please enter your practice city.");
+      }
+
+      if (languages.length < 2) {
+        fail(
+          languagesInput,
+          "err-pf-languages",
+          "Please enter at least one spoken language."
+        );
+      }
+
+      if (bio.length < 20) {
+        fail(
+          bioInput,
+          "err-pf-bio",
+          "Biography must be at least 20 characters long."
+        );
+      }
+
+      if (!isValid) {
+        showStatusBanner(
+          formStatus,
+          "Please fix the highlighted errors before saving your profile.",
+          "error"
+        );
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const hasChanges =
+        email !== doc.email ||
+        dob !== doc.dob ||
+        experience !== doc.experience ||
+        city !== doc.city ||
+        languages !== doc.languages ||
+        bio !== doc.bio ||
+        Boolean(pendingPhotoSrc);
+
+      if (!hasChanges) {
+        showStatusBanner(
+          formStatus,
+          "No changes detected in your profile.",
+          "info"
+        );
+        return;
+      }
+
+      doc.email = email;
+      doc.dob = dob;
+      doc.experience = experience;
+      doc.city = city;
+      doc.languages = languages;
+      doc.bio = bio;
+      if (pendingPhotoSrc) {
+        doc.photo = pendingPhotoSrc;
+        pendingPhotoSrc = null;
+        if (photoInput) photoInput.value = "";
+      }
+
+      store.save();
+      populateFromState();
+      initSharedDoctorProfile();
+
+      showStatusBanner(
+        formStatus,
+        "Your profile information has been updated successfully.",
+        "success"
+      );
+    });
+
+    profileForm.addEventListener("reset", () => {
+      setTimeout(() => {
+        populateFromState();
+        pendingPhotoSrc = null;
+        updateBioCounter();
+        hideStatusBanner(formStatus);
+        [
+          [emailInput, "err-pf-email"],
+          [dobInput, "err-pf-dob"],
+          [experienceInput, "err-pf-experience"],
+          [cityInput, "err-pf-city"],
+          [languagesInput, "err-pf-languages"],
+          [bioInput, "err-pf-bio"],
+          [photoInput, "err-pf-photo"],
+        ].forEach(([input, errorId]) => setFieldError(input, errorId, ""));
+      }, 0);
+    });
+
+    // Dynamic Work Showcase Management
+    const manageList = document.getElementById("manage-showcase-list");
+    const previewList = document.getElementById("preview-showcase-list");
+    const countBadge = document.getElementById("showcase-count");
+    const showcaseForm = document.getElementById("showcase-form");
+    const titleInput = document.getElementById("sh-title");
+    const detailInput = document.getElementById("sh-detail");
+    const showcaseStatus = document.getElementById("showcase-form-status");
+
+    if (!manageList || !showcaseForm || !titleInput) return;
+
+    const renderShowcase = () => {
+      const items = doc.showcase || [];
+      if (countBadge) countBadge.textContent = String(items.length);
+
+      manageList.innerHTML = "";
+      if (items.length === 0) {
+        manageList.innerHTML = `<li class="empty-state"><span class="patient-diagnosis">No work showcase items added yet.</span></li>`;
+      } else {
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.dataset.shId = item.id;
+          li.innerHTML = `
+            <span>
+              <strong>${escapeHtml(item.title)}</strong><br />
+              <span class="patient-diagnosis">${escapeHtml(item.detail)}</span>
+            </span>
+            <button type="button" class="btn-refuse btn-small" aria-label="Remove ${escapeHtml(item.title)}">Remove</button>
+          `;
+          manageList.appendChild(li);
+        });
+      }
+
+      if (previewList) {
+        previewList.innerHTML = "";
+        if (items.length === 0) {
+          previewList.innerHTML = `<li><span class="patient-diagnosis">No showcase items listed.</span></li>`;
+        } else {
+          items.forEach((item) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <span><strong>${escapeHtml(item.title)}</strong></span>
+              <span class="patient-diagnosis">${escapeHtml(item.detail)}</span>
+            `;
+            previewList.appendChild(li);
+          });
+        }
+      }
+    };
+
+    renderShowcase();
+
+    titleInput.addEventListener("input", () =>
+      setFieldError(titleInput, "err-sh-title", "")
+    );
+    if (detailInput) {
+      detailInput.addEventListener("input", () =>
+        setFieldError(detailInput, "err-sh-detail", "")
+      );
+    }
+
+    manageList.addEventListener("click", (event) => {
+      const removeBtn = event.target.closest(".btn-refuse");
+      if (!removeBtn) return;
+      const li = removeBtn.closest("li");
+      if (!li) return;
+
+      const idx = doc.showcase.findIndex((s) => s.id === li.dataset.shId);
+      if (idx !== -1) {
+        doc.showcase.splice(idx, 1);
+        store.save();
+        renderShowcase();
+      }
+    });
+
+    showcaseForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(showcaseStatus);
+      setFieldError(titleInput, "err-sh-title", "");
+      setFieldError(detailInput, "err-sh-detail", "");
+
+      const title = titleInput.value.trim();
+      const detail = detailInput ? detailInput.value.trim() : "";
+
+      let isValid = true;
+      if (title.length < 3) {
+        setFieldError(
+          titleInput,
+          "err-sh-title",
+          "Please enter a showcase title (at least 3 characters)."
+        );
+        titleInput.focus();
+        isValid = false;
+      }
+      if (detail.length < 3) {
+        setFieldError(
+          detailInput,
+          "err-sh-detail",
+          "Please enter institution and year (at least 3 characters)."
+        );
+        if (isValid && detailInput) detailInput.focus();
+        isValid = false;
+      }
+      if (!isValid) return;
+
+      const exists = doc.showcase.some(
+        (s) => s.title.toLowerCase() === title.toLowerCase()
+      );
+      if (exists) {
+        setFieldError(
+          titleInput,
+          "err-sh-title",
+          "This item is already in your showcase."
+        );
+        titleInput.focus();
+        return;
+      }
+
+      doc.showcase.push({
+        id: `sh-${Date.now()}`,
+        title,
+        detail,
+      });
+      store.save();
+      showcaseForm.reset();
+      renderShowcase();
+      showStatusBanner(
+        showcaseStatus,
+        `"${title}" added to your showcase.`,
+        "success"
+      );
+    });
+  }
+
+  /* =========================================================================
+   * 11. PAGE: Change Password (doctor-profile.html)
+   * ========================================================================= */
+  function initPasswordChange() {
+    const passwordForm = document.getElementById("password-form");
+    if (!passwordForm) return;
+
+    const currentInput = document.getElementById("pf-current-password");
+    const newInput = document.getElementById("pf-new-password");
+    const confirmInput = document.getElementById("pf-confirm-password");
+    const strengthBar = document.getElementById("password-strength-bar");
+    const strengthLabel = document.getElementById("password-strength-label");
+    const rulesList = document.getElementById("password-rules");
+    const passwordStatus = document.getElementById("password-form-status");
+
+    passwordForm.querySelectorAll(".password-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "Hide" : "Show";
+        btn.setAttribute(
+          "aria-label",
+          isHidden ? "Hide password" : "Show password"
+        );
+      });
+    });
+
+    const evaluatePassword = (value) => {
+      const checks = {
+        length: value.length >= 8,
+        case: /[a-z]/.test(value) && /[A-Z]/.test(value),
+        number: /\d/.test(value),
+        special: /[^A-Za-z0-9]/.test(value),
+      };
+      const score = Object.values(checks).filter(Boolean).length;
+      return { checks, score };
+    };
+
+    const updateStrengthUI = () => {
+      if (!newInput) return;
+      const val = newInput.value;
+      const { checks, score } = evaluatePassword(val);
+
+      if (rulesList) {
+        Object.entries(checks).forEach(([ruleKey, met]) => {
+          const item = rulesList.querySelector(`[data-rule="${ruleKey}"]`);
+          if (item) item.classList.toggle("met", met);
+        });
+      }
+
+      if (!strengthBar || !strengthLabel) return;
+
+      if (!val) {
+        strengthBar.style.width = "0%";
+        strengthLabel.textContent = "Password strength: Not entered";
+        return;
+      }
+
+      const levels = [
+        { width: "25%", color: "#b3392f", text: "Weak" },
+        { width: "50%", color: "#b77b18", text: "Fair" },
+        { width: "75%", color: "#147d80", text: "Good" },
+        { width: "100%", color: "#2a7f5b", text: "Strong" },
+      ];
+      const level = levels[Math.max(0, score - 1)];
+      strengthBar.style.width = level.width;
+      strengthBar.style.backgroundColor = level.color;
+      strengthLabel.textContent = `Password strength: ${level.text}`;
+    };
+
+    if (newInput) {
+      newInput.addEventListener("input", () => {
+        updateStrengthUI();
+        setFieldError(newInput, "err-pf-new-password", "");
+      });
+    }
+
+    if (currentInput) {
+      currentInput.addEventListener("input", () =>
+        setFieldError(currentInput, "err-pf-current-password", "")
+      );
+    }
+
+    if (confirmInput) {
+      confirmInput.addEventListener("input", () =>
+        setFieldError(confirmInput, "err-pf-confirm-password", "")
+      );
+    }
+
+    passwordForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(passwordStatus);
+
+      const currentVal = currentInput ? currentInput.value : "";
+      const newVal = newInput ? newInput.value : "";
+      const confirmVal = confirmInput ? confirmInput.value : "";
+      const { score } = evaluatePassword(newVal);
+
+      let isValid = true;
+      let firstInvalid = null;
+
+      const fail = (input, errorId, msg) => {
+        setFieldError(input, errorId, msg);
+        isValid = false;
+        if (!firstInvalid && input) firstInvalid = input;
+      };
+
+      if (!currentVal) {
+        fail(
+          currentInput,
+          "err-pf-current-password",
+          "Please enter your current password."
+        );
+      }
+
+      if (score < 4) {
+        fail(
+          newInput,
+          "err-pf-new-password",
+          "New password must meet all 4 security requirements below."
+        );
+      } else if (currentVal && newVal === currentVal) {
+        fail(
+          newInput,
+          "err-pf-new-password",
+          "New password must be different from your current password."
+        );
+      }
+
+      if (!confirmVal || confirmVal !== newVal) {
+        fail(
+          confirmInput,
+          "err-pf-confirm-password",
+          "Passwords do not match."
+        );
+      }
+
+      if (!isValid) {
+        showStatusBanner(
+          passwordStatus,
+          "Please correct the password errors above.",
+          "error"
+        );
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      passwordForm.reset();
+      updateStrengthUI();
+      showStatusBanner(
+        passwordStatus,
+        "Your password has been updated successfully.",
+        "success"
+      );
+      pushNotification(
+        "Security alert:",
+        "Your account password was changed.",
+        "doctor-profile.html"
+      );
+    });
+
+    passwordForm.addEventListener("reset", () => {
+      setTimeout(() => {
+        updateStrengthUI();
+        hideStatusBanner(passwordStatus);
+        [
+          [currentInput, "err-pf-current-password"],
+          [newInput, "err-pf-new-password"],
+          [confirmInput, "err-pf-confirm-password"],
+        ].forEach(([input, errorId]) => setFieldError(input, errorId, ""));
+      }, 0);
+    });
+  }
+
+  /* =========================================================================
+   * 12. PAGE: Waiting for Approval (doctor-waiting.html)
+   * ========================================================================= */
+  function initWaitingPage() {
+    const docsSection = document.querySelector(
+      'section[aria-labelledby="docs-title"]'
+    );
+    if (!docsSection) return;
+
+    const verif = store.state.verification;
+    const badgeEl = document.getElementById("verification-badge");
+    const descEl = document.getElementById("verification-description");
+    const stepsEl = document.getElementById("verification-steps");
+
+    const tableBody = document.getElementById("docs-tbody");
+    const countBadge = document.getElementById("docs-count");
+    const form = document.getElementById("upload-doc-form");
+    const typeSelect = document.getElementById("doc-type");
+    const fileInput = document.getElementById("doc-file");
+    const formStatus = document.getElementById("doc-form-status");
+
+    if (verif) {
+      if (badgeEl) {
+        badgeEl.textContent = verif.badgeText;
+        badgeEl.className = `status-badge ${verif.badgeClass}`;
+      }
+      if (descEl) descEl.textContent = verif.description;
+      if (stepsEl) {
+        stepsEl.innerHTML = verif.steps
+          .map(
+            (st) =>
+              `<li${st.state ? ` class="${st.state}"` : ""}>${escapeHtml(st.label)}</li>`
+          )
+          .join("");
+      }
+      if (typeSelect && Array.isArray(verif.documentTypes)) {
+        typeSelect.innerHTML = `<option value="">Select document type...</option>`;
+        verif.documentTypes.forEach((dt) => {
+          const opt = document.createElement("option");
+          opt.value = dt.value;
+          opt.textContent = dt.label;
+          typeSelect.appendChild(opt);
+        });
+      }
+    }
+
+    if (!tableBody || !form || !typeSelect || !fileInput) return;
+
+    const renderDocuments = () => {
+      const docs = verif?.documents || [];
+      if (countBadge) countBadge.textContent = String(docs.length);
+      tableBody.innerHTML = "";
+
+      if (docs.length === 0) {
+        tableBody.innerHTML = `<tr class="empty-row"><td colspan="4"><span class="patient-diagnosis">No documents uploaded yet. Please upload your verification files below.</span></td></tr>`;
+        return;
+      }
+
+      docs.forEach((d) => {
+        const tr = document.createElement("tr");
+        tr.dataset.docId = d.id;
+        tr.innerHTML = `
+          <td><span class="patient-name">${escapeHtml(d.typeLabel)}</span></td>
+          <td><a href="${escapeHtml(d.url || "#")}" class="see-all"${d.url && d.url !== "#" ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(d.fileName)}</a></td>
+          <td>${escapeHtml(d.uploadedOn)}</td>
+          <td class="row-actions">
+            <button type="button" class="btn-refuse btn-small" aria-label="Remove ${escapeHtml(d.typeLabel)}">Remove</button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    };
+
+    renderDocuments();
+
+    tableBody.addEventListener("click", (event) => {
+      const removeBtn = event.target.closest(".btn-refuse");
+      if (removeBtn) {
+        const row = removeBtn.closest("tr");
+        if (!row) return;
+        const idx = verif.documents.findIndex((d) => d.id === row.dataset.docId);
+        if (idx !== -1) {
+          verif.documents.splice(idx, 1);
+          store.save();
+          renderDocuments();
+          showStatusBanner(formStatus, "Document removed.", "info");
+        }
+        return;
+      }
+
+      const fileLink = event.target.closest("a.see-all");
+      if (fileLink && fileLink.getAttribute("href") === "#") {
+        event.preventDefault();
+        showStatusBanner(
+          formStatus,
+          `Document "${fileLink.textContent}" is verified on file.`,
+          "info"
+        );
+      }
+    });
+
+    typeSelect.addEventListener("change", () =>
+      setFieldError(typeSelect, "err-doc-type", "")
+    );
+    fileInput.addEventListener("change", () =>
+      setFieldError(fileInput, "err-doc-file", "")
+    );
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(formStatus);
+
+      const selectedOption = typeSelect.options[typeSelect.selectedIndex];
+      const docTypeLabel = selectedOption
+        ? selectedOption.textContent.trim()
+        : "";
+      const file = fileInput.files[0];
+
+      let isValid = true;
+      let firstInvalid = null;
+      const fail = (el, errId, msg) => {
+        setFieldError(el, errId, msg);
+        isValid = false;
+        if (!firstInvalid && el) firstInvalid = el;
+      };
+
+      if (!typeSelect.value) {
+        fail(typeSelect, "err-doc-type", "Please choose a document type.");
+      }
+
+      if (!file) {
+        fail(fileInput, "err-doc-file", "Please select a file to upload.");
+      } else {
+        const allowedTypes = ["application/pdf", "image/jpeg", "image/png"];
+        if (!allowedTypes.includes(file.type)) {
+          fail(
+            fileInput,
+            "err-doc-file",
+            "Only PDF, JPG, or PNG files are allowed."
+          );
+        } else if (file.size > 5 * 1024 * 1024) {
+          fail(
+            fileInput,
+            "err-doc-file",
+            "File size must be 5 MB or smaller."
+          );
+        }
+      }
+
+      if (!isValid) {
+        showStatusBanner(
+          formStatus,
+          "Please fix the highlighted errors before uploading.",
+          "error"
+        );
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      const formattedDate = new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date());
+
+      verif.documents.push({
+        id: `doc-${Date.now()}`,
+        typeLabel: docTypeLabel,
+        fileName: file.name,
+        uploadedOn: formattedDate,
+        url: objectUrl,
+      });
+
+      store.save();
+      form.reset();
+      renderDocuments();
+      showStatusBanner(
+        formStatus,
+        `"${file.name}" uploaded successfully.`,
+        "success"
+      );
+    });
+  }
+
+  /* =========================================================================
+   * HELPERS: Security Escaping, Field Errors & Status Banners
+   * ========================================================================= */
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function setFieldError(inputEl, errorId, message) {
+    const errorEl = document.getElementById(errorId);
+    if (errorEl) errorEl.textContent = message;
+    if (inputEl) {
+      if (message) {
+        inputEl.setAttribute("aria-invalid", "true");
+      } else {
+        inputEl.removeAttribute("aria-invalid");
+      }
+    }
+  }
+
+  function showStatusBanner(el, message, type = "success") {
+    if (!el) return;
+    el.textContent = message;
+    el.className = `form-status ${type}`;
+    el.hidden = false;
+  }
+
+  function hideStatusBanner(el) {
+    if (!el) return;
+    el.textContent = "";
+    el.hidden = true;
+  }
+})();

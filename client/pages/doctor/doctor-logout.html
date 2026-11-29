@@ -2,38 +2,33 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tabibi – Logged out</title>
-    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signed Out — Tabibi Doctor Portal</title>
     <link rel="stylesheet" href="../../css/doctor.css" />
+    <link rel="icon" type="image/png" href="../../assets/icons/tabibi_logo.png" />
   </head>
-
   <body class="logout-body">
     <main class="logout-page">
-      <a class="logout-brand" href="../public/index.html">
-        <img src="../../assets/icons/tabibi_logo.png" alt="" width="40" height="40" />
+      <a href="../../index.html" class="logout-brand">
+        <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi Logo" class="brand-logo" />
         <span>Tabibi</span>
       </a>
 
       <section class="logout-card" aria-labelledby="logout-title">
         <div class="logout-icon" aria-hidden="true">&#10003;</div>
-        <h1 id="logout-title">You are logged out</h1>
+        <h1 id="logout-title">You have signed out</h1>
         <p>
-          Your session ended safely. If you are on a shared computer, close
-          this window to protect your patients' privacy.
+          Your doctor workspace session has ended safely. Sign back in anytime to manage appointments, prescriptions, and patient announcements.
         </p>
+
         <div class="logout-actions">
-          <a href="../auth/login.html" class="btn-primary">Log in again</a>
-          <a href="../public/index.html" class="btn-nav">Back to home</a>
+          <a href="doctor-dashboard.html" class="btn-primary">Sign Back In to Doctor Portal</a>
+          <a href="../../index.html" class="btn-nav">Return to Tabibi Home</a>
         </div>
       </section>
 
       <footer class="logout-footer">
-        <p>
-          For medical emergencies, contact your local emergency services
-          immediately.
-        </p>
-        <p>&copy; 2026 Tabibi</p>
+        <p>&copy; 2026 Tabibi Medical Practice Portal. All rights reserved.</p>
       </footer>
     </main>
   </body>

@@ -2,174 +2,160 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tabibi – Doctor feedback</title>
-    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reviews — Tabibi Doctor Portal</title>
     <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor-data.js" defer></script>
     <script src="../../js/doctor.js" defer></script>
+    <link rel="icon" type="image/png" href="../../assets/icons/tabibi_logo.png" />
   </head>
 
   <body>
     <header class="site-header">
       <div class="header-left">
         <button
+          type="button"
           class="menu-toggle"
           id="menuToggle"
-          type="button"
           aria-label="Open menu"
+          aria-controls="appSidebar"
           aria-expanded="false"
         >
           <span></span>
           <span></span>
           <span></span>
         </button>
-        <a class="header-brand" href="doctor-dashboard.html">
-          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+
+        <a href="doctor-dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt="Tabibi Logo"
+            class="brand-logo"
+          />
           <span>Tabibi</span>
         </a>
       </div>
 
-      <a class="header-home" href="index.html">Home</a>
+      <a href="../../index.html" class="header-home">Home</a>
     </header>
 
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <div class="layout">
-      <aside class="sidebar">
-        <a class="brand" href="doctor-dashboard.html">
-          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+    <aside class="app-sidebar" id="appSidebar" aria-hidden="true">
+      <div class="sidebar-top">
+        <a href="doctor-dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt="Tabibi Logo"
+            class="brand-logo"
+          />
           <span>Tabibi</span>
         </a>
 
-        <div class="profile">
-          <img id="doctor_picture" src="../../assets/images/doc.png" alt="Photo of the doctor" width="140" height="140" />
-          <h2 id="doctor-name">Dr. Sara</h2>
-          <p id="doctor-specialty">Neurosurgeon</p>
+        <button
+          type="button"
+          class="sidebar-close-btn"
+          id="sidebarCloseBtn"
+          aria-label="Close navigation menu"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="sidebar-profile">
+        <img
+          src="../../assets/images/doctor1.png"
+          alt="Doctor profile"
+          id="doctor_picture"
+        />
+        <div class="sidebar-profile-info">
+          <p class="sidebar-profile-name" id="doctor-name"></p>
+          <p class="sidebar-profile-role" id="doctor-specialty"></p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Doctor navigation">
+        <a href="doctor-dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="doctor-appointments.html" class="sidebar-link">Appointments</a>
+        <a href="doctor-calendar.html" class="sidebar-link">Calendar</a>
+        <a href="doctor-prescriptions.html" class="sidebar-link">Prescriptions</a>
+        <a href="doctor-announcements.html" class="sidebar-link">Announcements</a>
+        <a href="doctor-chat.html" class="sidebar-link">Messages</a>
+        <a href="doctor-feedback.html" class="sidebar-link active" aria-current="page">Reviews</a>
+        <a href="doctor-profile.html" class="sidebar-link">My Profile</a>
+        <a href="doctor-waiting.html" class="sidebar-link">Verification Status</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="doctor-logout.html" class="sidebar-link">Log out</a>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="layout">
+      <main>
+        <div class="topbar">
+          <h1>Patient Reviews &amp; Ratings</h1>
+
+          <div class="notif-wrapper">
+            <button
+              type="button"
+              class="bell"
+              id="notif-btn"
+              aria-label="Notifications"
+              aria-expanded="false"
+              aria-controls="notif-panel"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="badge" id="notif-badge" hidden>0</span>
+            </button>
+
+            <div class="notif-panel" id="notif-panel" hidden>
+              <div class="notif-header">
+                <span>Notifications</span>
+                <button
+                  type="button"
+                  class="notif-mark-all"
+                  id="notifMarkAll"
+                >
+                  Mark all as read
+                </button>
+              </div>
+              <ul class="notif-list" id="notifList"></ul>
+            </div>
+          </div>
         </div>
 
-        <nav aria-label="Doctor navigation">
-          <ul>
-            <li><a href="doctor-dashboard.html">Dashboard</a></li>
-            <li><a href="doctor-calendar.html">Calendar</a></li>
-            <li><a href="doctor-chat.html">Chat</a></li>
-            <li><a href="doctor-appointments.html">Appointments</a></li>
-            <li><a href="doctor-announcements.html">Announcements</a></li>
-            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
-            <li><a class="active" href="doctor-feedback.html" aria-current="page">Feedback</a></li>
-            <li><a href="doctor-profile.html">My profile</a></li>
-            <li><a href="doctor-logout.html">Log out</a></li>
-          </ul>
-        </nav>
-      </aside>
+        <section class="settings-grid" aria-label="Ratings summary" style="margin-bottom: 20px">
+          <article class="card">
+            <h3>Overall Patient Rating</h3>
+            <p class="review-average" id="feedback-overall-average"></p>
+          </article>
 
-      <main>
-        <header class="topbar">
-          <h1>Feedback</h1>
-          <button class="bell" aria-label="Notifications, 9 unread">
-            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
-            <span class="badge">9</span>
-          </button>
-        </header>
-
-        <section class="card" aria-labelledby="summary-title">
-          <h2 id="summary-title" class="section-title">Rating summary</h2>
-          <p class="review-average">
-            4.6 <span class="stars" aria-hidden="true">★★★★★</span>
-            <span>average rating, 120 reviews</span>
-          </p>
-
-          <ul class="review-list">
-            <li>
-              <label for="fb-excellent">Excellent</label>
-              <progress id="fb-excellent" max="100" value="70">70%</progress>
-            </li>
-            <li>
-              <label for="fb-great">Great</label>
-              <progress id="fb-great" max="100" value="20">20%</progress>
-            </li>
-            <li>
-              <label for="fb-good">Good</label>
-              <progress id="fb-good" max="100" value="7">7%</progress>
-            </li>
-            <li>
-              <label for="fb-average">Average</label>
-              <progress id="fb-average" max="100" value="3">3%</progress>
-            </li>
-          </ul>
+          <article class="card">
+            <h3>Rating Breakdown</h3>
+            <ul class="review-list" id="feedback-breakdown-list"></ul>
+          </article>
         </section>
 
-        <section class="card reviews-card" aria-labelledby="reviews-title">
-          <h2 id="reviews-title" class="section-title">
-            Patient reviews <span class="count">120</span>
+        <section class="card" aria-labelledby="reviews-list-title">
+          <h2 class="section-title" id="reviews-list-title">
+            Verified Patient Feedback
+            <span class="count" id="reviews-total-count">0</span>
           </h2>
 
-          <div class="table-scroll">
-            <table class="appointment-table wide-table">
-              <caption class="visually-hidden">Feedback left by patients after completed appointments</caption>
-              <thead>
-                <tr>
-                  <th scope="col"><span class="visually-hidden">Photo</span></th>
-                  <th scope="col">Name</th>
-                  <th scope="col">Rating</th>
-                  <th scope="col">Comment</th>
-                  <th scope="col">Consultation</th>
-                  <th scope="col">Date</th>
-                </tr>
-              </thead>
+          <ul class="announcement-list" id="reviews-list"></ul>
 
-              <tbody>
-                <tr data-rating="5">
-                  <td><img src="../../assets/images/sick3.png" alt="" class="patient-photo" width="40" height="40" /></td>
-                  <td><span class="patient-name">Sara Mensah</span></td>
-                  <td><span class="stars" aria-label="5 out of 5 stars">★★★★★</span></td>
-                  <td>Clear explanations and very patient. I received my medicine list the same day.</td>
-                  <td><span class="patient-diagnosis">Health checkup</span></td>
-                  <td>20 October 2026</td>
-                </tr>
-
-                <tr data-rating="4">
-                  <td><img src="../../assets/images/sick2.png" alt="" class="patient-photo" width="40" height="40" /></td>
-                  <td><span class="patient-name">Alex Driak</span></td>
-                  <td><span class="stars" aria-label="4 out of 5 stars">★★★★☆</span></td>
-                  <td>Helpful consultation. Fast answers in the chat, but I waited 10 minutes at the start.</td>
-                  <td><span class="patient-diagnosis">Brain aneurysm</span></td>
-                  <td>14 October 2026</td>
-                </tr>
-
-                <tr data-rating="5">
-                  <td><img src="../../assets/images/sick1.png" alt="" class="patient-photo" width="40" height="40" /></td>
-                  <td><span class="patient-name">Nina Welson</span></td>
-                  <td><span class="stars" aria-label="5 out of 5 stars">★★★★★</span></td>
-                  <td>Thank you for taking the time to answer all my questions.</td>
-                  <td><span class="patient-diagnosis">Brain tumor</span></td>
-                  <td>2 October 2026</td>
-                </tr>
-
-                <tr data-rating="3">
-                  <td><img src="../../assets/images/sick4.png" alt="" class="patient-photo" width="40" height="40" /></td>
-                  <td><span class="patient-name">John Doe</span></td>
-                  <td><span class="stars" aria-label="3 out of 5 stars">★★★☆☆</span></td>
-                  <td>Good advice, but the appointment was moved once.</td>
-                  <td><span class="patient-diagnosis">Post-surgery follow-up</span></td>
-                  <td>18 September 2026</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <nav class="week-nav" aria-label="Reviews pages">
-            <a class="btn-nav" href="#">Previous</a>
-            <a class="btn-nav" href="#">Next</a>
+          <nav class="week-nav" aria-label="Reviews pagination">
+            <button type="button" class="btn-nav" id="reviews-prev-btn">&larr; Previous</button>
+            <span class="field-hint" id="reviews-page-info"></span>
+            <button type="button" class="btn-nav" id="reviews-next-btn">Next &rarr;</button>
           </nav>
         </section>
 
-        <footer class="page-footer">
-          <p>
-            For medical emergencies, contact your local emergency services
-            immediately.
-          </p>
-          <p>&copy; 2026 Tabibi</p>
-        </footer>
+        <footer class="page-footer"></footer>
       </main>
     </div>
   </body>

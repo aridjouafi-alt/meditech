@@ -2,220 +2,343 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tabibi – Doctor profile</title>
-    <link rel="icon" href="../../assets/icons/tabibi_logo.png" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile — Tabibi Doctor Portal</title>
     <link rel="stylesheet" href="../../css/doctor.css" />
+    <script src="../../js/doctor-data.js" defer></script>
     <script src="../../js/doctor.js" defer></script>
+    <link rel="icon" type="image/png" href="../../assets/icons/tabibi_logo.png" />
   </head>
 
   <body>
     <header class="site-header">
       <div class="header-left">
         <button
+          type="button"
           class="menu-toggle"
           id="menuToggle"
-          type="button"
           aria-label="Open menu"
+          aria-controls="appSidebar"
           aria-expanded="false"
         >
           <span></span>
           <span></span>
           <span></span>
         </button>
-        <a class="header-brand" href="doctor-dashboard.html">
-          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+
+        <a href="doctor-dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt="Tabibi Logo"
+            class="brand-logo"
+          />
           <span>Tabibi</span>
         </a>
       </div>
 
-      <a class="header-home" href="index.html">Home</a>
+      <a href="../../index.html" class="header-home">Home</a>
     </header>
 
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <div class="layout">
-      <aside class="sidebar">
-        <a class="brand" href="doctor-dashboard.html">
-          <img src="../../assets/icons/tabibi_logo.png" alt="" width="36" height="36" />
+    <aside class="app-sidebar" id="appSidebar" aria-hidden="true">
+      <div class="sidebar-top">
+        <a href="doctor-dashboard.html" class="header-brand">
+          <img
+            src="../../assets/icons/tabibi_logo.png"
+            alt="Tabibi Logo"
+            class="brand-logo"
+          />
           <span>Tabibi</span>
         </a>
 
-        <div class="profile">
-          <img id="doctor_picture" src="../../assets/images/doc.png" alt="Photo of the doctor" width="140" height="140" />
-          <h2 id="doctor-name">Dr. Sara</h2>
-          <p id="doctor-specialty">Neurosurgeon</p>
+        <button
+          type="button"
+          class="sidebar-close-btn"
+          id="sidebarCloseBtn"
+          aria-label="Close navigation menu"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="sidebar-profile">
+        <img
+          src="../../assets/images/doctor1.png"
+          alt="Doctor profile"
+          id="doctor_picture"
+        />
+        <div class="sidebar-profile-info">
+          <p class="sidebar-profile-name" id="doctor-name"></p>
+          <p class="sidebar-profile-role" id="doctor-specialty"></p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Doctor navigation">
+        <a href="doctor-dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="doctor-appointments.html" class="sidebar-link">Appointments</a>
+        <a href="doctor-calendar.html" class="sidebar-link">Calendar</a>
+        <a href="doctor-prescriptions.html" class="sidebar-link">Prescriptions</a>
+        <a href="doctor-announcements.html" class="sidebar-link">Announcements</a>
+        <a href="doctor-chat.html" class="sidebar-link">Messages</a>
+        <a href="doctor-feedback.html" class="sidebar-link">Reviews</a>
+        <a href="doctor-profile.html" class="sidebar-link active" aria-current="page">My Profile</a>
+        <a href="doctor-waiting.html" class="sidebar-link">Verification Status</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="doctor-logout.html" class="sidebar-link">Log out</a>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="layout">
+      <main>
+        <div class="topbar">
+          <h1>My Profile &amp; Settings</h1>
+
+          <div class="notif-wrapper">
+            <button
+              type="button"
+              class="bell"
+              id="notif-btn"
+              aria-label="Notifications"
+              aria-expanded="false"
+              aria-controls="notif-panel"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="badge" id="notif-badge" hidden>0</span>
+            </button>
+
+            <div class="notif-panel" id="notif-panel" hidden>
+              <div class="notif-header">
+                <span>Notifications</span>
+                <button
+                  type="button"
+                  class="notif-mark-all"
+                  id="notifMarkAll"
+                >
+                  Mark all as read
+                </button>
+              </div>
+              <ul class="notif-list" id="notifList"></ul>
+            </div>
+          </div>
         </div>
 
-        <nav aria-label="Doctor navigation">
-          <ul>
-            <li><a href="doctor-dashboard.html">Dashboard</a></li>
-            <li><a href="doctor-calendar.html">Calendar</a></li>
-            <li><a href="doctor-chat.html">Chat</a></li>
-            <li><a href="doctor-appointments.html">Appointments</a></li>
-            <li><a href="doctor-announcements.html">Announcements</a></li>
-            <li><a href="doctor-prescriptions.html">Prescriptions</a></li>
-            <li><a href="doctor-feedback.html">Feedback</a></li>
-            <li><a class="active" href="doctor-profile.html" aria-current="page">My profile</a></li>
-            <li><a href="doctor-logout.html">Log out</a></li>
-          </ul>
-        </nav>
-      </aside>
-
-      <main>
-        <header class="topbar">
-          <h1>My profile</h1>
-          <button class="bell" aria-label="Notifications, 9 unread">
-            <img src="../../assets/images/bell.png" alt="" width="24" height="24" />
-            <span class="badge">9</span>
-          </button>
-        </header>
-
-        <section class="announce-grid">
+        <div class="announce-grid">
           <article class="card" aria-labelledby="preview-title">
-            <h2 id="preview-title" class="section-title">
-              Public profile <span class="status-badge confirmed">Approved</span>
-            </h2>
+            <div class="section-title">
+              <h2 id="preview-title" style="margin: 0; font-size: 18px">Public Profile Preview</h2>
+              <span class="status-badge confirmed" id="profile-status-badge">Approved</span>
+            </div>
 
             <div class="profile-head">
-              <img src="../../assets/images/doc.png" alt="Photo of Dr. Sara" class="profile-photo" width="96" height="96" />
+              <img src="../../assets/images/doctor1.png" alt="Doctor" class="profile-photo" />
               <div>
-                <p class="patient-name">Dr. Sara</p>
-                <p class="patient-diagnosis">Neurosurgeon</p>
-                <p class="patient-diagnosis">4.6 average rating, 120 reviews</p>
+                <h3 id="preview-name" style="font-size: 20px"></h3>
+                <p class="patient-diagnosis" id="preview-specialty-creds"></p>
               </div>
             </div>
 
             <dl class="patient-info">
-              <dt>Experience</dt>
-              <dd>12 years</dd>
-
-              <dt>City</dt>
-              <dd>Algiers</dd>
-
-              <dt>Languages</dt>
-              <dd>Arabic, French, English</dd>
+              <dt>Email</dt><dd id="preview-email"></dd>
+              <dt>Date of birth</dt><dd id="preview-dob"></dd>
+              <dt>Experience</dt><dd id="preview-experience"></dd>
+              <dt>Practice City</dt><dd id="preview-city"></dd>
+              <dt>Languages</dt><dd id="preview-languages"></dd>
             </dl>
 
-            <h3>About</h3>
-            <p class="bio">
-              Neurosurgeon focused on brain and spine surgery. I explain each
-              step of the treatment in simple words and follow my patients
-              before and after the operation.
-            </p>
+            <p class="bio" id="preview-bio"></p>
 
-            <h3>Work showcase</h3>
-            <ul class="block-list">
-              <li>
-                <span><strong>Brain tumor surgery</strong></span>
-                <span class="patient-diagnosis">Over 150 operations</span>
-              </li>
-              <li>
-                <span><strong>Aneurysm treatment</strong></span>
-                <span class="patient-diagnosis">Minimally invasive</span>
-              </li>
-            </ul>
+            <hr class="section-divider" />
+            <h4>Work Showcase</h4>
+            <ul class="block-list" id="preview-showcase-list"></ul>
           </article>
 
-          <article class="card" aria-labelledby="edit-title">
-            <h2 id="edit-title" class="section-title">Edit profile</h2>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <section class="card" aria-labelledby="edit-profile-title">
+              <h2 class="section-title" id="edit-profile-title">Edit Profile Details</h2>
 
-            <form class="announce-form block-form profile-form" action="#" method="post" enctype="multipart/form-data">
-              <div class="field">
-                <label for="pf-photo">Profile photo</label>
-                <input id="pf-photo" name="photo" type="file" accept="image/png, image/jpeg" />
-                <span class="field-hint">JPG or PNG, up to 2 MB.</span>
-              </div>
+              <form id="profile-form" class="announce-form profile-form" novalidate>
+                <div class="field-row">
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="pf-name">Full Name</label>
+                      <span class="locked-tag">Verified</span>
+                    </div>
+                    <input type="text" id="pf-name" name="name" readonly disabled />
+                  </div>
 
-              <div class="field-row">
-                <div class="field">
-                  <label for="pf-name">Full name</label>
-                  <input id="pf-name" name="full_name" type="text" value="Dr. Sara" required />
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="pf-specialty">Specialty</label>
+                      <span class="locked-tag">Verified</span>
+                    </div>
+                    <input type="text" id="pf-specialty" name="specialty" readonly disabled />
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="pf-email">Professional Email</label>
+                    <input type="email" id="pf-email" name="email" required />
+                    <span class="field-error" id="err-pf-email" role="alert"></span>
+                  </div>
+
+                  <div class="field">
+                    <label for="pf-dob">Date of Birth</label>
+                    <input type="date" id="pf-dob" name="dob" required />
+                    <span class="field-error" id="err-pf-dob" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="pf-experience">Years of Experience</label>
+                    <input type="number" id="pf-experience" name="experience" min="0" max="70" required />
+                    <span class="field-error" id="err-pf-experience" role="alert"></span>
+                  </div>
+
+                  <div class="field">
+                    <label for="pf-city">Practice City</label>
+                    <input type="text" id="pf-city" name="city" required minlength="2" maxlength="80" />
+                    <span class="field-error" id="err-pf-city" role="alert"></span>
+                  </div>
                 </div>
 
                 <div class="field">
-                  <label for="pf-specialty">Specialty</label>
-                  <input id="pf-specialty" name="specialty" type="text" value="Neurosurgeon" required />
-                </div>
-              </div>
-
-              <div class="field-row">
-                <div class="field">
-                  <label for="pf-experience">Years of experience</label>
-                  <input id="pf-experience" name="experience" type="text" inputmode="numeric" value="12" />
+                  <label for="pf-languages">Spoken Languages</label>
+                  <input type="text" id="pf-languages" name="languages" required minlength="2" maxlength="120" />
+                  <span class="field-error" id="err-pf-languages" role="alert"></span>
                 </div>
 
                 <div class="field">
-                  <label for="pf-city">City</label>
-                  <input id="pf-city" name="city" type="text" value="Algiers" />
+                  <label for="pf-photo">Profile Photo (JPG or PNG, max 2 MB)</label>
+                  <input type="file" id="pf-photo" name="photo" accept="image/jpeg,image/png" />
+                  <span class="field-error" id="err-pf-photo" role="alert"></span>
                 </div>
-              </div>
 
-              <div class="field">
-                <label for="pf-languages">Languages</label>
-                <input id="pf-languages" name="languages" type="text" value="Arabic, French, English" />
-              </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label for="pf-bio">Professional Biography</label>
+                    <span class="field-hint" id="bio-counter">0 / 600 characters</span>
+                  </div>
+                  <textarea id="pf-bio" name="bio" rows="4" required minlength="20" maxlength="600"></textarea>
+                  <span class="field-error" id="err-pf-bio" role="alert"></span>
+                </div>
 
-              <div class="field">
-                <label for="pf-bio">Biography</label>
-                <textarea id="pf-bio" name="bio" rows="5">Neurosurgeon focused on brain and spine surgery. I explain each step of the treatment in simple words and follow my patients before and after the operation.</textarea>
-              </div>
+                <div id="profile-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
 
-              <div class="patient-actions">
-                <button type="submit" class="btn-primary">Save changes</button>
-                <button type="reset" class="btn-nav">Cancel</button>
-              </div>
-            </form>
-          </article>
-        </section>
+                <div class="announcement-actions">
+                  <button type="submit" class="btn-primary">Save Changes</button>
+                  <button type="reset" class="btn-nav">Reset</button>
+                </div>
+              </form>
+            </section>
 
-        <section class="card" aria-labelledby="showcase-title">
-          <h2 id="showcase-title" class="section-title">
-            Work showcase <span class="count">2</span>
-          </h2>
+            <section class="card" aria-labelledby="showcase-manage-title">
+              <h2 class="section-title" id="showcase-manage-title">
+                Manage Work Showcase
+                <span class="count" id="showcase-count">0</span>
+              </h2>
 
-          <ul class="block-list">
-            <li>
-              <span>
-                <strong>Brain tumor surgery</strong><br />
-                <span class="patient-diagnosis">Over 150 operations</span>
-              </span>
-              <button type="button" class="btn-refuse btn-small" aria-label="Remove Brain tumor surgery">Remove</button>
-            </li>
+              <ul class="block-list" id="manage-showcase-list"></ul>
 
-            <li>
-              <span>
-                <strong>Aneurysm treatment</strong><br />
-                <span class="patient-diagnosis">Minimally invasive</span>
-              </span>
-              <button type="button" class="btn-refuse btn-small" aria-label="Remove Aneurysm treatment">Remove</button>
-            </li>
-          </ul>
+              <form id="showcase-form" class="announce-form" novalidate>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="sh-title">Credential / Position</label>
+                    <input
+                      type="text"
+                      id="sh-title"
+                      placeholder="e.g. Fellow of European Cardiology"
+                      required
+                      minlength="3"
+                      maxlength="100"
+                    />
+                    <span class="field-error" id="err-sh-title" role="alert"></span>
+                  </div>
 
-          <form class="announce-form block-form" action="#" method="post">
-            <div class="field-row">
-              <div class="field">
-                <label for="sh-title">Title</label>
-                <input id="sh-title" name="title" type="text" placeholder="e.g. Spine surgery" required />
-              </div>
+                  <div class="field">
+                    <label for="sh-detail">Institution &amp; Years</label>
+                    <input
+                      type="text"
+                      id="sh-detail"
+                      placeholder="e.g. CHU Mustapha · 2022 – Present"
+                      required
+                      minlength="3"
+                      maxlength="120"
+                    />
+                    <span class="field-error" id="err-sh-detail" role="alert"></span>
+                  </div>
+                </div>
 
-              <div class="field">
-                <label for="sh-detail">Short description</label>
-                <input id="sh-detail" name="detail" type="text" placeholder="e.g. Over 80 operations" />
-              </div>
-            </div>
+                <div id="showcase-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+                <button type="submit" class="btn-primary">Add to Showcase</button>
+              </form>
+            </section>
 
-            <button type="submit" class="btn-primary">Add to showcase</button>
-          </form>
-        </section>
+            <section class="card" aria-labelledby="password-title">
+              <h2 class="section-title" id="password-title">Change Account Password</h2>
 
-        <footer class="page-footer">
-          <p>
-            Tabibi does not replace emergency care. In an emergency, call your
-            local emergency number.
-          </p>
-          <p>&copy; 2026 Tabibi</p>
-        </footer>
+              <form id="password-form" class="announce-form" novalidate>
+                <div class="field">
+                  <label for="pf-current-password">Current Password</label>
+                  <div class="password-input-wrap">
+                    <input type="password" id="pf-current-password" required />
+                    <button type="button" class="password-toggle" data-target="pf-current-password" aria-label="Show password">Show</button>
+                  </div>
+                  <span class="field-error" id="err-pf-current-password" role="alert"></span>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="pf-new-password">New Password</label>
+                    <div class="password-input-wrap">
+                      <input type="password" id="pf-new-password" required minlength="8" maxlength="128" />
+                      <button type="button" class="password-toggle" data-target="pf-new-password" aria-label="Show password">Show</button>
+                    </div>
+                    <span class="field-error" id="err-pf-new-password" role="alert"></span>
+                  </div>
+
+                  <div class="field">
+                    <label for="pf-confirm-password">Confirm New Password</label>
+                    <div class="password-input-wrap">
+                      <input type="password" id="pf-confirm-password" required minlength="8" maxlength="128" />
+                      <button type="button" class="password-toggle" data-target="pf-confirm-password" aria-label="Show password">Show</button>
+                    </div>
+                    <span class="field-error" id="err-pf-confirm-password" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="password-strength-box">
+                  <div class="strength-bar-track">
+                    <div class="strength-bar-fill" id="password-strength-bar"></div>
+                  </div>
+                  <span class="field-hint" id="password-strength-label">Password strength: Not entered</span>
+                  <ul class="password-rules" id="password-rules">
+                    <li data-rule="length">At least 8 characters</li>
+                    <li data-rule="case">Uppercase &amp; lowercase</li>
+                    <li data-rule="number">At least one number</li>
+                    <li data-rule="special">At least one symbol</li>
+                  </ul>
+                </div>
+
+                <div id="password-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+
+                <div class="announcement-actions">
+                  <button type="submit" class="btn-primary">Update Password</button>
+                  <button type="reset" class="btn-nav">Clear</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <footer class="page-footer"></footer>
       </main>
     </div>
   </body>
