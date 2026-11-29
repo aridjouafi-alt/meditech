@@ -150,14 +150,25 @@
         </article>
     </main>
 
+    <label for="menu-toggle" class="overlay"></label>
+
     <aside class="sidebar">
+        <div class="sidebar-head">
+            <a href="dashboard.html" class="brand">
+                <img src="../../assets/icons/tabibi_logo.png" alt="">
+                <span class="brand-name">Tabibi</span>
+            </a>
+            <label for="menu-toggle" class="close-btn" aria-label="Close menu">✕</label>
+        </div>
+
         <nav aria-label="Main">
             <a href="dashboard.html">Dashboard</a>
             <a href="doctor-requests.html" class="active" aria-current="page">Doctor requests</a>
             <a href="notifications.html">Alerts &amp; notifications</a>
             <a href="settings.html">Settings</a>
         </nav>
-        <a href="../public/login.html" class="signout">Sign out</a>
+
+        <a href="../public/login.html" class="signout">Log out</a>
     </aside>
 
     <footer>
