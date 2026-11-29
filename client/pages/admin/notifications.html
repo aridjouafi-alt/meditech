@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts &amp; notifications</title>
+    <link rel="stylesheet" href="../../css/admin.css">
+</head>
+<body>
+    <input type="checkbox" id="menu-toggle">
+
+    <header class="blocks">
+        <div class="header-left">
+            <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
+            <a href="dashboard.html" class="brand">
+                <img src="../../assets/icons/tabibi_logo.png" alt="">
+                <span class="brand-name">Tabibi</span>
+            </a>
+        </div>
+
+        <div class="header-right">
+            <div class="user">
+                <span class="user-pic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="9" r="4.5" fill="currentColor"/><path d="M3 24c0-5 4-8.5 9-8.5s9 3.500 9 8.500z" fill="currentColor"/></svg>
+                </span>
+                <span class="user-name">Admin</span>
+            </div>
+            <a href="settings.html" class="header-link">My profile</a>
+            <a href="../public/login.html" class="header-link">Log out</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <h1>Alerts &amp; <span class="accent">notifications</span></h1>
+            <p>Important updates that need your attention.</p>
+        </div>
+        <a href="dashboard.html" class="btn-accent">Back to dashboard</a>
+    </section>
+
+    <main>
+
+        <section class="sec1" aria-label="Notifications summary">
+            <article class="card1">
+                <p class="card1-label">Total notifications</p>
+                <p class="card1-number" id="count-all">0</p>
+                <p class="card1-note">All types together</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">New requests</p>
+                <p class="card1-number" id="count-request">0</p>
+                <p class="card1-note">Doctors asking to join</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Ratings</p>
+                <p class="card1-number" id="count-rating">0</p>
+                <p class="card1-note">From patients after a consultation</p>
+            </article>
+
+            <article class="card1">
+                <p class="card1-label">Emails</p>
+                <p class="card1-number" id="count-email">0</p>
+                <p class="card1-note">Received in the admin inbox</p>
+            </article>
+        </section>
+
+        <article class="card2 card2-wide">
+            <div class="card2-head">
+                <div>
+                    <h2 class="card2-label">All notifications</h2>
+                    <p class="card2-note">Latest updates first</p>
+                </div>
+            </div>
+
+            <div class="filters" role="group" aria-label="Filter notifications">
+                <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-btn" data-filter="request" aria-pressed="false">New requests</button>
+                <button type="button" class="filter-btn" data-filter="rating" aria-pressed="false">Ratings</button>
+                <button type="button" class="filter-btn" data-filter="email" aria-pressed="false">Emails</button>
+            </div>
+
+            <ul class="alerts-list" id="notif-list"></ul>
+            <p class="card2-note" id="notif-empty" hidden>No notifications of this type.</p>
+        </article>
+    </main>
+
+    <label for="menu-toggle" class="overlay"></label>
+
+    <aside class="sidebar">
+        <div class="sidebar-head">
+            <a href="dashboard.html" class="brand">
+                <img src="../../assets/icons/tabibi_logo.png" alt="">
+                <span class="brand-name">Tabibi</span>
+            </a>
+            <label for="menu-toggle" class="close-btn" aria-label="Close menu">✕</label>
+        </div>
+
+        <nav aria-label="Main">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="doctor-requests.html">Doctor requests</a>
+            <a href="notifications.html" class="active" aria-current="page">Alerts &amp; notifications</a>
+            <a href="settings.html">Settings</a>
+        </nav>
+
+        <a href="../public/login.html" class="signout">Log out</a>
+    </aside>
+
+    <footer>
+        <p>&copy; 2026 Tabibi. This platform does not replace emergency care.</p>
+    </footer>
+
+    <script src="../../js/doctors.js" defer></script>
+    <script src="../../js/notifications-data.js" defer></script>
+    <script src="../../js/notifications.js" defer></script>
+</body>
+</html>
