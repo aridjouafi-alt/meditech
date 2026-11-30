@@ -56,9 +56,9 @@
           <img
             src="../../assets/icons/no-profile-picture-icon.svg"
             class="patient-profile-pic"
-            alt="patient's profile pic"
+            alt="Patient profile picture"
           />
-          <span class="patient-username">Amine Tafer</span>
+          <span class="patient-username"></span>
         </a>
         <div class="profile-interaction">
           <a href="profile.html" class="prof-details-lnk">My profile</a>
@@ -152,138 +152,17 @@
               <option value="cardiology">Cardiology</option>
               <option value="general">General Practice</option>
               <option value="dermatology">Dermatology</option>
+              <option value="ophthalmology">Ophthalmology</option>
+              <option value="pediatrics">Pediatrics</option>
             </select>
           </div>
           <button type="submit" class="btn btn-primary">Filter</button>
         </form>
 
-        <section class="consultations-list" aria-label="Past consultations">
-          <article class="card consultation-card">
-            <div class="consultation-header">
-              <div class="doctor-info">
-                <img
-                  src="../../assets/images/patient/doctor-pic.avif"
-                  alt="Dr. Naima Idir"
-                  class="doctor-pic"
-                />
-                <div class="doctor-main-info">
-                  <h2 class="doctor-name">Dr. Naima Idir</h2>
-                  <p class="doctor-speciality">Cardiology</p>
-                  <p class="doctor-location">Tizi Ouzou</p>
-                </div>
-              </div>
-              <span class="status-badge status-completed">Completed</span>
-            </div>
-
-            <dl class="details-list">
-              <div class="detail-item">
-                <dt class="detail-label">Date</dt>
-                <dd class="detail-value">12-10-2026</dd>
-              </div>
-              <div class="detail-item">
-                <dt class="detail-label">Time</dt>
-                <dd class="detail-value">10:00</dd>
-              </div>
-              <div class="detail-item">
-                <dt class="detail-label">Consultation fee</dt>
-                <dd class="detail-value">3000 DZD</dd>
-              </div>
-            </dl>
-
-            <div class="doctor-note">
-              <span class="doctor-note-label">Doctor's Summary Note</span>
-              <p class="doctor-note-text">
-                Blood pressure and ECG readings are stable. Continue daily
-                morning medication and schedule a routine follow-up in six
-                weeks.
-              </p>
-            </div>
-
-            <div class="consultation-footer">
-              <div class="consultation-rating">
-                <svg
-                  class="rating-star-icon"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                  />
-                </svg>
-                <span>Rated 5.0 / 5</span>
-              </div>
-              <div class="consultation-actions">
-                <a href="#rating-modal" class="btn btn-accent"
-                  >Rate Consultation</a
-                >
-                <a href="prescriptions.html" class="btn btn-primary"
-                  >View Prescription</a
-                >
-                <a href="find-doctors.html" class="btn btn-secondary"
-                  >Book Again</a
-                >
-              </div>
-            </div>
-          </article>
-
-          <article class="card consultation-card">
-            <div class="consultation-header">
-              <div class="doctor-info">
-                <img
-                  src="../../assets/images/patient/doctor-pic.avif"
-                  alt="Dr. Karim Benali"
-                  class="doctor-pic"
-                />
-                <div class="doctor-main-info">
-                  <h2 class="doctor-name">Dr. Karim Benali</h2>
-                  <p class="doctor-speciality">General Practice</p>
-                  <p class="doctor-location">Algiers</p>
-                </div>
-              </div>
-              <span class="status-badge status-completed">Completed</span>
-            </div>
-
-            <dl class="details-list">
-              <div class="detail-item">
-                <dt class="detail-label">Date</dt>
-                <dd class="detail-value">18-09-2026</dd>
-              </div>
-              <div class="detail-item">
-                <dt class="detail-label">Time</dt>
-                <dd class="detail-value">15:30</dd>
-              </div>
-              <div class="detail-item">
-                <dt class="detail-label">Consultation fee</dt>
-                <dd class="detail-value">2000 DZD</dd>
-              </div>
-            </dl>
-
-            <div class="doctor-note">
-              <span class="doctor-note-label">Doctor's Summary Note</span>
-              <p class="doctor-note-text">
-                Seasonal viral fatigue resolved. Recommended vitamin D
-                supplementation and hydration for 30 days.
-              </p>
-            </div>
-
-            <div class="consultation-footer">
-              <div class="consultation-rating is-unrated">
-                <span>Not rated yet</span>
-              </div>
-              <div class="consultation-actions">
-                <a href="#rating-modal" class="btn btn-accent"
-                  >Rate Consultation</a
-                >
-                <a href="prescriptions.html" class="btn btn-primary"
-                  >View Prescription</a
-                >
-                <a href="find-doctors.html" class="btn btn-secondary"
-                  >Book Again</a
-                >
-              </div>
-            </div>
-          </article>
-        </section>
+        <section
+          class="consultations-list"
+          aria-label="Past consultations"
+        ></section>
       </div>
     </main>
 

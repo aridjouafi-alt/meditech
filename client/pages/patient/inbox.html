@@ -57,9 +57,9 @@
           <img
             src="../../assets/icons/no-profile-picture-icon.svg"
             class="patient-profile-pic"
-            alt="patient's profile pic"
+            alt="Patient profile picture"
           />
-          <span class="patient-username">Amine Tafer</span>
+          <span class="patient-username"></span>
         </a>
         <div class="profile-interaction">
           <a href="profile.html" class="prof-details-lnk">My profile</a>
@@ -125,15 +125,9 @@
 
     <main class="page-main">
       <div class="page-container">
-        <span id="all" class="filter-anchor"></span>
-        <span id="unread" class="filter-anchor"></span>
-        <span id="appointments" class="filter-anchor"></span>
-        <span id="prescriptions" class="filter-anchor"></span>
-        <span id="messages" class="filter-anchor"></span>
-
         <nav class="sub-nav" aria-label="Filter notifications">
           <a href="#all" class="sub-nav-link tab-all">All</a>
-          <a href="#unread" class="sub-nav-link tab-unread">Unread (2)</a>
+          <a href="#unread" class="sub-nav-link tab-unread">Unread</a>
           <a href="#appointments" class="sub-nav-link tab-appointments"
             >Appointments</a
           >
@@ -143,83 +137,10 @@
           <a href="#messages" class="sub-nav-link tab-messages">Messages</a>
         </nav>
 
-        <section class="notifications-list" aria-label="Notifications list">
-          <article
-            class="card notification-card notification-unread category-appointments"
-          >
-            <div class="notification-content">
-              <span class="unread-indicator" aria-label="Unread"></span>
-              <div class="notification-body">
-                <div class="notification-top">
-                  <h2 class="notification-title">
-                    Appointment confirmed with Dr. Naima Idir
-                  </h2>
-                  <span class="notification-category">Appointments</span>
-                </div>
-                <p class="notification-message">
-                  Your Cardiology consultation is confirmed for 25-11-2026 at
-                  09:30 in Tizi Ouzou.
-                </p>
-                <span class="notification-time">2 hours ago</span>
-              </div>
-            </div>
-            <div class="notification-actions">
-              <a href="appointments.html" class="btn btn-primary"
-                >View Details</a
-              >
-            </div>
-          </article>
-
-          <article
-            class="card notification-card notification-unread category-messages"
-          >
-            <div class="notification-content">
-              <span class="unread-indicator" aria-label="Unread"></span>
-              <div class="notification-body">
-                <div class="notification-top">
-                  <h2 class="notification-title">
-                    New message from Dr. Samira Meziane
-                  </h2>
-                  <span class="notification-category">Messages</span>
-                </div>
-                <p class="notification-message">
-                  "Good morning Amine. Yes, please apply the cream twice daily
-                  on clean skin..."
-                </p>
-                <span class="notification-time">Today at 10:15</span>
-              </div>
-            </div>
-            <div class="notification-actions">
-              <a href="chat.html#conversation-meziane" class="btn btn-primary"
-                >Open Chat</a
-              >
-            </div>
-          </article>
-
-          <article class="card notification-card category-prescriptions">
-            <div class="notification-content">
-              <span class="read-indicator" aria-label="Read"></span>
-              <div class="notification-body">
-                <div class="notification-top">
-                  <h2 class="notification-title">
-                    Digital prescription RX-2026-104 issued
-                  </h2>
-                  <span class="notification-category">Prescriptions</span>
-                </div>
-                <p class="notification-message">
-                  Dr. Naima Idir has added a new prescription to your medical
-                  record.
-                </p>
-                <span class="notification-time">12-10-2026</span>
-              </div>
-            </div>
-            <div class="notification-actions">
-              <a href="prescriptions.html" class="btn btn-secondary"
-                >View Prescription</a
-              >
-            </div>
-          </article>
-        </section>
+        <section
+          class="notifications-list"
+          aria-label="Notifications list"
+        ></section>
       </div>
     </main>
 
