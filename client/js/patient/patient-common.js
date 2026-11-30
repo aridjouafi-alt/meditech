@@ -1,47 +1,49 @@
-const avatarInput = document.querySelector("#avatar-upload");
-function showError(input, message) {
-  //display an error message
-  input.classList.add("input-error");
-  let errorEl = input.nextElementSibling;
-  if (!errorEl || !errorEl.classList.contains("field-error")) {
-    errorEl = document.createElement("small");
-    errorEl.classList.add("field-error");
-    input.insertAdjacentElement("afterend", errorEl);
-  }
-  errorEl.textContent = message;
-}
-function clearError(input) {
-  //clearing the error messagee
-  input.classList.remove("input-error");
-  const errorEl = input.nextElementSibling;
-  if (errorEl && errorEl.classList.contains("field-error")) {
-    errorEl.remove();
-  }
-}
-function showSaveNotice(form, message) {
-  const actions = form.querySelector(".form-actions");
-  if (!actions) return;
-  let notice = actions.querySelector(".save-notice");
-  if (!notice) {
-    notice = document.createElement("span");
-    notice.classList.add("save-notice");
-    actions.append(notice);
-  }
-  notice.textContent = message;
-  clearTimeout(notice.timeId);
-  notice.timeId = setTimeout(() => notice.remove(), 3000);
-}
-function fillWilayas() {
-  const selects = document.querySelectorAll("#profile-wilaya, #wilaya");
-  if (!selects) return;
-  selects.forEach((select) => {
-    if(!select) return;
-    wilayas.forEach(({ code, name }) => {
-      const option = document.createElement('option');
-      option.value = code;
-      option.textContent = `${code} - ${name}`;
-      select.append(option);
-    });
+function syncPatientHeader() {
+  if (typeof getData !== "function") return;
+  const { patient } = getData();
+  if (!patient) return;
+
+  const fullName = `${patient.firstName} ${patient.lastName}`.trim();
+
+  document.querySelectorAll(".patient-username").forEach((el) => {
+    el.textContent = fullName;
+  });
+
+  document.querySelectorAll(".patient-profile-pic").forEach((img) => {
+    if (patient.avatar) {
+      img.src = patient.avatar;
+    }
+    img.alt = `${fullName} profile picture`;
   });
 }
-fillWilayas();
+
+document.addEventListener("DOMContentLoaded", () => {
+  syncPatientHeader();
+
+  document
+    .querySelectorAll(".patient-logout-lnk, .sidebar-footer a")
+    .forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (typeof clearCurrentUser === "function") {
+          clearCurrentUser();
+        }
+        const href = link.getAttribute("href");
+        if (!href || href === "#") {
+          e.preventDefault();
+          window.location.href = "../../index.html";
+        }
+      });
+    });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const toggle = document.querySelector("#sidebar-toggle");
+      if (toggle && toggle.checked) {
+        toggle.checked = false;
+      }
+      if (window.location.hash && window.location.hash.includes("modal")) {
+        window.location.hash = "";
+      }
+    }
+  });
+});

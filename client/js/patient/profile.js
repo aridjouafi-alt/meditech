@@ -1,102 +1,114 @@
-const avatarForm = document.querySelector(".avatar-form");
-const proiflePicInput = avatarForm?.querySelector("#avatar-upload");
-proiflePicInput.addEventListener("change", (e) => {
-  const file = proiflePicInput.files[0];
-  if (!file) return;
-  if (!file.type.startsWith("image/")) {
-    showError(proiflePicInput, "upload a valid image");
-    proiflePicInput.value = "";
-    return;
-  }
-  clearError(proiflePicInput);
-  const imageUrl = URL.createObjectURL(file);
-  document
-    .querySelectorAll(".avatar-preview, .patient-profile-pic")
-    .forEach((img) => {
-      img.src = imageUrl;
-    });
-});
+document.addEventListener("DOMContentLoaded", () => {
+  const avatarPreview = document.querySelector(".avatar-preview");
+  const profileNameEl = document.querySelector(".profile-name");
+  const avatarUpload = document.querySelector("#avatar-upload");
+  const metaWilaya = document.querySelector("#meta-wilaya");
+  const metaBloodType = document.querySelector("#meta-blood-type");
+  const metaValues = document.querySelectorAll(".profile-meta-value");
 
-const personalForm = document.querySelectorAll(".profile-form")[0];
-personalForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const firstName = document.querySelector("#first-name");
-  const lastName = document.querySelector("#last-name");
-  const email = document.querySelector("#email");
-  const phoneNumber = document.querySelector("#phone");
-  const dateOfBirth = document.querySelector("#dob");
-  let isValid = true;
-  const nameRegex = /^[A-Za-z\s]{2,}$/;
-  if (!firstName.value || !nameRegex.test(firstName.value.trim())) {
-    showError(firstName, "Enter a valid first name ( at least 2 letters)");
-    isValid = false;
-  } else {
-    clearError(firstName);
+  const firstNameInput = document.querySelector("#first-name");
+  const lastNameInput = document.querySelector("#last-name");
+  const emailInput = document.querySelector("#email");
+  const phoneInput = document.querySelector("#phone");
+  const dobInput = document.querySelector("#dob");
+  const wilayaSelect = document.querySelector("#profile-wilaya");
+
+  const bloodTypeSelect = document.querySelector("#blood-type");
+  const emergencyInput = document.querySelector("#emergency-contact");
+  const allergiesInput = document.querySelector("#allergies");
+
+  const profileForms = document.querySelectorAll(".profile-form");
+  const personalForm = profileForms[0] || null;
+  const medicalForm = profileForms[1] || null;
+
+  function loadProfile() {
+    const { patient } = getData();
+    if (!patient) return;
+
+    const fullName = `${patient.firstName} ${patient.lastName}`.trim();
+
+    if (avatarPreview && patient.avatar) {
+      avatarPreview.src = patient.avatar;
+      avatarPreview.alt = fullName;
+    }
+    if (profileNameEl) profileNameEl.textContent = fullName;
+    if (metaValues[0]) metaValues[0].textContent = `#${patient.id}`;
+    if (metaWilaya) metaWilaya.textContent = patient.wilaya;
+    if (metaBloodType) metaBloodType.textContent = patient.bloodType;
+
+    if (firstNameInput) firstNameInput.value = patient.firstName || "";
+    if (lastNameInput) lastNameInput.value = patient.lastName || "";
+    if (emailInput) emailInput.value = patient.email || "";
+    if (phoneInput) phoneInput.value = patient.phone || "";
+    if (dobInput) dobInput.value = patient.dob || "";
+
+    if (wilayaSelect && typeof populateWilayaSelect === "function") {
+      populateWilayaSelect(wilayaSelect, {
+        includeAll: false,
+        useNameAsValue: true,
+        selectedValue: patient.wilaya,
+      });
+    } else if (wilayaSelect) {
+      wilayaSelect.value = patient.wilaya || "";
+    }
+
+    if (bloodTypeSelect) bloodTypeSelect.value = patient.bloodType || "O+";
+    if (emergencyInput) emergencyInput.value = patient.emergencyContact || "";
+    if (allergiesInput) allergiesInput.value = patient.allergies || "";
   }
-  if (!lastName.value || !nameRegex.test(lastName.value.trim())) {
-    showError(lastName, "Enter a valid last name ( at least 2 letters)");
-    isValid = false;
-  } else {
-    clearError(lastName);
+
+  if (avatarUpload) {
+    avatarUpload.addEventListener("change", () => {
+      const file = avatarUpload.files && avatarUpload.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const data = getData();
+        data.patient.avatar = reader.result;
+        saveData(data);
+        loadProfile();
+        if (typeof syncPatientHeader === "function") {
+          syncPatientHeader();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
   }
-  const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-  if (!email.value || !emailRegex.test(email.value.trim())) {
-    showError(email, "Enter a vaild email (exampl@email.com)");
-    isValid = false;
-  } else {
-    clearError(email);
+
+  if (personalForm) {
+    personalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      data.patient.firstName = (firstNameInput.value || "").trim() || data.patient.firstName;
+      data.patient.lastName = (lastNameInput.value || "").trim() || data.patient.lastName;
+      data.patient.email = (emailInput.value || "").trim();
+      data.patient.phone = (phoneInput.value || "").trim();
+      data.patient.dob = dobInput.value || "";
+      data.patient.wilaya = wilayaSelect.value || data.patient.wilaya;
+
+      saveData(data);
+      loadProfile();
+      if (typeof syncPatientHeader === "function") {
+        syncPatientHeader();
+      }
+      alert("Personal information updated successfully.");
+    });
   }
-  const dzPhoneRegex = /^(?:\+213|0)[567]\d{8}$/;
-  if (
-    !phoneNumber.value ||
-    !dzPhoneRegex.test(phoneNumber.value.replace(/\s+/g, ""))
-  ) {
-    showError(phoneNumber, "Wrong phone number should be (0xxxxxxxxx)");
-    isValid = false;
-  } else {
-    clearError(phoneNumber);
+
+  if (medicalForm) {
+    medicalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      data.patient.bloodType = bloodTypeSelect.value || data.patient.bloodType;
+      data.patient.emergencyContact = (emergencyInput.value || "").trim();
+      data.patient.allergies = (allergiesInput.value || "").trim() || "None reported";
+
+      saveData(data);
+      loadProfile();
+      alert("Medical information updated successfully.");
+    });
   }
-  if (!dateOfBirth.value || new Date(dateOfBirth.value) >= new Date()) {
-    showError(dateOfBirth, "Date should be in the past");
-    isValid = false;
-  } else {
-    clearError(dateOfBirth);
-  }
-  if (!isValid) return;
-  showSaveNotice(personalForm, "Personal information saved");
-  document.querySelector(".profile-name").textContent =
-    `${firstName.value} ${lastName.value}`;
-  document.querySelector("#meta-wilaya").textContent =
-    `${document.querySelector("#profile-wilaya").value}`;
+
+  loadProfile();
 });
-const medicalForm = document.querySelectorAll(".profile-form")[1];
-medicalForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const bloodType = document.querySelector("#blood-type");
-  const emergencyContact = document.querySelector("#emergency-contact");
-  let isValid = true;
-  if (!bloodType.value) {
-    showError(bloodType, "Please select a blood type");
-    isValid = false;
-  } else {
-    clearError(bloodType);
-  }
-  const dzPhoneRegex = /^(?:\+213|0)[567]\d{8}$/;
-  if (
-    !emergencyContact.value ||
-    !dzPhoneRegex.test(emergencyContact.value.replace(/\s+/g, ""))
-  ) {
-    showError(emergencyContact, "Wrong phone number should be (0xxxxxxxxx)");
-    isValid = false;
-  } else {
-    clearError(emergencyContact);
-  }
-  if (!isValid) return;
-  document.querySelector("#meta-blood-type").textContent = `${bloodType.value}`;
-  showSaveNotice(medicalForm, "Medical information saved");
-});
-document
-  .querySelectorAll(".profile-form input, .profile-form select")
-  .forEach((field) => {
-    field.addEventListener("input", () => clearError(field));
-  });
