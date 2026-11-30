@@ -42,7 +42,12 @@ function getData() {
 }
 
 function saveData(data) {
-  localStorage.setItem(TABIBI_STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(TABIBI_STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch (err) {
+    return false;
+  }
 }
 
 function resetData() {
@@ -61,7 +66,12 @@ function getCurrentUser() {
 }
 
 function setCurrentUser(user) {
-  localStorage.setItem(TABIBI_USER_KEY, JSON.stringify(user));
+  try {
+    localStorage.setItem(TABIBI_USER_KEY, JSON.stringify(user));
+    return true;
+  } catch (err) {
+    return false;
+  }
 }
 
 function clearCurrentUser() {
@@ -81,6 +91,14 @@ function formatDateDMY(isoDate) {
   const parts = isoDate.split("-");
   if (parts.length !== 3) return isoDate;
   return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 function getCurrentTimeHM() {

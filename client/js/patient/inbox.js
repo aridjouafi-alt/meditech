@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!listEl) return;
 
-  // Remove CSS :target anchors so JS controls filtering without CSS conflicts
   document.querySelectorAll(".filter-anchor").forEach((el) => el.remove());
 
   let activeTab = "all";
@@ -103,7 +102,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (notif && !notif.read) {
       notif.read = true;
       saveData(data);
+      return true;
     }
+    return false;
   }
 
   if (subNav) {
@@ -126,8 +127,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const card = e.target.closest(".notification-card");
     if (card && card.dataset.notifId) {
-      markAsRead(card.dataset.notifId);
+      const changed = markAsRead(card.dataset.notifId);
       renderNotifications();
+      if (changed) {
+        showToast("Notification marked as read.", "success", 2200);
+      }
     }
   });
 

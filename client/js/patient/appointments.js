@@ -108,25 +108,42 @@ document.addEventListener("DOMContentLoaded", () => {
     const cancelBtn = e.target.closest(".cancel-apt-btn");
     if (cancelBtn) {
       const id = cancelBtn.dataset.id;
-      if (!confirm("Cancel this appointment?")) return;
       const data = getData();
       const apt = data.appointments.find((a) => a.id === id);
       if (!apt) return;
-
-      apt.status = "cancelled";
       const doc = getDoctorById(data, apt.doctorId);
-      data.notifications.unshift({
-        id: generateId("notif"),
-        patientId: data.patient.id,
-        category: "appointments",
-        title: `Appointment cancelled with ${doc ? doc.name : "Doctor"}`,
-        message: `Your appointment scheduled for ${formatDateDMY(apt.date)} at ${apt.time} was cancelled.`,
-        time: "Just now",
-        read: false,
-        link: "appointments.html",
+
+      showConfirmDialog({
+        title: "Cancel Appointment",
+        message: `Are you sure you want to cancel your appointment with ${doc ? doc.name : "your doctor"} on ${formatDateDMY(apt.date)} at ${apt.time}?`,
+        confirmText: "Yes, Cancel",
+        cancelText: "Keep Appointment",
+        danger: true,
+        onConfirm: () => {
+          const latestData = getData();
+          const targetApt = latestData.appointments.find((a) => a.id === id);
+          if (!targetApt) return;
+          const targetDoc = getDoctorById(latestData, targetApt.doctorId);
+
+          targetApt.status = "cancelled";
+          latestData.notifications.unshift({
+            id: generateId("notif"),
+            patientId: latestData.patient.id,
+            category: "appointments",
+            title: `Appointment cancelled with ${targetDoc ? targetDoc.name : "Doctor"}`,
+            message: `Your appointment scheduled for ${formatDateDMY(targetApt.date)} at ${targetApt.time} was cancelled.`,
+            time: "Just now",
+            read: false,
+            link: "appointments.html",
+          });
+          saveData(latestData);
+          renderAppointments();
+          showToast(
+            `Appointment with ${targetDoc ? targetDoc.name : "Doctor"} was cancelled.`,
+            "error"
+          );
+        },
       });
-      saveData(data);
-      renderAppointments();
       return;
     }
 
@@ -138,6 +155,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (idx === -1) return;
 
       const [apt] = data.appointments.splice(idx, 1);
+      const doc = getDoctorById(data, apt.doctorId);
+
       data.consultationsHistory.unshift({
         id: generateId("hist"),
         patientId: data.patient.id,
@@ -154,6 +173,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       saveData(data);
       renderAppointments();
+      showToast(
+        `Consultation with ${doc ? doc.name : "Doctor"} moved to Consultations History.`,
+        "success"
+      );
     }
   });
 

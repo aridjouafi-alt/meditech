@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const specialtySelect = document.querySelector("#history-specialty");
 
   const ratingModal = document.querySelector("#rating-modal");
+  const modalCard = ratingModal ? ratingModal.querySelector(".modal-card") : null;
   const modalSubtitle = ratingModal
     ? ratingModal.querySelector(".modal-subtitle")
     : null;
@@ -18,6 +19,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!listEl) return;
 
   let activeConsultationId = null;
+
+  ratingRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (modalCard) clearFormFeedback(modalCard);
+    });
+  });
 
   function renderHistory() {
     const data = getData();
@@ -136,6 +143,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const rateLink = e.target.closest(".open-rate-link");
     if (!rateLink) return;
 
+    if (modalCard) clearFormFeedback(modalCard);
+
     activeConsultationId = rateLink.dataset.consultationId;
     const data = getData();
     const item = data.consultationsHistory.find(
@@ -163,7 +172,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const checkedRadio = Array.from(ratingRadios).find((r) => r.checked);
       if (!checkedRadio) {
-        alert("Please select a star rating before submitting.");
+        if (modalCard) {
+          showFormFeedback(
+            modalCard,
+            "Please select a star rating from 1 to 5 before submitting.",
+            "error"
+          );
+        }
         return;
       }
 
@@ -191,8 +206,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       saveData(data);
       activeConsultationId = null;
+      if (modalCard) clearFormFeedback(modalCard);
       window.location.hash = "";
       renderHistory();
+      showToast(
+        `Your ${newScore}-star rating for ${doc ? doc.name : "the doctor"} was saved.`,
+        "success"
+      );
     });
   }
 

@@ -5,7 +5,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!chatLayout || !convListEl) return;
 
-  // Replace multiple static threads with a single dynamic thread panel
   chatLayout.querySelectorAll(".chat-thread, .thread-anchor").forEach((el) => el.remove());
 
   const threadEl = document.createElement("section");
@@ -146,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${messagesHtml}
       </div>
 
-      <form class="chat-composer" action="#" method="post">
+      <form class="chat-composer" action="#" method="post" novalidate>
         <label for="chat-composer-input" class="visually-hidden">Write a message</label>
         <input
           type="text"
@@ -162,6 +161,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const messagesContainer = threadEl.querySelector(".chat-messages");
     if (messagesContainer) {
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    const composerInput = threadEl.querySelector(".composer-input");
+    if (composerInput) {
+      composerInput.addEventListener("input", () => {
+        composerInput.classList.remove("input-error");
+      });
     }
   }
 
@@ -191,7 +197,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const input = form.querySelector(".composer-input");
     const text = input ? input.value.trim() : "";
-    if (!text || !activeConvId) return;
+    if (!activeConvId) return;
+
+    if (!text) {
+      if (input) {
+        input.classList.add("input-error");
+        input.focus();
+      }
+      showToast("Please write a message before sending.", "error", 2600);
+      return;
+    }
+
+    if (text.length > 1000) {
+      if (input) input.classList.add("input-error");
+      showToast("Message is too long (maximum 1000 characters).", "error", 3200);
+      return;
+    }
 
     const data = getData();
     const conv = data.conversations.find((c) => c.id === activeConvId);

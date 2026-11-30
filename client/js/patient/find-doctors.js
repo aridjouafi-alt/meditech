@@ -21,8 +21,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let selectedDoctorId = null;
 
+  if (bookingForm) {
+    bookingForm.noValidate = true;
+    attachLiveValidationClear(bookingForm);
+  }
+
   if (bookingDateInput) {
-    const todayIso = new Date().toISOString().split("T")[0];
+    const todayIso = getTodayISO();
     bookingDateInput.min = todayIso;
     if (!bookingDateInput.value) {
       bookingDateInput.value = todayIso;
@@ -191,6 +196,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     selectedDoctorId = doc.id;
 
+    if (bookingForm) {
+      clearFormErrors(bookingForm);
+      const submitBtn = bookingForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = false;
+    }
+
     const headerTitle = bookingModal.querySelector(".modal-header h3");
     const headerMeta = bookingModal.querySelector(".modal-header p");
     if (headerTitle) headerTitle.textContent = doc.name;
@@ -198,10 +209,15 @@ document.addEventListener("DOMContentLoaded", () => {
       headerMeta.textContent = `${doc.specialty} • ${doc.fee} ${doc.currency} • ${doc.address}`;
     }
 
+    if (bookingDateInput && !bookingDateInput.value) {
+      bookingDateInput.value = getTodayISO();
+    }
+
     if (bookingTimeSelect) {
-      const slots = doc.timeSlots && doc.timeSlots.length > 0
-        ? doc.timeSlots
-        : ["09:00", "10:00", "11:00", "14:00", "15:00"];
+      const slots =
+        doc.timeSlots && doc.timeSlots.length > 0
+          ? doc.timeSlots
+          : ["09:00", "10:00", "11:00", "14:00", "15:00"];
       bookingTimeSelect.innerHTML =
         `<option value="">Select a time slot</option>` +
         slots
@@ -240,18 +256,90 @@ document.addEventListener("DOMContentLoaded", () => {
   if (bookingForm) {
     bookingForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const data = getData();
-      const doc =
-        getDoctorById(data, selectedDoctorId) || data.doctors[0];
-      if (!doc) return;
+      clearFormErrors(bookingForm);
 
-      const dateVal = bookingDateInput ? bookingDateInput.value : "";
-      const timeVal = bookingTimeSelect ? bookingTimeSelect.value : "";
-      const visitTypeVal = visitTypeSelect ? visitTypeSelect.value : "in-person";
+      const data = getData();
+      const doc = getDoctorById(data, selectedDoctorId) || data.doctors[0];
+      if (!doc) {
+        showFormFeedback(bookingForm, "Unable to find the selected doctor.", "error");
+        return;
+      }
+
+      const todayIso = getTodayISO();
+      const dateVal = bookingDateInput ? bookingDateInput.value.trim() : "";
+      const timeVal = bookingTimeSelect ? bookingTimeSelect.value.trim() : "";
+      const visitTypeVal = visitTypeSelect ? visitTypeSelect.value.trim() : "";
       const reasonVal = bookingReasonInput ? bookingReasonInput.value.trim() : "";
 
-      if (!dateVal || !timeVal) {
-        alert("Please select a date and time slot.");
+      let isValid = true;
+
+      if (!dateVal) {
+        showFieldError(bookingDateInput, "Please choose an appointment date.");
+        isValid = false;
+      } else if (dateVal < todayIso) {
+        showFieldError(bookingDateInput, "Appointment date cannot be in the past.");
+        isValid = false;
+      } else {
+        markFieldValid(bookingDateInput);
+      }
+
+      if (!timeVal) {
+        showFieldError(bookingTimeSelect, "Please select an available time slot.");
+        isValid = false;
+      } else {
+        markFieldValid(bookingTimeSelect);
+      }
+
+      if (!visitTypeVal) {
+        showFieldError(visitTypeSelect, "Please select a visit type.");
+        isValid = false;
+      } else {
+        markFieldValid(visitTypeSelect);
+      }
+
+      if (reasonVal.length < 5) {
+        showFieldError(
+          bookingReasonInput,
+          "Please describe your reason for the visit (at least 5 characters)."
+        );
+        isValid = false;
+      } else if (reasonVal.length > 300) {
+        showFieldError(
+          bookingReasonInput,
+          "Reason for visit must be under 300 characters."
+        );
+        isValid = false;
+      } else {
+        markFieldValid(bookingReasonInput);
+      }
+
+      if (!isValid) {
+        showFormFeedback(
+          bookingForm,
+          "Please fix the highlighted fields before confirming your booking.",
+          "error"
+        );
+        return;
+      }
+
+      const duplicate = data.appointments.some(
+        (apt) =>
+          apt.doctorId === doc.id &&
+          apt.date === dateVal &&
+          apt.time === timeVal &&
+          apt.status !== "cancelled"
+      );
+
+      if (duplicate) {
+        showFieldError(
+          bookingTimeSelect,
+          "You already booked this doctor at the selected date and time."
+        );
+        showFormFeedback(
+          bookingForm,
+          "Duplicate appointment detected. Please choose another date or time slot.",
+          "error"
+        );
         return;
       }
 
@@ -262,13 +350,12 @@ document.addEventListener("DOMContentLoaded", () => {
         date: dateVal,
         time: timeVal,
         visitType: visitTypeVal,
-        reason: reasonVal || "General consultation",
+        reason: reasonVal,
         fee: doc.fee,
         status: "pending",
       };
 
       data.appointments.unshift(newAppointment);
-
       data.notifications.unshift({
         id: generateId("notif"),
         patientId: data.patient.id,
@@ -280,11 +367,28 @@ document.addEventListener("DOMContentLoaded", () => {
         link: "appointments.html",
       });
 
-      saveData(data);
-      bookingForm.reset();
-      window.location.hash = "";
-      alert(`Booking request sent to ${doc.name} for ${formatDateDMY(dateVal)} at ${timeVal}.`);
-      window.location.href = "appointments.html";
+      if (!saveData(data)) {
+        showFormFeedback(
+          bookingForm,
+          "Could not save your booking because browser storage is full.",
+          "error"
+        );
+        return;
+      }
+
+      const submitBtn = bookingForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      const successText = `Booking request sent to ${doc.name} for ${formatDateDMY(dateVal)} at ${timeVal}. Redirecting to your appointments...`;
+      showFormFeedback(bookingForm, successText, "success");
+      showToast(`Appointment requested with ${doc.name}.`, "success");
+
+      setTimeout(() => {
+        bookingForm.reset();
+        clearFormErrors(bookingForm);
+        window.location.hash = "";
+        window.location.href = "appointments.html";
+      }, 1300);
     });
   }
 

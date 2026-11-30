@@ -110,7 +110,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const win = window.open("", "_blank", "width=760,height=650");
     if (!win) {
-      alert("Please allow pop-ups to print or save the prescription as PDF.");
+      showToast(
+        "Pop-up blocked. Please allow pop-ups in your browser to save this prescription as PDF.",
+        "error"
+      );
       return;
     }
 
@@ -178,6 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
     win.document.close();
     win.focus();
     win.print();
+    showToast(`Prescription ${rx.id} is ready to save or print.`, "success");
   }
 
   gridEl.addEventListener("click", (e) => {
