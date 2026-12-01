@@ -12,6 +12,10 @@
     <link rel="stylesheet" href="../../css/patient/patient.css" />
     <link rel="stylesheet" href="../../css/patient/patient-common.css" />
     <link rel="stylesheet" href="../../css/patient/dashboard.css" />
+    <script src="../../js/shared/data.js" defer></script>
+    <script src="../../js/shared/storage.js" defer></script>
+    <script src="../../js/patient/patient-common.js" defer></script>
+    <script src="../../js/patient/dashboard.js" defer></script>
     <title>Dashboard - Tabibi</title>
   </head>
   <body>
@@ -41,7 +45,6 @@
             alt="Tabibi logo"
             class="brand-logo"
           />
-          
         </a>
 
         <span class="header-divider" aria-hidden="true"></span>
@@ -53,9 +56,9 @@
           <img
             src="../../assets/icons/no-profile-picture-icon.svg"
             class="patient-profile-pic"
-            alt="patient's profile pic"
+            alt="Patient profile picture"
           />
-          <span class="patient-username">Amine Tafer</span>
+          <span class="patient-username"></span>
         </a>
         <div class="profile-interaction">
           <a href="profile.html" class="prof-details-lnk">My profile</a>
@@ -78,7 +81,6 @@
             alt=""
             class="brand-logo"
           />
-          
         </a>
         <label
           for="sidebar-toggle"
@@ -110,7 +112,7 @@
     <main class="patient-home">
       <div class="dashboard-welcome-bar">
         <div>
-          <h1 class="patient-welcome">Welcome back, <span>Amine</span></h1>
+          <h1 class="patient-welcome">Welcome back, <span></span></h1>
           <p class="subtitle">
             Here is a quick summary of your upcoming consultations,
             prescriptions, and messages.
@@ -122,26 +124,26 @@
       <section class="dashboard-stats" aria-label="Account summary">
         <a href="appointments.html" class="stat-card">
           <span class="stat-label">Upcoming Appointments</span>
-          <span class="stat-value">4</span>
-          <span class="stat-note">2 confirmed, 2 pending</span>
+          <span class="stat-value">0</span>
+          <span class="stat-note"></span>
         </a>
 
         <a href="prescriptions.html" class="stat-card">
           <span class="stat-label">Active Prescriptions</span>
-          <span class="stat-value">2</span>
-          <span class="stat-note">Issued this month</span>
+          <span class="stat-value">0</span>
+          <span class="stat-note"></span>
         </a>
 
         <a href="chat.html" class="stat-card">
           <span class="stat-label">Unread Messages</span>
-          <span class="stat-value">3</span>
-          <span class="stat-note">From Dr. Meziane &amp; Dr. Idir</span>
+          <span class="stat-value">0</span>
+          <span class="stat-note"></span>
         </a>
 
         <a href="inbox.html" class="stat-card">
           <span class="stat-label">Notifications</span>
-          <span class="stat-value">2</span>
-          <span class="stat-note">New appointment updates</span>
+          <span class="stat-value">0</span>
+          <span class="stat-note"></span>
         </a>
       </section>
 
@@ -151,49 +153,6 @@
             <h2 class="panel-title">Next Consultation</h2>
             <a href="appointments.html" class="panel-link">View all</a>
           </div>
-
-          <div class="doctor-info">
-            <img
-              src="../../assets/images/patient/doctor-pic.avif"
-              alt="Dr. Naima Idir"
-              class="doctor-pic"
-            />
-            <div class="doctor-main-info">
-              <h3 class="doctor-name">Dr. Naima Idir</h3>
-              <p class="doctor-speciality">Cardiology</p>
-              <p class="doctor-location">Tizi Ouzou</p>
-            </div>
-          </div>
-
-          <dl class="details-list">
-            <div class="detail-item">
-              <dt class="detail-label">Date</dt>
-              <dd class="detail-value">
-                <time datetime="2026-11-25">25-11-2026</time>
-              </dd>
-            </div>
-            <div class="detail-item">
-              <dt class="detail-label">Time</dt>
-              <dd class="detail-value">
-                <time datetime="09:30">09:30</time>
-              </dd>
-            </div>
-            <div class="detail-item">
-              <dt class="detail-label">Status</dt>
-              <dd class="detail-value">
-                <span class="status-badge status-confirmed">Confirmed</span>
-              </dd>
-            </div>
-          </dl>
-
-          <div class="panel-actions">
-            <a href="chat.html#conversation-idir" class="btn btn-primary"
-              >Message Doctor</a
-            >
-            <a href="appointments.html" class="btn btn-secondary"
-              >Manage Booking</a
-            >
-          </div>
         </article>
 
         <article class="overview-panel">
@@ -202,45 +161,7 @@
             <a href="inbox.html" class="panel-link">Open inbox</a>
           </div>
 
-          <ul class="recent-list">
-            <li class="recent-item">
-              <div class="recent-item-info">
-                <span class="recent-item-title">Prescription RX-2026-104</span>
-                <span class="recent-item-sub"
-                  >Dr. Naima Idir &bull; Cardiology</span
-                >
-              </div>
-              <a href="prescriptions.html" class="btn btn-secondary">View</a>
-            </li>
-
-            <li class="recent-item">
-              <div class="recent-item-info">
-                <span class="recent-item-title"
-                  >New message from Dr. Samira Meziane</span
-                >
-                <span class="recent-item-sub"
-                  >Dermatology &bull; Today at 10:15</span
-                >
-              </div>
-              <a href="chat.html#conversation-meziane" class="btn btn-secondary"
-                >Reply</a
-              >
-            </li>
-
-            <li class="recent-item">
-              <div class="recent-item-info">
-                <span class="recent-item-title"
-                  >Consultation summary available</span
-                >
-                <span class="recent-item-sub"
-                  >Dr. Karim Benali &bull; General Practice</span
-                >
-              </div>
-              <a href="consultations-history.html" class="btn btn-secondary"
-                >Review</a
-              >
-            </li>
-          </ul>
+          <ul class="recent-list"></ul>
         </article>
       </section>
     </main>

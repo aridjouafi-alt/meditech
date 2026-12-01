@@ -11,8 +11,12 @@
     />
     <link rel="stylesheet" href="../../css/patient/patient.css" />
     <link rel="stylesheet" href="../../css/patient/patient-common.css" />
-    <link rel="stylesheet" href="../../css/patient/find-doctors.css" />
-    <title>Find a Doctor - Tabibi</title>
+    <link rel="stylesheet" href="../../css/patient/appointments.css" />
+    <script src="../../js/shared/data.js" defer></script>
+    <script src="../../js/shared/storage.js" defer></script>
+    <script src="../../js/patient/patient-common.js" defer></script>
+    <script src="../../js/patient/appointments.js" defer></script>
+    <title>Appointments - Tabibi</title>
   </head>
   <body>
     <input
@@ -44,7 +48,7 @@
         </a>
 
         <span class="header-divider" aria-hidden="true"></span>
-        <span class="header-section-name">Find a Doctor</span>
+        <span class="header-section-name">Appointments</span>
       </div>
 
       <div class="header-user-section">
@@ -52,9 +56,9 @@
           <img
             src="../../assets/icons/no-profile-picture-icon.svg"
             class="patient-profile-pic"
-            alt="patient's profile pic"
+            alt="Patient profile picture"
           />
-          <span class="patient-username">Amine Tafer</span>
+          <span class="patient-username"></span>
         </a>
         <div class="profile-interaction">
           <a href="profile.html" class="prof-details-lnk">My profile</a>
@@ -89,13 +93,13 @@
 
       <nav class="sidebar-nav">
         <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="find-doctors.html" class="sidebar-link">Find a Doctor</a>
         <a
-          href="find-doctors.html"
+          href="appointments.html"
           class="sidebar-link active"
           aria-current="page"
-          >Find a Doctor</a
+          >Appointments</a
         >
-        <a href="appointments.html" class="sidebar-link">Appointments</a>
         <a href="history.html" class="sidebar-link">Consultations History</a>
         <a href="prescriptions.html" class="sidebar-link">Prescriptions</a>
         <a href="chat.html" class="sidebar-link">Messages</a>
@@ -108,225 +112,63 @@
       </div>
     </aside>
 
-    <section class="search-section">
-      <h1>Find the Right <span>Doctor</span> for You</h1>
-      <p class="subtitle">
-        Search verified specialists across Algeria and book your consultation in
-        minutes.
-      </p>
-
-      <form class="search-form" action="#" method="get">
-        <input
-          type="search"
-          name="query"
-          class="search-box"
-          placeholder="Search by doctor name, specialty, or clinic..."
-          aria-label="Search doctors"
-        />
-
-        <div>
-          <label for="wilaya" class="choose-wilaya-text">Wilaya</label>
-          <select id="wilaya" name="wilaya" class="wilayas-selection">
-            <option value="">All Wilayas</option>
-            <option value="algiers">Algiers</option>
-            <option value="tizi-ouzou">Tizi Ouzou</option>
-            <option value="bejaia">Bejaia</option>
-            <option value="oran">Oran</option>
-            <option value="constantine">Constantine</option>
-            <option value="batna">Batna</option>
-            <option value="bouira">Bouira</option>
-          </select>
+    <section class="page-banner">
+      <div class="banner-inner">
+        <div class="banner-text">
+          <h1 class="banner-title">Upcoming <span>Appointments</span></h1>
+          <p class="banner-subtitle">
+            View and manage your scheduled consultations with verified doctors.
+          </p>
         </div>
-
-        <button type="submit" class="search-button">Search</button>
-      </form>
+        <a href="find-doctors.html" class="btn btn-accent"
+          >Book an appointment</a
+        >
+      </div>
     </section>
 
-    <main class="main-content">
-      <aside class="filter-doctors" aria-label="Filter doctors">
-        <h2>Filters</h2>
-        <form class="filter-form" action="#" method="get">
-          <div class="filter-group">
-            <h3>Specialty</h3>
-            <select name="specialty" aria-label="Select specialty">
-              <option value="">All Specialties</option>
-              <option value="cardiology">Cardiology</option>
-              <option value="general">General Practice</option>
-              <option value="dermatology">Dermatology</option>
-              <option value="ophthalmology">Ophthalmology</option>
-              <option value="pediatrics">Pediatrics</option>
+    <main class="page-main">
+      <div class="page-container">
+        <nav class="sub-nav" aria-label="Appointments views">
+          <a
+            href="appointments.html"
+            class="sub-nav-link active"
+            aria-current="page"
+            >Upcoming appointments</a
+          >
+          <a href="history.html" class="sub-nav-link"
+            >Consultations history</a
+          >
+        </nav>
+
+        <form class="filter-bar" action="#" method="get">
+          <div class="filter-field">
+            <label for="appointments-search" class="filter-label">Search</label>
+            <input
+              type="search"
+              id="appointments-search"
+              class="filter-input"
+              placeholder="Doctor name, specialty, or wilaya..."
+            />
+          </div>
+          <div class="filter-field">
+            <label for="appointments-status" class="filter-label">Status</label>
+            <select id="appointments-status" class="filter-select">
+              <option value="">All Statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+              <option value="cancelled">Cancelled</option>
             </select>
           </div>
-
-          <div class="filter-group">
-            <h3>Availability</h3>
-            <label
-              ><input type="checkbox" name="avail" value="today" /> Today</label
-            >
-            <label
-              ><input type="checkbox" name="avail" value="week" /> This
-              week</label
-            >
-          </div>
-
-          <div class="filter-group">
-            <h3>Consultation Fee</h3>
-            <label
-              ><input type="radio" name="fee" value="all" checked /> Any
-              fee</label
-            >
-            <label
-              ><input type="radio" name="fee" value="2500" /> Under 2500
-              DZD</label
-            >
-            <label
-              ><input type="radio" name="fee" value="3500" /> Under 3500
-              DZD</label
-            >
-          </div>
-
-          <button type="reset">Reset filters</button>
+          <button type="submit" class="btn btn-primary">Filter</button>
         </form>
-      </aside>
 
-      <section class="doctors-list" aria-label="Available doctors">
-        <article class="doctor-card">
-          <div class="doctor-info">
-            <img
-              src="../../assets/images/patient/doctor-pic.avif"
-              alt="Dr. Naima Idir"
-              class="doctor-pic"
-            />
-            <div class="doctor-main-info">
-              <h3>Dr. Naima Idir</h3>
-              <p class="doctor-speciality">Cardiology</p>
-              <p class="doctor-location">Tizi Ouzou</p>
-            </div>
-          </div>
-          <div class="rating">
-            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
-            <strong>4.9</strong>
-            <span class="reviews">(48 reviews)</span>
-          </div>
-          <p class="brief-description">
-            Senior cardiologist specializing in preventive heart care, ECG
-            diagnostics, and hypertension management.
-          </p>
-          <div class="booking">
-            <div class="fee">
-              <span>Consultation fee</span>
-              <span class="fee-value">3000 DZD</span>
-            </div>
-            <div class="actions">
-              <a href="#" class="cta-profile">Profile</a>
-              <a href="appointments.html" class="cta-book">Book</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="doctor-card">
-          <div class="doctor-info">
-            <img
-              src="../../assets/images/patient/doctor-pic.avif"
-              alt="Dr. Karim Benali"
-              class="doctor-pic"
-            />
-            <div class="doctor-main-info">
-              <h3>Dr. Karim Benali</h3>
-              <p class="doctor-speciality">General Practice</p>
-              <p class="doctor-location">Algiers</p>
-            </div>
-          </div>
-          <div class="rating">
-            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
-            <strong>4.8</strong>
-            <span class="reviews">(64 reviews)</span>
-          </div>
-          <p class="brief-description">
-            Family medicine physician providing comprehensive primary care,
-            routine checkups, and chronic illness follow-ups.
-          </p>
-          <div class="booking">
-            <div class="fee">
-              <span>Consultation fee</span>
-              <span class="fee-value">2000 DZD</span>
-            </div>
-            <div class="actions">
-              <a href="#" class="cta-profile">Profile</a>
-              <a href="appointments.html" class="cta-book">Book</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="doctor-card">
-          <div class="doctor-info">
-            <img
-              src="../../assets/images/patient/doctor-pic.avif"
-              alt="Dr. Samira Meziane"
-              class="doctor-pic"
-            />
-            <div class="doctor-main-info">
-              <h3>Dr. Samira Meziane</h3>
-              <p class="doctor-speciality">Dermatology</p>
-              <p class="doctor-location">Bejaia</p>
-            </div>
-          </div>
-          <div class="rating">
-            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
-            <strong>4.9</strong>
-            <span class="reviews">(52 reviews)</span>
-          </div>
-          <p class="brief-description">
-            Clinical dermatologist treating skin conditions, allergies, and
-            personalized dermatological care plans.
-          </p>
-          <div class="booking">
-            <div class="fee">
-              <span>Consultation fee</span>
-              <span class="fee-value">2500 DZD</span>
-            </div>
-            <div class="actions">
-              <a href="#" class="cta-profile">Profile</a>
-              <a href="appointments.html" class="cta-book">Book</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="doctor-card">
-          <div class="doctor-info">
-            <img
-              src="../../assets/images/patient/doctor-pic.avif"
-              alt="Dr. Yacine Ouali"
-              class="doctor-pic"
-            />
-            <div class="doctor-main-info">
-              <h3>Dr. Yacine Ouali</h3>
-              <p class="doctor-speciality">Ophthalmology</p>
-              <p class="doctor-location">Batna</p>
-            </div>
-          </div>
-          <div class="rating">
-            <img src="../../assets/icons/star.svg" alt="" class="star-icon" />
-            <strong>4.7</strong>
-            <span class="reviews">(31 reviews)</span>
-          </div>
-          <p class="brief-description">
-            Eye specialist offering comprehensive vision exams, retinal
-            screenings, and corrective prescriptions.
-          </p>
-          <div class="booking">
-            <div class="fee">
-              <span>Consultation fee</span>
-              <span class="fee-value">2500 DZD</span>
-            </div>
-            <div class="actions">
-              <a href="#" class="cta-profile">Profile</a>
-              <a href="appointments.html" class="cta-book">Book</a>
-            </div>
-          </div>
-        </article>
-      </section>
+        <section
+          class="appointments-list"
+          aria-label="Upcoming appointments"
+        ></section>
+      </div>
     </main>
+
     <footer class="page-footer">
       <p>
         For medical emergencies, contact your local emergency services
