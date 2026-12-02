@@ -1,12 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
 
-/* public.css: header, landing page sections, footer. Auth styles are in auth.css.
-
-   Units (1rem = 16px by default):
-   rem  -> font sizes, spacing, widths, radii
-   em   -> button padding (scales with the button's own font size)
-   px   -> only 1-3px borders, outlines and focus rings
-   Media queries use em (56.25em = 900px, 40em = 640px). */
+/* public.css: header, landing page sections, footer. Auth styles are in auth.css.*/
 
 :root {
   /*links buttons ....*/

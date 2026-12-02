@@ -5,7 +5,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!chatLayout || !convListEl) return;
 
-  chatLayout.querySelectorAll(".chat-thread, .thread-anchor").forEach((el) => el.remove());
+  chatLayout
+    .querySelectorAll(".chat-thread, .thread-anchor")
+    .forEach((el) => el.remove());
 
   const threadEl = document.createElement("section");
   threadEl.className = "chat-thread";
@@ -105,9 +107,11 @@ document.addEventListener("DOMContentLoaded", () => {
     threadEl.setAttribute("aria-label", `Chat with ${doc.name}`);
 
     const hasUpcomingApt = data.appointments.some(
-      (a) => a.doctorId === doc.id && a.status !== "cancelled"
+      (a) => a.doctorId === doc.id && a.status !== "cancelled",
     );
-    const actionHref = hasUpcomingApt ? "appointments.html" : "find-doctors.html";
+    const actionHref = hasUpcomingApt
+      ? "appointments.html"
+      : "find-doctors.html";
     const actionText = hasUpcomingApt ? "View Appointment" : "Book Follow-up";
 
     const messagesHtml = conv.messages
@@ -210,7 +214,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (text.length > 1000) {
       if (input) input.classList.add("input-error");
-      showToast("Message is too long (maximum 1000 characters).", "error", 3200);
+      showToast(
+        "Message is too long (maximum 1000 characters).",
+        "error",
+        3200,
+      );
       return;
     }
 
@@ -227,6 +235,11 @@ document.addEventListener("DOMContentLoaded", () => {
     conv.lastTime = timeNow;
 
     saveData(data);
+    if (typeof TABIBI_SYNC !== "undefined") {
+      const doc = getDoctorById(data, conv.doctorId);
+      if (doc)
+        TABIBI_SYNC.onPatientSentMessage(doc, data.patient, text, timeNow);
+    }
     renderAll();
     const newInput = threadEl.querySelector(".composer-input");
     if (newInput) newInput.focus();

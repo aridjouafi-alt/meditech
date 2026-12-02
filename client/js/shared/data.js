@@ -1,13 +1,3 @@
-/* =========================================================================
- * data.js — single source of ALL default data for Tabibi
- *   1. DEFAULT_TABIBI_DATA  -> patient portal
- *   2. DEFAULT_DOCTOR_DATA  -> doctor portal
- *   3. DEFAULT_ADMIN_DATA   -> admin portal (dashboard, doctor-profile,
- *                              doctor-requests, notifications, settings)
- * Load this file BEFORE storage.js.
- * ========================================================================= */
-
-/* ----------------------------- PATIENT DATA ----------------------------- */
 const DEFAULT_TABIBI_DATA = {
   patient: {
     id: "PT-2048",
@@ -101,11 +91,7 @@ const DEFAULT_TABIBI_DATA = {
         "Clinical dermatologist treating skin conditions, allergies, and personalized dermatological care plans.",
       fullBio:
         "Clinical dermatologist treating skin conditions, allergies, and personalized dermatological care plans.",
-      services: [
-        "Skin Conditions",
-        "Allergy Testing",
-        "Dermatological Care",
-      ],
+      services: ["Skin Conditions", "Allergy Testing", "Dermatological Care"],
     },
     {
       id: "doc-ouali",
@@ -155,11 +141,7 @@ const DEFAULT_TABIBI_DATA = {
         "Pediatrician focused on infant care, childhood vaccinations, and developmental checkups.",
       fullBio:
         "Pediatrician focused on infant care, childhood vaccinations, and developmental checkups.",
-      services: [
-        "Infant Care",
-        "Vaccinations",
-        "Developmental Checkups",
-      ],
+      services: ["Infant Care", "Vaccinations", "Developmental Checkups"],
     },
   ],
 
@@ -376,6 +358,28 @@ const DEFAULT_TABIBI_DATA = {
     },
   ],
 };
+const ANNOUNCEMENTS = [
+  {
+    id: 1,
+    title: "Pink October: Breast Cancer Awareness Session",
+    speaker: "Dr Ichrak Ouafi",
+    place: "Ibn Khaldoun Hall",
+    date: "2026-10-24",
+    time: "10:00 AM–12:00 PM",
+    image: "assets/images/pink.jpg",
+    alt: "Pink October awareness session",
+  },
+  {
+    id: 2,
+    title: "Free Diabetes Awareness Session",
+    speaker: "Dr Roua Ouafi",
+    place: "Centre Culturel Mustapha Kateb",
+    date: "2026-12-24",
+    time: "10:00 AM–12:00 PM",
+    image: "assets/images/diabete.jpg",
+    alt: "Diabetes awareness session",
+  },
+];
 
 /* ----------------------------- DOCTOR DATA ------------------------------ */
 const DEFAULT_DOCTOR_DATA = {
@@ -500,9 +504,21 @@ const DEFAULT_DOCTOR_DATA = {
     { id: "nina", name: "Nina Welson", photo: "../../assets/images/sick1.png" },
     { id: "alex", name: "Alex Driak", photo: "../../assets/images/sick2.png" },
     { id: "sara", name: "Sara Mensah", photo: "../../assets/images/sick3.png" },
-    { id: "yasmine", name: "Yasmine Khelifi", photo: "../../assets/images/sick2.png" },
-    { id: "karim", name: "Karim Mansouri", photo: "../../assets/images/sick3.png" },
-    { id: "amine", name: "Amine Boudiaf", photo: "../../assets/images/sick1.png" },
+    {
+      id: "yasmine",
+      name: "Yasmine Khelifi",
+      photo: "../../assets/images/sick2.png",
+    },
+    {
+      id: "karim",
+      name: "Karim Mansouri",
+      photo: "../../assets/images/sick3.png",
+    },
+    {
+      id: "amine",
+      name: "Amine Boudiaf",
+      photo: "../../assets/images/sick1.png",
+    },
   ],
 
   appointmentRequests: [
@@ -565,60 +581,171 @@ const DEFAULT_DOCTOR_DATA = {
   calendar: {
     baseMonday: "2026-10-26",
     dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    hours: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"],
+    hours: [
+      "09:00",
+      "10:00",
+      "11:00",
+      "12:00",
+      "13:00",
+      "14:00",
+      "15:00",
+      "16:00",
+    ],
     weeks: {
       "-1": {
         "09:00": {
-          0: { type: "event", status: "completed", time: "09:00", name: "Sara Mensah", diagnosis: "ECG Review", visitCategory: "new", statusLabel: "Completed" },
-          3: { type: "event", status: "completed", time: "09:30", name: "Nina Welson", diagnosis: "Initial Visit", visitCategory: "new", statusLabel: "Completed" },
+          0: {
+            type: "event",
+            status: "completed",
+            time: "09:00",
+            name: "Sara Mensah",
+            diagnosis: "ECG Review",
+            visitCategory: "new",
+            statusLabel: "Completed",
+          },
+          3: {
+            type: "event",
+            status: "completed",
+            time: "09:30",
+            name: "Nina Welson",
+            diagnosis: "Initial Visit",
+            visitCategory: "new",
+            statusLabel: "Completed",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
         "11:00": {
-          1: { type: "event", status: "completed", time: "11:00", name: "Alex Driak", diagnosis: "Stress Test", visitCategory: "returning", statusLabel: "Completed" },
+          1: {
+            type: "event",
+            status: "completed",
+            time: "11:00",
+            name: "Alex Driak",
+            diagnosis: "Stress Test",
+            visitCategory: "returning",
+            statusLabel: "Completed",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
         "14:00": {
-          2: { type: "event", status: "cancelled", time: "14:00", name: "Karim Mansouri", diagnosis: "Consultation", statusLabel: "Cancelled" },
+          2: {
+            type: "event",
+            status: "cancelled",
+            time: "14:00",
+            name: "Karim Mansouri",
+            diagnosis: "Consultation",
+            statusLabel: "Cancelled",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
       },
-      "0": {
+      0: {
         "09:00": {
-          0: { type: "event", status: "completed", time: "09:00", name: "Nina Welson", diagnosis: "Follow-up", visitCategory: "followup", statusLabel: "Completed" },
-          2: { type: "event", status: "confirmed", time: "09:00", name: "Yasmine Khelifi", diagnosis: "ECG Check", statusLabel: "Confirmed" },
+          0: {
+            type: "event",
+            status: "completed",
+            time: "09:00",
+            name: "Nina Welson",
+            diagnosis: "Follow-up",
+            visitCategory: "followup",
+            statusLabel: "Completed",
+          },
+          2: {
+            type: "event",
+            status: "confirmed",
+            time: "09:00",
+            name: "Yasmine Khelifi",
+            diagnosis: "ECG Check",
+            statusLabel: "Confirmed",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
         "11:00": {
-          1: { type: "event", status: "pending", time: "11:00", name: "Karim Mansouri", diagnosis: "Consultation", statusLabel: "Pending" },
-          3: { type: "event", status: "confirmed", time: "11:30", name: "Alex Driak", diagnosis: "Echo Review", statusLabel: "Confirmed" },
+          1: {
+            type: "event",
+            status: "pending",
+            time: "11:00",
+            name: "Karim Mansouri",
+            diagnosis: "Consultation",
+            statusLabel: "Pending",
+          },
+          3: {
+            type: "event",
+            status: "confirmed",
+            time: "11:30",
+            name: "Alex Driak",
+            diagnosis: "Echo Review",
+            statusLabel: "Confirmed",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
         "14:00": {
-          0: { type: "event", status: "cancelled", time: "14:00", name: "Amine Boudiaf", diagnosis: "Routine Visit", statusLabel: "Cancelled" },
-          2: { type: "event", status: "confirmed", time: "14:00", name: "Sara Mensah", diagnosis: "Prescription", statusLabel: "Confirmed" },
+          0: {
+            type: "event",
+            status: "cancelled",
+            time: "14:00",
+            name: "Amine Boudiaf",
+            diagnosis: "Routine Visit",
+            statusLabel: "Cancelled",
+          },
+          2: {
+            type: "event",
+            status: "confirmed",
+            time: "14:00",
+            name: "Sara Mensah",
+            diagnosis: "Prescription",
+            statusLabel: "Confirmed",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
       },
-      "1": {
+      1: {
         "09:00": {
-          0: { type: "event", status: "confirmed", time: "09:30", name: "Yasmine Khelifi", diagnosis: "Follow-up", statusLabel: "Confirmed" },
-          3: { type: "event", status: "pending", time: "09:00", name: "Amine Boudiaf", diagnosis: "BP Check", statusLabel: "Pending" },
+          0: {
+            type: "event",
+            status: "confirmed",
+            time: "09:30",
+            name: "Yasmine Khelifi",
+            diagnosis: "Follow-up",
+            statusLabel: "Confirmed",
+          },
+          3: {
+            type: "event",
+            status: "pending",
+            time: "09:00",
+            name: "Amine Boudiaf",
+            diagnosis: "BP Check",
+            statusLabel: "Pending",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
         "11:00": {
-          1: { type: "event", status: "confirmed", time: "11:30", name: "Nina Welson", diagnosis: "Lab Review", statusLabel: "Confirmed" },
+          1: {
+            type: "event",
+            status: "confirmed",
+            time: "11:30",
+            name: "Nina Welson",
+            diagnosis: "Lab Review",
+            statusLabel: "Confirmed",
+          },
           5: { type: "off" },
           6: { type: "off" },
         },
         "14:00": {
-          1: { type: "event", status: "pending", time: "14:00", name: "Karim Mansouri", diagnosis: "Chest Pain", statusLabel: "Pending" },
+          1: {
+            type: "event",
+            status: "pending",
+            time: "14:00",
+            name: "Karim Mansouri",
+            diagnosis: "Chest Pain",
+            statusLabel: "Pending",
+          },
           4: { type: "blocked", label: "Cardiology Seminar" },
           5: { type: "off" },
           6: { type: "off" },
@@ -654,7 +781,8 @@ const DEFAULT_DOCTOR_DATA = {
       dosage: "1 tablet daily",
       date: "26 October 2026",
       status: "Active",
-      instructions: "Take in the morning with water for 30 days. Monitor blood pressure twice weekly.",
+      instructions:
+        "Take in the morning with water for 30 days. Monitor blood pressure twice weekly.",
     },
     {
       id: "rx-2",
@@ -664,7 +792,8 @@ const DEFAULT_DOCTOR_DATA = {
       dosage: "1 tablet at night",
       date: "20 October 2026",
       status: "Active",
-      instructions: "Take once daily after dinner. Avoid grapefruit juice during treatment.",
+      instructions:
+        "Take once daily after dinner. Avoid grapefruit juice during treatment.",
     },
   ],
 
@@ -1245,7 +1374,8 @@ const DEFAULT_ADMIN_DATA = {
       id: "anotif-2",
       category: "doctor-requests",
       title: "New doctor registration",
-      message: "Dr. Lyes Haddad (Neurologist, Constantine) is waiting for review.",
+      message:
+        "Dr. Lyes Haddad (Neurologist, Constantine) is waiting for review.",
       time: "2 hours ago",
       read: false,
       link: "doctor-profile.html?id=req-doc-002",
@@ -1272,7 +1402,8 @@ const DEFAULT_ADMIN_DATA = {
       id: "anotif-5",
       category: "doctor-requests",
       title: "Doctor request rejected",
-      message: "Dr. Rachid Mebarki's request was rejected: incomplete documents.",
+      message:
+        "Dr. Rachid Mebarki's request was rejected: incomplete documents.",
       time: "12-11-2026",
       read: true,
       link: "doctor-profile.html?id=req-doc-007",
@@ -1319,3 +1450,80 @@ const DEFAULT_ADMIN_DATA = {
     slotDurationOptions: ["15", "20", "30", "45", "60"],
   },
 };
+const MAX_FILE_MB = 5;
+
+const SPECIALTIES = [
+  "General Medicine",
+  "Cardiology",
+  "Dermatology",
+  "Endocrinology",
+  "Gastroenterology",
+  "Gynecology & Obstetrics",
+  "Neurology",
+  "Ophthalmology",
+  "Orthopedics",
+  "Pediatrics",
+  "Psychiatry",
+  "Pulmonology",
+  "Radiology",
+  "Urology",
+];
+
+const ROUTES = {
+  patient: "pages/patient/dashboard.html",
+  doctor: "pages/doctor/doctor-dashboard.html",
+  admin: "pages/admin/dashboard.html",
+};
+
+const DEMO_USERS = [
+  {
+    id: "PT-2048",
+    role: "patient",
+    firstName: "Amine",
+    lastName: "Tafer",
+    email: "amine.tafer@example.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "DOC-001",
+    role: "doctor",
+    firstName: "Sara",
+    lastName: "Benali",
+    specialty: "Cardiology",
+    licenseNumber: "DZ-MED-2014-08812",
+    email: "dr.sara@tabibi.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "DOC-002",
+    role: "doctor",
+    firstName: "Lyes",
+    lastName: "Haddad",
+    specialty: "Dermatology",
+    licenseNumber: "DZ-MED-2021-04419",
+    email: "lyes.haddad@example.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "DOC-005",
+    role: "doctor",
+    firstName: "Naima",
+    lastName: "Idir",
+    specialty: "Cardiology",
+    email: "naima.idir@example.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "ADM-001",
+    role: "admin",
+    firstName: "Admin",
+    lastName: "Tabibi",
+    email: "admin@tabibi.dz",
+    password: "admin123",
+    status: "approved",
+  },
+];
