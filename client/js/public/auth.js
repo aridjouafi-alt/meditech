@@ -1,4 +1,3 @@
-
 (function () {
   "use strict";
 
@@ -28,8 +27,8 @@
     const demoList = Array.isArray(window.DEMO_USERS)
       ? window.DEMO_USERS
       : typeof DEMO_USERS !== "undefined"
-      ? DEMO_USERS
-      : [];
+        ? DEMO_USERS
+        : [];
 
     const byEmail = new Map();
     demoList.forEach((u) => byEmail.set(u.email.toLowerCase(), { ...u }));
@@ -54,7 +53,9 @@
   }
 
   function findUserByEmail(email) {
-    const clean = String(email || "").trim().toLowerCase();
+    const clean = String(email || "")
+      .trim()
+      .toLowerCase();
     return loadUsers().find((u) => u.email.toLowerCase() === clean) || null;
   }
 
@@ -67,7 +68,7 @@
         ? adminState.doctorRequests
         : [];
       const match = requests.find(
-        (r) => String(r.email || "").toLowerCase() === email.toLowerCase()
+        (r) => String(r.email || "").toLowerCase() === email.toLowerCase(),
       );
       if (match && match.status) {
         return String(match.status).toLowerCase();
@@ -77,8 +78,6 @@
     }
     return fallbackStatus;
   }
-
- 
 
   function startSession(user) {
     const sessionUser = {
@@ -100,8 +99,8 @@
         const baseData = raw
           ? JSON.parse(raw)
           : typeof DEFAULT_TABIBI_DATA !== "undefined"
-          ? JSON.parse(JSON.stringify(DEFAULT_TABIBI_DATA))
-          : { patient: {} };
+            ? JSON.parse(JSON.stringify(DEFAULT_TABIBI_DATA))
+            : { patient: {} };
 
         baseData.patient = {
           ...(baseData.patient || {}),
@@ -113,31 +112,52 @@
         };
 
         localStorage.setItem(PATIENT_DATA_KEY, JSON.stringify(baseData));
-      } catch (_) {
-       
-      }
+      } catch (_) {}
     }
     if (user.role === "doctor") {
       try {
-        const raw = sessionStorage.getItem(DOCTOR_STATE_KEY);
+        const raw = localStorage.getItem(DOCTOR_STATE_KEY);
         const baseDoc = raw
           ? JSON.parse(raw)
           : typeof DEFAULT_DOCTOR_DATA !== "undefined"
-          ? JSON.parse(JSON.stringify(DEFAULT_DOCTOR_DATA))
-          : { doctor: {} };
+            ? JSON.parse(JSON.stringify(DEFAULT_DOCTOR_DATA))
+            : { doctor: {} };
 
-        const fullName = `Dr. ${user.firstName || ""} ${user.lastName || ""}`.trim();
-        baseDoc.doctor = {
-          ...(baseDoc.doctor || {}),
-          name: fullName,
-          email: user.email,
-          specialty: user.specialty || baseDoc.doctor?.specialty || "General Medicine",
-          status: "Approved",
-        };
+        // Only populate if she isn't already the active stored doctor (preserves saved profile edits)
+        if (baseDoc.doctor?.email?.toLowerCase() !== user.email.toLowerCase()) {
+          const adminRaw = localStorage.getItem(ADMIN_STATE_KEY);
+          const adminState = adminRaw
+            ? JSON.parse(adminRaw)
+            : typeof DEFAULT_ADMIN_DATA !== "undefined"
+              ? DEFAULT_ADMIN_DATA
+              : null;
 
-        sessionStorage.setItem(DOCTOR_STATE_KEY, JSON.stringify(baseDoc));
-      } catch (_) {
-      }
+          const storedDoc = adminState?.doctorRequests?.find(
+            (d) =>
+              String(d.email || "").toLowerCase() === user.email.toLowerCase(),
+          );
+
+          const fullName =
+            storedDoc?.name ||
+            `Dr. ${user.firstName || ""} ${user.lastName || ""}`.trim();
+
+          baseDoc.doctor = {
+            ...(baseDoc.doctor || {}),
+            ...(storedDoc || {}),
+            name: fullName,
+            email: user.email,
+            specialty:
+              storedDoc?.specialty ||
+              user.specialty ||
+              baseDoc.doctor?.specialty ||
+              "General Medicine",
+            city: storedDoc?.wilaya || baseDoc.doctor?.city || "Algiers",
+            status: "Approved",
+          };
+        }
+
+        localStorage.setItem(DOCTOR_STATE_KEY, JSON.stringify(baseDoc));
+      } catch (_) {}
     }
   }
 
@@ -147,8 +167,11 @@
       const adminState = raw
         ? JSON.parse(raw)
         : typeof DEFAULT_ADMIN_DATA !== "undefined"
-        ? JSON.parse(JSON.stringify(DEFAULT_ADMIN_DATA))
-        : { doctorRequests: [], dashboardStats: { pendingDoctorRequests: 0 } };
+          ? JSON.parse(JSON.stringify(DEFAULT_ADMIN_DATA))
+          : {
+              doctorRequests: [],
+              dashboardStats: { pendingDoctorRequests: 0 },
+            };
 
       if (!Array.isArray(adminState.doctorRequests)) {
         adminState.doctorRequests = [];
@@ -194,7 +217,9 @@
 
       if (adminState.dashboardStats) {
         adminState.dashboardStats.pendingDoctorRequests =
-          adminState.doctorRequests.filter((r) => r.status === "pending").length;
+          adminState.doctorRequests.filter(
+            (r) => r.status === "pending",
+          ).length;
       }
 
       localStorage.setItem(ADMIN_STATE_KEY, JSON.stringify(adminState));
@@ -316,7 +341,7 @@
       if (!regex.test(value)) {
         showFieldError(
           field,
-          field.dataset.patternMessage || "Please match the requested format."
+          field.dataset.patternMessage || "Please match the requested format.",
         );
         return false;
       }
@@ -372,13 +397,13 @@
         showFormMessage(
           form,
           "This is a doctor account. Please use the Doctor sign in page.",
-          "error"
+          "error",
         );
       } else {
         showFormMessage(
           form,
           "Please sign in from the main Tabibi sign-in page.",
-          "error"
+          "error",
         );
       }
       return;
@@ -388,14 +413,14 @@
     if (account.role === "doctor") {
       const currentStatus = getDoctorStatusFromAdmin(
         account.email,
-        account.status || "pending"
+        account.status || "pending",
       );
 
       if (currentStatus === "pending") {
         showFormMessage(
           form,
           "Your doctor account is still pending license verification.",
-          "error"
+          "error",
         );
         return;
       }
@@ -403,7 +428,7 @@
         showFormMessage(
           form,
           "Your registration was not approved. Please contact Tabibi support.",
-          "error"
+          "error",
         );
         return;
       }
@@ -412,11 +437,14 @@
 
     startSession(account);
 
-    const routes = typeof ROUTES !== "undefined" ? ROUTES : {
-      patient: "pages/patient/dashboard.html",
-      doctor: "pages/doctor/doctor-dashboard.html",
-      admin: "pages/admin/dashboard.html",
-    };
+    const routes =
+      typeof ROUTES !== "undefined"
+        ? ROUTES
+        : {
+            patient: "pages/patient/dashboard.html",
+            doctor: "pages/doctor/doctor-dashboard.html",
+            admin: "pages/admin/dashboard.html",
+          };
 
     const target = routes[account.role] || routes.patient;
     window.location.href = getBasePath() + target;
@@ -432,7 +460,7 @@
       showFormMessage(
         form,
         "An account with this email already exists. Try signing in instead.",
-        "error"
+        "error",
       );
       return;
     }
@@ -450,9 +478,12 @@
     saveUser(newPatient);
     startSession(newPatient);
 
-    const routes = typeof ROUTES !== "undefined" ? ROUTES : {
-      patient: "pages/patient/dashboard.html",
-    };
+    const routes =
+      typeof ROUTES !== "undefined"
+        ? ROUTES
+        : {
+            patient: "pages/patient/dashboard.html",
+          };
     window.location.href = getBasePath() + routes.patient;
   }
 
@@ -468,7 +499,7 @@
       showFormMessage(
         form,
         "An account with this email already exists.",
-        "error"
+        "error",
       );
       return;
     }
@@ -508,7 +539,7 @@
     showFormMessage(
       form,
       "Registration received! Your account will be activated once an administrator verifies your documents.",
-      "success"
+      "success",
     );
   }
 
@@ -520,7 +551,7 @@
       showFormMessage(
         form,
         "If an account exists for this email, a password reset link has been sent.",
-        "success"
+        "success",
       );
       return;
     }
@@ -528,7 +559,7 @@
     showFormMessage(
       form,
       `Password reset instructions have been sent to ${email}.`,
-      "success"
+      "success",
     );
     form.reset();
   }
