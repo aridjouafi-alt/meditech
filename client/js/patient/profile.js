@@ -105,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const reader = new FileReader();
-      reader.onload = () => {
+reader.onload = () => {
         const data = getData();
         data.patient.avatar = reader.result;
 
@@ -120,6 +120,30 @@ document.addEventListener("DOMContentLoaded", () => {
           showToast("Could not save photo: storage limit exceeded.", "error");
           return;
         }
+
+        // Sync updated patient photo to Doctor Portal state
+        try {
+          const docRaw = localStorage.getItem("tabibi_doctor_portal_state_v1");
+          if (docRaw) {
+            const docState = JSON.parse(docRaw);
+            const fullName = `${data.patient.firstName} ${data.patient.lastName}`.trim().toLowerCase();
+            [
+              docState.appointmentRequests,
+              docState.upcomingAppointments,
+              docState.patients,
+              docState.conversations,
+            ].forEach((list) => {
+              if (!Array.isArray(list)) return;
+              list.forEach((item) => {
+                const itemName = (item.patientName || item.name || "").trim().toLowerCase();
+                if (itemName === fullName) {
+                  item.photo = reader.result;
+                }
+              });
+            });
+            localStorage.setItem("tabibi_doctor_portal_state_v1", JSON.stringify(docState));
+          }
+        } catch (_) {}
 
         loadProfile();
         if (typeof syncPatientHeader === "function") {

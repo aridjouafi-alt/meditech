@@ -21,15 +21,20 @@
 
   window.TABIBI_SYNC = {
     /* 1. Patient books appointment -> Doctor receives request & notification */
-    onPatientBookedAppointment(appointment, doctor, patient) {
+onPatientBookedAppointment(appointment, doctor, patient) {
       const docState = read(DOCTOR_KEY);
       if (!docState) return;
-      const patientName = `${patient.firstName} ${patient.lastName}`;
+      const patientName = `${patient.firstName} ${patient.lastName}`.trim();
+      const patientPhoto =
+        patient.avatar && !patient.avatar.includes("no-profile-picture-icon")
+          ? patient.avatar
+          : "../../assets/images/sick1.png";
+
       docState.appointmentRequests.unshift({
         id: `req-${Date.now()}`,
         sharedAppointmentId: appointment.id,
         patientName,
-        photo: "../../assets/images/sick1.png",
+        photo: patientPhoto,
         reason: appointment.reason,
         visitCategory: appointment.visitType === "follow-up" ? "followup" : "new",
         dateTime: `${appointment.date}, ${appointment.time}`,
@@ -44,8 +49,6 @@
       });
       write(DOCTOR_KEY, docState);
     },
-
-    /* 2. Doctor accepts/refuses/cancels -> Patient appointment updates */
     onDoctorAppointmentAction(sharedAppointmentId, newStatus, doctorName) {
       if (!sharedAppointmentId) return;
       const pData = read(PATIENT_KEY);
@@ -90,7 +93,6 @@
       write(PATIENT_KEY, pData);
     },
 
-    /* 4. Patient sends chat message -> Doctor receives it */
     onPatientSentMessage(doctor, patient, text, time) {
       const docState = read(DOCTOR_KEY);
       if (!docState) return;
@@ -98,15 +100,21 @@
       let conv = docState.conversations.find(
         (c) => c.patientName.toLowerCase() === patientName.toLowerCase()
       );
-      if (!conv) {
+        const patientPhoto =
+        patient.avatar && !patient.avatar.includes("no-profile-picture-icon")
+          ? patient.avatar
+          : "../../assets/images/sick1.png";
+       if (!conv) {
         conv = {
           id: `conv-${Date.now()}`,
           patientName,
-          photo: "../../assets/images/sick1.png",
+          photo: patientPhoto,
           subtitle: "Patient inquiry",
           messages: [],
         };
         docState.conversations.unshift(conv);
+      } else {
+        conv.photo = patientPhoto;
       }
       conv.messages.push({ sender: "patient", text, time });
       docState.notifications.unshift({
@@ -166,7 +174,10 @@
             wilayaKey: reqDoc.wilayaKey || "algiers",
             address: reqDoc.clinicAddress || reqDoc.wilaya || "Algiers",
             phone: reqDoc.phone || "0550 00 00 00",
-            avatar: "../../assets/images/patient/doctor-pic.avif",
+            avatar:
+            reqDoc.photo && !reqDoc.photo.includes("no-profile-picture-icon")
+              ? reqDoc.photo
+              : "../../assets/images/doctor1.png",
             rating: 5.0,
             reviewsCount: 1,
             fee: 2500,

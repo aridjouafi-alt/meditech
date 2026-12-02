@@ -255,22 +255,30 @@ const TABIBI_SYNC = {
     if (typeof TABIBI_DATA === "undefined") return;
     const state = TABIBI_DATA.state;
     const fullName = `${patient.firstName} ${patient.lastName}`.trim();
+    const patientPhoto =
+      patient.avatar && !patient.avatar.includes("no-profile-picture-icon")
+        ? patient.avatar
+        : "../../assets/images/sick1.png";
 
     state.appointmentRequests.unshift({
       id: `req-${Date.now()}`,
       sharedAppointmentId: appointment.id,
       patientName: fullName,
       patientEmail: patient.email,
+      photo: patientPhoto,
       date: appointment.date,
       time: appointment.time,
+      dateTime: `${appointment.date}, ${appointment.time}`,
       reason: appointment.reason || "General Consultation",
-      visitType: appointment.visitType || "In-Person",
+      visitCategory:
+        appointment.visitType === "follow-up" ? "followup" : "new",
     });
 
     if (!state.patients.some((p) => p.name.toLowerCase() === fullName.toLowerCase())) {
       state.patients.unshift({
         id: patient.id || `pat-${Date.now()}`,
         name: fullName,
+        photo: patientPhoto,
         age: 30,
         gender: "Patient",
         phone: patient.phone || "",
@@ -284,7 +292,8 @@ const TABIBI_SYNC = {
       id: `doc-notif-${Date.now()}`,
       type: "appointment",
       title: `New booking from ${fullName}`,
-      description: `${appointment.date} at ${appointment.time} (${doctor.name})`,
+      text: `(${appointment.date} at ${appointment.time})`,
+      href: "doctor-appointments.html",
       time: "Just now",
       unread: true,
     });
@@ -420,6 +429,11 @@ const TABIBI_SYNC = {
         (d) => d.name.toLowerCase() === req.name.toLowerCase()
       );
       if (!exists) {
+        const defaultDocPhoto = "../../assets/images/doctor1.png";
+        const chosenPhoto =
+          req.photo && !req.photo.includes("no-profile-picture-icon")
+            ? req.photo
+            : defaultDocPhoto;
         pData.doctors.push({
           id: `doc-${Date.now()}`,
           name: req.name,
@@ -432,7 +446,7 @@ const TABIBI_SYNC = {
           currency: "DZD",
           rating: 4.8,
           reviewsCount: 1,
-          avatar: "../../assets/images/patient/doctor-pic.avif",
+          avatar: chosenPhoto,
           availability: ["today", "week"],
           workingDays: "Sun - Thu",
           slots: ["09:00", "10:30", "14:00", "16:00"],

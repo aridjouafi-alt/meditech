@@ -187,7 +187,7 @@
         specialty: specialtyText,
         specialtyKey: specialtyText.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
         credentials: "MD",
-        photo: "../../assets/icons/no-profile-picture-icon.svg",
+        photo: "../../assets/images/doctor1.png",
         email: doctorUser.email,
         phone: "Not provided",
         dob: "",
