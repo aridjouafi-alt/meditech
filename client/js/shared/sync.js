@@ -166,7 +166,10 @@
             wilayaKey: reqDoc.wilayaKey || "algiers",
             address: reqDoc.clinicAddress || reqDoc.wilaya || "Algiers",
             phone: reqDoc.phone || "0550 00 00 00",
-            avatar: "../../assets/images/patient/doctor-pic.avif",
+            avatar:
+            reqDoc.photo && !reqDoc.photo.includes("no-profile-picture-icon")
+              ? reqDoc.photo
+              : "../../assets/images/doctor1.png",
             rating: 5.0,
             reviewsCount: 1,
             fee: 2500,

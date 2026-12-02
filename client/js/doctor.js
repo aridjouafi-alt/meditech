@@ -37,19 +37,20 @@
     initWaitingPage();
   });
 
-  /* =========================================================================
-   * 0. SHARED: Dynamic Doctor Profile & Footer
-   * ========================================================================= */
   function initSharedDoctorProfile() {
     const doc = store.state.doctor;
     if (!doc) return;
-
+    const DEFAULT_DOCTOR_PHOTO = "../../assets/images/doctor1.png";
+    const activePhoto =
+    doc.photo && !doc.photo.includes("no-profile-picture-icon")
+    ? doc.photo
+    : DEFAULT_DOCTOR_PHOTO;
     const picEl = document.getElementById("doctor_picture");
     const nameEl = document.getElementById("doctor-name");
     const specEl = document.getElementById("doctor-specialty");
 
     if (picEl) {
-      picEl.src = doc.photo;
+      picEl.src = activePhoto;
       picEl.alt = doc.name;
     }
     if (nameEl) nameEl.textContent = doc.name;
@@ -2139,9 +2140,13 @@
       if (cityInput) cityInput.value = doc.city;
       if (languagesInput) languagesInput.value = doc.languages;
       if (bioInput) bioInput.value = doc.bio;
-
+     const DEFAULT_DOCTOR_PHOTO = "../../assets/images/doctor1.png";
+     const activePhoto =
+     doc.photo && !doc.photo.includes("no-profile-picture-icon")
+    ? doc.photo
+    : DEFAULT_DOCTOR_PHOTO;
       if (previewPhoto) {
-        previewPhoto.src = doc.photo;
+        previewPhoto.src = activePhoto;
         previewPhoto.alt = doc.name;
       }
       if (previewName) previewName.textContent = doc.name;
@@ -2346,7 +2351,33 @@
         pendingPhotoSrc = null;
         if (photoInput) photoInput.value = "";
       }
+      try {
+       const pRaw = localStorage.getItem("tabibiData");
+       if (pRaw) {
+         const pData = JSON.parse(pRaw);
+         const match = (pData.doctors || []).find(
+           (d) => d.name.toLowerCase() === doc.name.toLowerCase()
+         );
+         if (match) {
+           match.avatar = doc.photo;
+           localStorage.setItem("tabibiData", JSON.stringify(pData));
+         }
+       }
+     } catch (_) {}
 
+     try {
+       const aRaw = localStorage.getItem("tabibi_admin_portal_state_v1");
+       if (aRaw) {
+         const aData = JSON.parse(aRaw);
+         const reqMatch = (aData.doctorRequests || []).find(
+           (r) => r.email.toLowerCase() === doc.email.toLowerCase()
+         );
+         if (reqMatch) {
+           reqMatch.photo = doc.photo;
+           localStorage.setItem("tabibi_admin_portal_state_v1", JSON.stringify(aData));
+         }
+       }
+     } catch (_) {}
       store.save();
       populateFromState();
       initSharedDoctorProfile();
