@@ -1,13 +1,4 @@
-/* =========================================================================
- * data.js — single source of ALL default data for Tabibi
- *   1. DEFAULT_TABIBI_DATA  -> patient portal
- *   2. DEFAULT_DOCTOR_DATA  -> doctor portal
- *   3. DEFAULT_ADMIN_DATA   -> admin portal (dashboard, doctor-profile,
- *                              doctor-requests, notifications, settings)
- * Load this file BEFORE storage.js.
- * ========================================================================= */
 
-/* ----------------------------- PATIENT DATA ----------------------------- */
 const DEFAULT_TABIBI_DATA = {
   patient: {
     id: "PT-2048",
@@ -376,6 +367,28 @@ const DEFAULT_TABIBI_DATA = {
     },
   ],
 };
+const ANNOUNCEMENTS = [
+  {
+    id: 1,
+    title: "Pink October: Breast Cancer Awareness Session",
+    speaker: "Dr Ichrak Ouafi",
+    place: "Ibn Khaldoun Hall",
+    date: "2026-10-24",
+    time: "10:00 AM–12:00 PM",
+    image: "assets/images/pink.jpg",
+    alt: "Pink October awareness session"
+  },
+  {
+    id: 2,
+    title: "Free Diabetes Awareness Session",
+    speaker: "Dr Roua Ouafi",
+    place: "Centre Culturel Mustapha Kateb",
+    date: "2026-12-24",
+    time: "10:00 AM–12:00 PM",
+    image: "assets/images/diabete.jpg",
+    alt: "Diabetes awareness session"
+  }
+];
 
 /* ----------------------------- DOCTOR DATA ------------------------------ */
 const DEFAULT_DOCTOR_DATA = {
@@ -1319,3 +1332,70 @@ const DEFAULT_ADMIN_DATA = {
     slotDurationOptions: ["15", "20", "30", "45", "60"],
   },
 };
+const MAX_FILE_MB = 5;
+
+const SPECIALTIES = [
+  "General Medicine",
+  "Cardiology",
+  "Dermatology",
+  "Endocrinology",
+  "Gastroenterology",
+  "Gynecology & Obstetrics",
+  "Neurology",
+  "Ophthalmology",
+  "Orthopedics",
+  "Pediatrics",
+  "Psychiatry",
+  "Pulmonology",
+  "Radiology",
+  "Urology",
+];
+
+const ROUTES = {
+  patient: "pages/patient/dashboard.html",
+  doctor: "pages/doctor/doctor-dashboard.html",
+  admin: "pages/admin/dashboard.html",
+};
+
+const DEMO_USERS = [
+  {
+    id: "PT-2048",
+    role: "patient",
+    firstName: "Amine",
+    lastName: "Tafer",
+    email: "amine.tafer@example.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "DOC-001",
+    role: "doctor",
+    firstName: "Sara",
+    lastName: "Benali",
+    specialty: "Cardiology",
+    licenseNumber: "DZ-MED-2014-08812",
+    email: "dr.sara@tabibi.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "DOC-002",
+    role: "doctor",
+    firstName: "Lyes",
+    lastName: "Haddad",
+    specialty: "Dermatology",
+    licenseNumber: "DZ-MED-2021-04419",
+    email: "lyes.haddad@example.dz",
+    password: "123",
+    status: "approved",
+  },
+  {
+    id: "ADM-001",
+    role: "admin",
+    firstName: "Admin",
+    lastName: "Tabibi",
+    email: "admin@tabibi.dz",
+    password: "admin123",
+    status: "approved",
+  },
+];

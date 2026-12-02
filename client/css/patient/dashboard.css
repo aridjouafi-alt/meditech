@@ -46,7 +46,7 @@ body {
   background-color: var(--color-primary-dark);
 }
 
-/* Summary Stats Row */
+
 .dashboard-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
