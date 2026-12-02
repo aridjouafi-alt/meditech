@@ -250,3 +250,197 @@ function escapeHtml(value) {
     },
   };
 })();
+const TABIBI_SYNC = {
+  onPatientBookedAppointment(appointment, doctor, patient) {
+    if (typeof TABIBI_DATA === "undefined") return;
+    const state = TABIBI_DATA.state;
+    const fullName = `${patient.firstName} ${patient.lastName}`.trim();
+
+    state.appointmentRequests.unshift({
+      id: `req-${Date.now()}`,
+      sharedAppointmentId: appointment.id,
+      patientName: fullName,
+      patientEmail: patient.email,
+      date: appointment.date,
+      time: appointment.time,
+      reason: appointment.reason || "General Consultation",
+      visitType: appointment.visitType || "In-Person",
+    });
+
+    if (!state.patients.some((p) => p.name.toLowerCase() === fullName.toLowerCase())) {
+      state.patients.unshift({
+        id: patient.id || `pat-${Date.now()}`,
+        name: fullName,
+        age: 30,
+        gender: "Patient",
+        phone: patient.phone || "",
+        bloodType: patient.bloodType || "O+",
+        lastVisit: appointment.date,
+        diagnosis: appointment.reason || "Consultation",
+      });
+    }
+
+    state.notifications.unshift({
+      id: `doc-notif-${Date.now()}`,
+      type: "appointment",
+      title: `New booking from ${fullName}`,
+      description: `${appointment.date} at ${appointment.time} (${doctor.name})`,
+      time: "Just now",
+      unread: true,
+    });
+    TABIBI_DATA.save();
+  },
+
+  onDoctorAppointmentAction(sharedAppointmentId, newStatus, doctorName) {
+    if (!sharedAppointmentId) return;
+    const pData = getData();
+    const apt = pData.appointments.find((a) => a.id === sharedAppointmentId);
+    if (!apt) return;
+
+    apt.status = newStatus;
+    pData.notifications.unshift({
+      id: generateId("notif"),
+      patientId: pData.patient.id,
+      category: "appointments",
+      title:
+        newStatus === "confirmed"
+          ? `Appointment confirmed by ${doctorName}`
+          : `Appointment declined by ${doctorName}`,
+      message: `Your visit on ${formatDateDMY(apt.date)} at ${apt.time} is now ${newStatus}.`,
+      time: "Just now",
+      read: false,
+      link: "appointments.html",
+    });
+    saveData(pData);
+  },
+
+  onPatientSentMessage(doctor, patient, text, timeStr) {
+    if (typeof TABIBI_DATA === "undefined") return;
+    const state = TABIBI_DATA.state;
+    const fullName = `${patient.firstName} ${patient.lastName}`.trim();
+
+    let conv = state.conversations.find(
+      (c) => c.patientName.toLowerCase() === fullName.toLowerCase()
+    );
+    if (!conv) {
+      conv = {
+        id: `dconv-${Date.now()}`,
+        patientName: fullName,
+        patientInfo: `Patient • ${patient.wilaya || "Algeria"}`,
+        unread: 0,
+        messages: [],
+      };
+      state.conversations.unshift(conv);
+    }
+    conv.unread = (conv.unread || 0) + 1;
+    conv.messages.push({ sender: "patient", text, time: timeStr });
+    TABIBI_DATA.save();
+  },
+
+  onDoctorSentMessage(docConv, doctor, text, timeStr) {
+    const pData = getData();
+    let doc = pData.doctors.find(
+      (d) => d.name.toLowerCase() === doctor.name.toLowerCase()
+    );
+    if (!doc && pData.doctors.length) doc = pData.doctors[0];
+    if (!doc) return;
+
+    let conv = pData.conversations.find((c) => c.doctorId === doc.id);
+    if (!conv) {
+      conv = { id: getConversationIdForDoctor(doc.id), doctorId: doc.id, unreadCount: 0, messages: [] };
+      pData.conversations.unshift(conv);
+    }
+    conv.unreadCount = (conv.unreadCount || 0) + 1;
+    conv.messages.push({
+      id: generateId("msg"),
+      sender: "doctor",
+      text,
+      time: timeStr,
+    });
+    pData.notifications.unshift({
+      id: generateId("notif"),
+      patientId: pData.patient.id,
+      category: "messages",
+      title: `New message from ${doc.name}`,
+      message: text,
+      time: "Just now",
+      read: false,
+      link: `chat.html#${conv.id}`,
+    });
+    saveData(pData);
+  },
+
+  onDoctorCreatedPrescription(rx, doctor) {
+    const pData = getData();
+    let doc = pData.doctors.find(
+      (d) => d.name.toLowerCase() === doctor.name.toLowerCase()
+    );
+    if (!doc && pData.doctors.length) doc = pData.doctors[0];
+
+    pData.prescriptions.unshift({
+      id: rx.id || `RX-${Date.now().toString().slice(-4)}`,
+      patientId: pData.patient.id,
+      doctorId: doc ? doc.id : "doc-1",
+      date: rx.date || getTodayISO(),
+      status: "active",
+      medications: (rx.medications || []).map((m) => ({
+        name: m.name,
+        dosage: `${m.dosage || ""} ${m.frequency || ""} ${m.duration || ""}`.trim(),
+      })),
+    });
+
+    pData.notifications.unshift({
+      id: generateId("notif"),
+      patientId: pData.patient.id,
+      category: "prescriptions",
+      title: `New prescription from ${doctor.name}`,
+      message: `Prescription ${rx.id} has been added to your medical record.`,
+      time: "Just now",
+      read: false,
+      link: "prescriptions.html",
+    });
+    saveData(pData);
+  },
+
+  onAdminDoctorDecision(req, status) {
+    // 1. Update auth account status
+    try {
+      const users = JSON.parse(localStorage.getItem("tabibi_auth_users_v1") || "[]");
+      const u = users.find((x) => x.email.toLowerCase() === req.email.toLowerCase());
+      if (u) {
+        u.status = status;
+        localStorage.setItem("tabibi_auth_users_v1", JSON.stringify(users));
+      }
+    } catch {}
+
+    // 2. If approved, add to Patient's Find a Doctor directory
+    if (status === "approved") {
+      const pData = getData();
+      const exists = pData.doctors.some(
+        (d) => d.name.toLowerCase() === req.name.toLowerCase()
+      );
+      if (!exists) {
+        pData.doctors.push({
+          id: `doc-${Date.now()}`,
+          name: req.name,
+          specialty: req.specialty,
+          specialtyKey: req.specialty.toLowerCase().split(" ")[0],
+          wilaya: req.wilaya,
+          address: `Medical Center, ${req.wilaya}`,
+          phone: req.phone || "+213 550 00 00 00",
+          fee: 3000,
+          currency: "DZD",
+          rating: 4.8,
+          reviewsCount: 1,
+          avatar: "../../assets/images/patient/doctor-pic.avif",
+          availability: ["today", "week"],
+          workingDays: "Sun - Thu",
+          slots: ["09:00", "10:30", "14:00", "16:00"],
+          bio: req.about || `${req.specialty} specialist in ${req.wilaya}.`,
+          tags: [req.specialty, "Consultation"],
+        });
+        saveData(pData);
+      }
+    }
+  },
+};
