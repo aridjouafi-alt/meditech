@@ -6,9 +6,14 @@
     <title>My Profile — Tabibi Doctor Portal</title>
     <link rel="stylesheet" href="../../css/doctor.css" />
     <script src="../../js/shared/data.js"></script>
-<script src="../../js/shared/storage.js"></script>
-<script src="../../js/doctor.js"></script>
-    <link rel="icon" type="image/png" href="../../assets/icons/tabibi_logo.png" />
+    <script src="../../js/shared/storage.js"></script>
+    <script src="../../js/shared/sync.js" defer></script>
+    <script src="../../js/doctor.js"></script>
+    <link
+      rel="icon"
+      type="image/png"
+      href="../../assets/icons/tabibi_logo.png"
+    />
   </head>
 
   <body>
@@ -76,12 +81,23 @@
         <a href="doctor-dashboard.html" class="sidebar-link">Dashboard</a>
         <a href="doctor-appointments.html" class="sidebar-link">Appointments</a>
         <a href="doctor-calendar.html" class="sidebar-link">Calendar</a>
-        <a href="doctor-prescriptions.html" class="sidebar-link">Prescriptions</a>
-        <a href="doctor-announcements.html" class="sidebar-link">Announcements</a>
+        <a href="doctor-prescriptions.html" class="sidebar-link"
+          >Prescriptions</a
+        >
+        <a href="doctor-announcements.html" class="sidebar-link"
+          >Announcements</a
+        >
         <a href="doctor-chat.html" class="sidebar-link">Messages</a>
         <a href="doctor-feedback.html" class="sidebar-link">Reviews</a>
-        <a href="doctor-profile.html" class="sidebar-link active" aria-current="page">My Profile</a>
-        <a href="doctor-waiting.html" class="sidebar-link">Verification Status</a>
+        <a
+          href="doctor-profile.html"
+          class="sidebar-link active"
+          aria-current="page"
+          >My Profile</a
+        >
+        <a href="doctor-waiting.html" class="sidebar-link"
+          >Verification Status</a
+        >
       </nav>
 
       <div class="sidebar-footer">
@@ -105,7 +121,17 @@
               aria-expanded="false"
               aria-controls="notif-panel"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
               </svg>
@@ -115,11 +141,7 @@
             <div class="notif-panel" id="notif-panel" hidden>
               <div class="notif-header">
                 <span>Notifications</span>
-                <button
-                  type="button"
-                  class="notif-mark-all"
-                  id="notifMarkAll"
-                >
+                <button type="button" class="notif-mark-all" id="notifMarkAll">
                   Mark all as read
                 </button>
               </div>
@@ -131,12 +153,20 @@
         <div class="announce-grid">
           <article class="card" aria-labelledby="preview-title">
             <div class="section-title">
-              <h2 id="preview-title" style="margin: 0; font-size: 18px">Public Profile Preview</h2>
-              <span class="status-badge confirmed" id="profile-status-badge">Approved</span>
+              <h2 id="preview-title" style="margin: 0; font-size: 18px">
+                Public Profile Preview
+              </h2>
+              <span class="status-badge confirmed" id="profile-status-badge"
+                >Approved</span
+              >
             </div>
 
             <div class="profile-head">
-              <img src="../../assets/images/doctor1.png" alt="Doctor" class="profile-photo" />
+              <img
+                src="../../assets/images/doctor1.png"
+                alt="Doctor"
+                class="profile-photo"
+              />
               <div>
                 <h3 id="preview-name" style="font-size: 20px"></h3>
                 <p class="patient-diagnosis" id="preview-specialty-creds"></p>
@@ -144,11 +174,16 @@
             </div>
 
             <dl class="patient-info">
-              <dt>Email</dt><dd id="preview-email"></dd>
-              <dt>Date of birth</dt><dd id="preview-dob"></dd>
-              <dt>Experience</dt><dd id="preview-experience"></dd>
-              <dt>Practice City</dt><dd id="preview-city"></dd>
-              <dt>Languages</dt><dd id="preview-languages"></dd>
+              <dt>Email</dt>
+              <dd id="preview-email"></dd>
+              <dt>Date of birth</dt>
+              <dd id="preview-dob"></dd>
+              <dt>Experience</dt>
+              <dd id="preview-experience"></dd>
+              <dt>Practice City</dt>
+              <dd id="preview-city"></dd>
+              <dt>Languages</dt>
+              <dd id="preview-languages"></dd>
             </dl>
 
             <p class="bio" id="preview-bio"></p>
@@ -160,16 +195,28 @@
 
           <div style="display: flex; flex-direction: column; gap: 20px">
             <section class="card" aria-labelledby="edit-profile-title">
-              <h2 class="section-title" id="edit-profile-title">Edit Profile Details</h2>
+              <h2 class="section-title" id="edit-profile-title">
+                Edit Profile Details
+              </h2>
 
-              <form id="profile-form" class="announce-form profile-form" novalidate>
+              <form
+                id="profile-form"
+                class="announce-form profile-form"
+                novalidate
+              >
                 <div class="field-row">
                   <div class="field">
                     <div class="label-row">
                       <label for="pf-name">Full Name</label>
                       <span class="locked-tag">Verified</span>
                     </div>
-                    <input type="text" id="pf-name" name="name" readonly disabled />
+                    <input
+                      type="text"
+                      id="pf-name"
+                      name="name"
+                      readonly
+                      disabled
+                    />
                   </div>
 
                   <div class="field">
@@ -177,7 +224,13 @@
                       <label for="pf-specialty">Specialty</label>
                       <span class="locked-tag">Verified</span>
                     </div>
-                    <input type="text" id="pf-specialty" name="specialty" readonly disabled />
+                    <input
+                      type="text"
+                      id="pf-specialty"
+                      name="specialty"
+                      readonly
+                      disabled
+                    />
                   </div>
                 </div>
 
@@ -185,55 +238,124 @@
                   <div class="field">
                     <label for="pf-email">Professional Email</label>
                     <input type="email" id="pf-email" name="email" required />
-                    <span class="field-error" id="err-pf-email" role="alert"></span>
+                    <span
+                      class="field-error"
+                      id="err-pf-email"
+                      role="alert"
+                    ></span>
                   </div>
 
                   <div class="field">
                     <label for="pf-dob">Date of Birth</label>
                     <input type="date" id="pf-dob" name="dob" required />
-                    <span class="field-error" id="err-pf-dob" role="alert"></span>
+                    <span
+                      class="field-error"
+                      id="err-pf-dob"
+                      role="alert"
+                    ></span>
                   </div>
                 </div>
 
                 <div class="field-row">
                   <div class="field">
                     <label for="pf-experience">Years of Experience</label>
-                    <input type="number" id="pf-experience" name="experience" min="0" max="70" required />
-                    <span class="field-error" id="err-pf-experience" role="alert"></span>
+                    <input
+                      type="number"
+                      id="pf-experience"
+                      name="experience"
+                      min="0"
+                      max="70"
+                      required
+                    />
+                    <span
+                      class="field-error"
+                      id="err-pf-experience"
+                      role="alert"
+                    ></span>
                   </div>
 
                   <div class="field">
                     <label for="pf-city">Practice City</label>
-                    <input type="text" id="pf-city" name="city" required minlength="2" maxlength="80" />
-                    <span class="field-error" id="err-pf-city" role="alert"></span>
+                    <input
+                      type="text"
+                      id="pf-city"
+                      name="city"
+                      required
+                      minlength="2"
+                      maxlength="80"
+                    />
+                    <span
+                      class="field-error"
+                      id="err-pf-city"
+                      role="alert"
+                    ></span>
                   </div>
                 </div>
 
                 <div class="field">
                   <label for="pf-languages">Spoken Languages</label>
-                  <input type="text" id="pf-languages" name="languages" required minlength="2" maxlength="120" />
-                  <span class="field-error" id="err-pf-languages" role="alert"></span>
+                  <input
+                    type="text"
+                    id="pf-languages"
+                    name="languages"
+                    required
+                    minlength="2"
+                    maxlength="120"
+                  />
+                  <span
+                    class="field-error"
+                    id="err-pf-languages"
+                    role="alert"
+                  ></span>
                 </div>
 
                 <div class="field">
-                  <label for="pf-photo">Profile Photo (JPG or PNG, max 2 MB)</label>
-                  <input type="file" id="pf-photo" name="photo" accept="image/jpeg,image/png" />
-                  <span class="field-error" id="err-pf-photo" role="alert"></span>
+                  <label for="pf-photo"
+                    >Profile Photo (JPG or PNG, max 2 MB)</label
+                  >
+                  <input
+                    type="file"
+                    id="pf-photo"
+                    name="photo"
+                    accept="image/jpeg,image/png"
+                  />
+                  <span
+                    class="field-error"
+                    id="err-pf-photo"
+                    role="alert"
+                  ></span>
                 </div>
 
                 <div class="field">
                   <div class="label-row">
                     <label for="pf-bio">Professional Biography</label>
-                    <span class="field-hint" id="bio-counter">0 / 600 characters</span>
+                    <span class="field-hint" id="bio-counter"
+                      >0 / 600 characters</span
+                    >
                   </div>
-                  <textarea id="pf-bio" name="bio" rows="4" required minlength="20" maxlength="600"></textarea>
+                  <textarea
+                    id="pf-bio"
+                    name="bio"
+                    rows="4"
+                    required
+                    minlength="20"
+                    maxlength="600"
+                  ></textarea>
                   <span class="field-error" id="err-pf-bio" role="alert"></span>
                 </div>
 
-                <div id="profile-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+                <div
+                  id="profile-form-status"
+                  class="form-status"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
 
                 <div class="announcement-actions">
-                  <button type="submit" class="btn-primary">Save Changes</button>
+                  <button type="submit" class="btn-primary">
+                    Save Changes
+                  </button>
                   <button type="reset" class="btn-nav">Reset</button>
                 </div>
               </form>
@@ -259,7 +381,11 @@
                       minlength="3"
                       maxlength="100"
                     />
-                    <span class="field-error" id="err-sh-title" role="alert"></span>
+                    <span
+                      class="field-error"
+                      id="err-sh-title"
+                      role="alert"
+                    ></span>
                   </div>
 
                   <div class="field">
@@ -272,53 +398,119 @@
                       minlength="3"
                       maxlength="120"
                     />
-                    <span class="field-error" id="err-sh-detail" role="alert"></span>
+                    <span
+                      class="field-error"
+                      id="err-sh-detail"
+                      role="alert"
+                    ></span>
                   </div>
                 </div>
 
-                <div id="showcase-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
-                <button type="submit" class="btn-primary">Add to Showcase</button>
+                <div
+                  id="showcase-form-status"
+                  class="form-status"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
+                <button type="submit" class="btn-primary">
+                  Add to Showcase
+                </button>
               </form>
             </section>
 
             <section class="card" aria-labelledby="password-title">
-              <h2 class="section-title" id="password-title">Change Account Password</h2>
+              <h2 class="section-title" id="password-title">
+                Change Account Password
+              </h2>
 
               <form id="password-form" class="announce-form" novalidate>
                 <div class="field">
                   <label for="pf-current-password">Current Password</label>
                   <div class="password-input-wrap">
                     <input type="password" id="pf-current-password" required />
-                    <button type="button" class="password-toggle" data-target="pf-current-password" aria-label="Show password">Show</button>
+                    <button
+                      type="button"
+                      class="password-toggle"
+                      data-target="pf-current-password"
+                      aria-label="Show password"
+                    >
+                      Show
+                    </button>
                   </div>
-                  <span class="field-error" id="err-pf-current-password" role="alert"></span>
+                  <span
+                    class="field-error"
+                    id="err-pf-current-password"
+                    role="alert"
+                  ></span>
                 </div>
 
                 <div class="field-row">
                   <div class="field">
                     <label for="pf-new-password">New Password</label>
                     <div class="password-input-wrap">
-                      <input type="password" id="pf-new-password" required minlength="8" maxlength="128" />
-                      <button type="button" class="password-toggle" data-target="pf-new-password" aria-label="Show password">Show</button>
+                      <input
+                        type="password"
+                        id="pf-new-password"
+                        required
+                        minlength="8"
+                        maxlength="128"
+                      />
+                      <button
+                        type="button"
+                        class="password-toggle"
+                        data-target="pf-new-password"
+                        aria-label="Show password"
+                      >
+                        Show
+                      </button>
                     </div>
-                    <span class="field-error" id="err-pf-new-password" role="alert"></span>
+                    <span
+                      class="field-error"
+                      id="err-pf-new-password"
+                      role="alert"
+                    ></span>
                   </div>
 
                   <div class="field">
-                    <label for="pf-confirm-password">Confirm New Password</label>
+                    <label for="pf-confirm-password"
+                      >Confirm New Password</label
+                    >
                     <div class="password-input-wrap">
-                      <input type="password" id="pf-confirm-password" required minlength="8" maxlength="128" />
-                      <button type="button" class="password-toggle" data-target="pf-confirm-password" aria-label="Show password">Show</button>
+                      <input
+                        type="password"
+                        id="pf-confirm-password"
+                        required
+                        minlength="8"
+                        maxlength="128"
+                      />
+                      <button
+                        type="button"
+                        class="password-toggle"
+                        data-target="pf-confirm-password"
+                        aria-label="Show password"
+                      >
+                        Show
+                      </button>
                     </div>
-                    <span class="field-error" id="err-pf-confirm-password" role="alert"></span>
+                    <span
+                      class="field-error"
+                      id="err-pf-confirm-password"
+                      role="alert"
+                    ></span>
                   </div>
                 </div>
 
                 <div class="password-strength-box">
                   <div class="strength-bar-track">
-                    <div class="strength-bar-fill" id="password-strength-bar"></div>
+                    <div
+                      class="strength-bar-fill"
+                      id="password-strength-bar"
+                    ></div>
                   </div>
-                  <span class="field-hint" id="password-strength-label">Password strength: Not entered</span>
+                  <span class="field-hint" id="password-strength-label"
+                    >Password strength: Not entered</span
+                  >
                   <ul class="password-rules" id="password-rules">
                     <li data-rule="length">At least 8 characters</li>
                     <li data-rule="case">Uppercase &amp; lowercase</li>
@@ -327,10 +519,18 @@
                   </ul>
                 </div>
 
-                <div id="password-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+                <div
+                  id="password-form-status"
+                  class="form-status"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
 
                 <div class="announcement-actions">
-                  <button type="submit" class="btn-primary">Update Password</button>
+                  <button type="submit" class="btn-primary">
+                    Update Password
+                  </button>
                   <button type="reset" class="btn-nav">Clear</button>
                 </div>
               </form>

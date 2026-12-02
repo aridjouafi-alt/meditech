@@ -142,7 +142,7 @@ function escapeHtml(value) {
 
   function loadState() {
     try {
-      const saved = window.sessionStorage.getItem(DOCTOR_STORAGE_KEY);
+      const saved = window.localStorage.getItem(DOCTOR_STORAGE_KEY);
       if (saved) {
         return JSON.parse(saved);
       }
@@ -158,7 +158,7 @@ function escapeHtml(value) {
     state,
     save() {
       try {
-        window.sessionStorage.setItem(DOCTOR_STORAGE_KEY, JSON.stringify(state));
+        window.localStorage.setItem(DOCTOR_STORAGE_KEY, JSON.stringify(state));
       } catch (_) {
         // Ignore storage restrictions
       }

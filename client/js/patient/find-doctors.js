@@ -38,7 +38,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const { doctors } = getData();
     const query = (queryInput ? queryInput.value : "").trim().toLowerCase();
     const wilaya = wilayaSelect ? wilayaSelect.value.toLowerCase() : "";
-    const specialty = specialtySelect ? specialtySelect.value.toLowerCase() : "";
+    const specialty = specialtySelect
+      ? specialtySelect.value.toLowerCase()
+      : "";
     const selectedAvail = Array.from(availCheckboxes)
       .filter((cb) => cb.checked)
       .map((cb) => cb.value);
@@ -50,7 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return doctors.filter((doc) => {
       if (query) {
-        const haystack = `${doc.name} ${doc.specialty} ${doc.wilaya} ${doc.address} ${doc.shortBio}`.toLowerCase();
+        const haystack =
+          `${doc.name} ${doc.specialty} ${doc.wilaya} ${doc.address} ${doc.shortBio}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
 
@@ -66,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (selectedAvail.length > 0) {
         const hasAvail = selectedAvail.some((tag) =>
-          (doc.availability || []).includes(tag)
+          (doc.availability || []).includes(tag),
         );
         if (!hasAvail) return false;
       }
@@ -129,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </div>
         </article>
-      `
+      `,
       )
       .join("");
   }
@@ -145,7 +148,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const avatar = profileModal.querySelector(".doc-profile-avatar");
     const badge = profileModal.querySelector(".doc-specialty-badge");
     const title = profileModal.querySelector(".doc-profile-hero h3");
-    const ratingStrong = profileModal.querySelector(".doc-profile-rating strong");
+    const ratingStrong = profileModal.querySelector(
+      ".doc-profile-rating strong",
+    );
     const ratingCount = profileModal.querySelector(".doc-profile-rating span");
 
     if (avatar) {
@@ -182,7 +187,9 @@ document.addEventListener("DOMContentLoaded", () => {
         .join("");
     }
 
-    const bookFromProfile = profileModal.querySelector('.modal-actions a[href="#booking-modal"]');
+    const bookFromProfile = profileModal.querySelector(
+      '.modal-actions a[href="#booking-modal"]',
+    );
     if (bookFromProfile) {
       bookFromProfile.dataset.doctorId = doc.id;
     }
@@ -223,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
         slots
           .map(
             (slot) =>
-              `<option value="${escapeHtml(slot)}">${escapeHtml(slot)}</option>`
+              `<option value="${escapeHtml(slot)}">${escapeHtml(slot)}</option>`,
           )
           .join("");
     }
@@ -243,7 +250,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (profileModal) {
-    const bookFromProfile = profileModal.querySelector('.modal-actions a[href="#booking-modal"]');
+    const bookFromProfile = profileModal.querySelector(
+      '.modal-actions a[href="#booking-modal"]',
+    );
     if (bookFromProfile) {
       bookFromProfile.addEventListener("click", () => {
         if (bookFromProfile.dataset.doctorId) {
@@ -261,7 +270,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = getData();
       const doc = getDoctorById(data, selectedDoctorId) || data.doctors[0];
       if (!doc) {
-        showFormFeedback(bookingForm, "Unable to find the selected doctor.", "error");
+        showFormFeedback(
+          bookingForm,
+          "Unable to find the selected doctor.",
+          "error",
+        );
         return;
       }
 
@@ -269,7 +282,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const dateVal = bookingDateInput ? bookingDateInput.value.trim() : "";
       const timeVal = bookingTimeSelect ? bookingTimeSelect.value.trim() : "";
       const visitTypeVal = visitTypeSelect ? visitTypeSelect.value.trim() : "";
-      const reasonVal = bookingReasonInput ? bookingReasonInput.value.trim() : "";
+      const reasonVal = bookingReasonInput
+        ? bookingReasonInput.value.trim()
+        : "";
 
       let isValid = true;
 
@@ -277,14 +292,20 @@ document.addEventListener("DOMContentLoaded", () => {
         showFieldError(bookingDateInput, "Please choose an appointment date.");
         isValid = false;
       } else if (dateVal < todayIso) {
-        showFieldError(bookingDateInput, "Appointment date cannot be in the past.");
+        showFieldError(
+          bookingDateInput,
+          "Appointment date cannot be in the past.",
+        );
         isValid = false;
       } else {
         markFieldValid(bookingDateInput);
       }
 
       if (!timeVal) {
-        showFieldError(bookingTimeSelect, "Please select an available time slot.");
+        showFieldError(
+          bookingTimeSelect,
+          "Please select an available time slot.",
+        );
         isValid = false;
       } else {
         markFieldValid(bookingTimeSelect);
@@ -300,13 +321,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (reasonVal.length < 5) {
         showFieldError(
           bookingReasonInput,
-          "Please describe your reason for the visit (at least 5 characters)."
+          "Please describe your reason for the visit (at least 5 characters).",
         );
         isValid = false;
       } else if (reasonVal.length > 300) {
         showFieldError(
           bookingReasonInput,
-          "Reason for visit must be under 300 characters."
+          "Reason for visit must be under 300 characters.",
         );
         isValid = false;
       } else {
@@ -317,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showFormFeedback(
           bookingForm,
           "Please fix the highlighted fields before confirming your booking.",
-          "error"
+          "error",
         );
         return;
       }
@@ -327,18 +348,18 @@ document.addEventListener("DOMContentLoaded", () => {
           apt.doctorId === doc.id &&
           apt.date === dateVal &&
           apt.time === timeVal &&
-          apt.status !== "cancelled"
+          apt.status !== "cancelled",
       );
 
       if (duplicate) {
         showFieldError(
           bookingTimeSelect,
-          "You already booked this doctor at the selected date and time."
+          "You already booked this doctor at the selected date and time.",
         );
         showFormFeedback(
           bookingForm,
           "Duplicate appointment detected. Please choose another date or time slot.",
-          "error"
+          "error",
         );
         return;
       }
@@ -371,9 +392,16 @@ document.addEventListener("DOMContentLoaded", () => {
         showFormFeedback(
           bookingForm,
           "Could not save your booking because browser storage is full.",
-          "error"
+          "error",
         );
         return;
+      }
+      if (typeof TABIBI_SYNC !== "undefined") {
+        TABIBI_SYNC.onPatientBookedAppointment(
+          newAppointment,
+          doc,
+          data.patient,
+        );
       }
 
       const submitBtn = bookingForm.querySelector('button[type="submit"]');

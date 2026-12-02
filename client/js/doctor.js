@@ -83,10 +83,17 @@
       backdrop.classList.toggle("active", isOpen);
       document.body.classList.toggle("no-scroll", isOpen);
       menuToggle.setAttribute("aria-expanded", String(isOpen));
-      menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+      menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close menu" : "Open menu",
+      );
       sidebar.setAttribute("aria-hidden", String(!isOpen));
 
-      if (!isOpen && document.activeElement && sidebar.contains(document.activeElement)) {
+      if (
+        !isOpen &&
+        document.activeElement &&
+        sidebar.contains(document.activeElement)
+      ) {
         menuToggle.focus();
       }
     };
@@ -138,7 +145,10 @@
         badge.textContent = String(unreadCount);
         badge.hidden = unreadCount === 0;
       }
-      bellBtn.setAttribute("aria-label", `Notifications, ${unreadCount} unread`);
+      bellBtn.setAttribute(
+        "aria-label",
+        `Notifications, ${unreadCount} unread`,
+      );
 
       if (!notifList) return;
       notifList.innerHTML = "";
@@ -214,7 +224,9 @@
       notifList.addEventListener("click", (event) => {
         const li = event.target.closest(".notif-item");
         if (!li) return;
-        const found = store.state.notifications.find((n) => n.id === li.dataset.notifId);
+        const found = store.state.notifications.find(
+          (n) => n.id === li.dataset.notifId,
+        );
         if (found) {
           found.unread = false;
           store.save();
@@ -355,13 +367,16 @@
         const li = event.target.closest("li.request");
         if (!li) return;
         const reqId = li.dataset.reqId;
-        const idx = store.state.appointmentRequests.findIndex((r) => r.id === reqId);
+        const idx = store.state.appointmentRequests.findIndex(
+          (r) => r.id === reqId,
+        );
         if (idx === -1) return;
 
         const [req] = store.state.appointmentRequests.splice(idx, 1);
         if (acceptBtn) {
           store.state.upcomingAppointments.push({
             id: `app-${Date.now()}`,
+            sharedAppointmentId: req.sharedAppointmentId || "",
             patientName: req.patientName,
             photo: req.photo,
             reason: req.reason,
@@ -369,7 +384,18 @@
             dateTime: req.dateTime,
             status: "Confirmed",
           });
-          pushNotification("Appointment confirmed:", `${req.patientName} (${req.dateTime})`, "doctor-appointments.html");
+          pushNotification(
+            "Appointment confirmed:",
+            `${req.patientName} (${req.dateTime})`,
+            "doctor-appointments.html",
+          );
+        }
+        if (typeof TABIBI_SYNC !== "undefined") {
+          TABIBI_SYNC.onDoctorAppointmentAction(
+            req.sharedAppointmentId,
+            acceptBtn ? "confirmed" : "cancelled",
+            store.state.doctor.name,
+          );
         }
         store.save();
         renderStats();
@@ -377,7 +403,6 @@
         renderDemographics();
       });
     }
-
     const renderTodaySchedule = () => {
       const tbody = document.getElementById("dashboard-schedule-tbody");
       if (!tbody) return;
@@ -397,22 +422,48 @@
 
     const classifyVisitCategory = (visit) => {
       if (visit && visit.visitCategory) return visit.visitCategory;
-      const text = `${visit?.reason || ""} ${visit?.diagnosis || ""}`.toLowerCase();
-      if (text.includes("follow") || text.includes("post-treatment") || text.includes("check")) {
+      const text =
+        `${visit?.reason || ""} ${visit?.diagnosis || ""}`.toLowerCase();
+      if (
+        text.includes("follow") ||
+        text.includes("post-treatment") ||
+        text.includes("check")
+      ) {
         return "followup";
       }
-      if (text.includes("review") || text.includes("monitoring") || text.includes("stress")) {
+      if (
+        text.includes("review") ||
+        text.includes("monitoring") ||
+        text.includes("stress")
+      ) {
         return "returning";
       }
       return "new";
     };
 
     const computePatientSummary = () => {
-      const baseCategories = (store.state.patientDemographics || [
-        { key: "new", label: "New Patients", dotClass: "dot-new", color: "var(--color-accent)" },
-        { key: "returning", label: "Returning Patients", dotClass: "dot-old", color: "var(--color-primary)" },
-        { key: "followup", label: "Follow-up Visits", dotClass: "dot-total", color: "var(--color-text)" },
-      ]).map((cat, idx) => ({
+      const baseCategories = (
+        store.state.patientDemographics || [
+          {
+            key: "new",
+            label: "New Patients",
+            dotClass: "dot-new",
+            color: "var(--color-accent)",
+          },
+          {
+            key: "returning",
+            label: "Returning Patients",
+            dotClass: "dot-old",
+            color: "var(--color-primary)",
+          },
+          {
+            key: "followup",
+            label: "Follow-up Visits",
+            dotClass: "dot-total",
+            color: "var(--color-text)",
+          },
+        ]
+      ).map((cat, idx) => ({
         key: cat.key || ["new", "returning", "followup"][idx] || `cat-${idx}`,
         label: cat.label,
         dotClass: cat.dotClass,
@@ -424,8 +475,12 @@
       const byKey = new Map(baseCategories.map((c) => [c.key, c]));
 
       const allVisits = [];
-      (store.state.upcomingAppointments || []).forEach((app) => allVisits.push(app));
-      (store.state.appointmentRequests || []).forEach((req) => allVisits.push(req));
+      (store.state.upcomingAppointments || []).forEach((app) =>
+        allVisits.push(app),
+      );
+      (store.state.appointmentRequests || []).forEach((req) =>
+        allVisits.push(req),
+      );
 
       const weeks = store.state.calendar?.weeks || {};
       Object.values(weeks).forEach((weekSlots) => {
@@ -535,8 +590,10 @@
       donut.setAttribute(
         "aria-label",
         total > 0
-          ? categories.map((d) => `${d.percent}% ${d.label.toLowerCase()} (${d.count})`).join(", ")
-          : "No patient visits recorded"
+          ? categories
+              .map((d) => `${d.percent}% ${d.label.toLowerCase()} (${d.count})`)
+              .join(", ")
+          : "No patient visits recorded",
       );
 
       legend.innerHTML = categories
@@ -547,7 +604,7 @@
               <span class="legend-text">${escapeHtml(d.label)}</span>
               <span class="legend-metric">${d.count} (${d.percent}%)</span>
             </li>
-          `
+          `,
         )
         .join("");
 
@@ -589,7 +646,10 @@
 
             if (pointerEvent && typeof pointerEvent.clientX === "number") {
               const rect = wrapper.getBoundingClientRect();
-              const x = Math.min(Math.max(pointerEvent.clientX - rect.left, 48), rect.width - 48);
+              const x = Math.min(
+                Math.max(pointerEvent.clientX - rect.left, 48),
+                rect.width - 48,
+              );
               const y = Math.max(pointerEvent.clientY - rect.top - 14, 12);
               tooltip.style.left = `${x}px`;
               tooltip.style.top = `${y}px`;
@@ -641,7 +701,7 @@
       barsEl.innerHTML = rev.breakdown
         .map(
           (b) =>
-            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
+            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`,
         )
         .join("");
     };
@@ -775,7 +835,7 @@
       if (!item) return;
 
       const idx = store.state.appointmentRequests.findIndex(
-        (r) => r.id === item.dataset.reqId
+        (r) => r.id === item.dataset.reqId,
       );
       if (idx === -1) return;
 
@@ -783,6 +843,7 @@
       if (acceptBtn) {
         store.state.upcomingAppointments.push({
           id: `app-${Date.now()}`,
+          sharedAppointmentId: req.sharedAppointmentId || "",
           patientName: req.patientName,
           photo: req.photo,
           reason: req.reason,
@@ -793,7 +854,14 @@
         pushNotification(
           "Appointment confirmed:",
           `${req.patientName} · ${req.dateTime}`,
-          "doctor-appointments.html"
+          "doctor-appointments.html",
+        );
+      }
+      if (typeof TABIBI_SYNC !== "undefined") {
+        TABIBI_SYNC.onDoctorAppointmentAction(
+          req.sharedAppointmentId,
+          acceptBtn ? "confirmed" : "cancelled",
+          store.state.doctor.name,
         );
       }
 
@@ -808,10 +876,17 @@
       if (!tr) return;
 
       const idx = store.state.upcomingAppointments.findIndex(
-        (a) => a.id === tr.dataset.appId
+        (a) => a.id === tr.dataset.appId,
       );
       if (idx !== -1) {
-        store.state.upcomingAppointments.splice(idx, 1);
+        const [removedApp] = store.state.upcomingAppointments.splice(idx, 1);
+        if (typeof TABIBI_SYNC !== "undefined") {
+          TABIBI_SYNC.onDoctorAppointmentAction(
+            removedApp.sharedAppointmentId,
+            "cancelled",
+            store.state.doctor.name,
+          );
+        }
         store.save();
         renderAppointments();
       }
@@ -915,7 +990,9 @@
       let endHour = 17;
 
       if (enabledDays.length > 0) {
-        startHour = Math.min(...enabledDays.map((d) => parseHourInt(d.start, 9)));
+        startHour = Math.min(
+          ...enabledDays.map((d) => parseHourInt(d.start, 9)),
+        );
         endHour = Math.max(...enabledDays.map((d) => parseHourInt(d.end, 17)));
       }
 
@@ -1058,7 +1135,7 @@
             <td><input type="time" value="${row.start}" aria-label="${escapeHtml(row.day)} start time" required /></td>
             <td><input type="time" value="${row.end}" aria-label="${escapeHtml(row.day)} end time" required /></td>
           </tr>
-        `
+        `,
         )
         .join("");
     }
@@ -1105,7 +1182,7 @@
           showStatusBanner(
             hoursStatus,
             "Please select at least one active working day.",
-            "error"
+            "error",
           );
           return;
         }
@@ -1114,7 +1191,7 @@
           showStatusBanner(
             hoursStatus,
             "Each active day must have a valid start time earlier than the end time.",
-            "error"
+            "error",
           );
           return;
         }
@@ -1126,7 +1203,7 @@
         showStatusBanner(
           hoursStatus,
           "Working hours and consultation duration saved.",
-          "success"
+          "success",
         );
       });
     }
@@ -1173,7 +1250,7 @@
         const li = removeBtn.closest("li");
         if (!li) return;
         const idx = calData.blockedSlots.findIndex(
-          (b) => b.id === li.dataset.blockId
+          (b) => b.id === li.dataset.blockId,
         );
         if (idx !== -1) {
           calData.blockedSlots.splice(idx, 1);
@@ -1225,14 +1302,14 @@
           fail(
             blockToInput,
             "err-block-to",
-            "End time must be later than start time."
+            "End time must be later than start time.",
           );
         }
         if (reasonVal.length < 3) {
           fail(
             blockReasonInput,
             "err-block-reason",
-            "Please enter a reason (at least 3 characters)."
+            "Please enter a reason (at least 3 characters).",
           );
         }
 
@@ -1240,7 +1317,7 @@
           showStatusBanner(
             blockStatus,
             "Please fix the highlighted errors before blocking the time slot.",
-            "error"
+            "error",
           );
           if (firstInvalid) firstInvalid.focus();
           return;
@@ -1262,18 +1339,23 @@
         });
 
         const targetDate = new Date(`${dateVal}T00:00:00`);
-        if (!Number.isNaN(targetDate.getTime()) && !Number.isNaN(baseMonday.getTime())) {
+        if (
+          !Number.isNaN(targetDate.getTime()) &&
+          !Number.isNaN(baseMonday.getTime())
+        ) {
           const baseUtc = Date.UTC(
             baseMonday.getFullYear(),
             baseMonday.getMonth(),
-            baseMonday.getDate()
+            baseMonday.getDate(),
           );
           const targetUtc = Date.UTC(
             targetDate.getFullYear(),
             targetDate.getMonth(),
-            targetDate.getDate()
+            targetDate.getDate(),
           );
-          const diffDays = Math.round((targetUtc - baseUtc) / (24 * 60 * 60 * 1000));
+          const diffDays = Math.round(
+            (targetUtc - baseUtc) / (24 * 60 * 60 * 1000),
+          );
           weekOffset = Math.floor(diffDays / 7);
         }
 
@@ -1281,7 +1363,11 @@
         renderBlockedSlots();
         renderWeek();
         blockForm.reset();
-        showStatusBanner(blockStatus, "Time slot blocked successfully.", "success");
+        showStatusBanner(
+          blockStatus,
+          "Time slot blocked successfully.",
+          "success",
+        );
       });
     }
   }
@@ -1325,7 +1411,7 @@
             (rx) =>
               rx.patientName.toLowerCase().includes(q) ||
               rx.medication.toLowerCase().includes(q) ||
-              rx.dosage.toLowerCase().includes(q)
+              rx.dosage.toLowerCase().includes(q),
           )
         : list;
 
@@ -1369,8 +1455,9 @@
 
       const patientId = patientSelect?.value || "";
       const patientName =
-        patientSelect?.options[patientSelect.selectedIndex]?.textContent.trim() ||
-        "";
+        patientSelect?.options[
+          patientSelect.selectedIndex
+        ]?.textContent.trim() || "";
       const medication = medInput?.value.trim() || "";
       const dosage = dosageInput?.value.trim() || "";
       const instructions = instrInput?.value.trim() || "";
@@ -1390,21 +1477,21 @@
         fail(
           medInput,
           "err-rx-medication",
-          "Enter a valid medication name (at least 2 characters)."
+          "Enter a valid medication name (at least 2 characters).",
         );
       }
       if (dosage.length < 3) {
         fail(
           dosageInput,
           "err-rx-dosage",
-          "Enter dosage and frequency (at least 3 characters)."
+          "Enter dosage and frequency (at least 3 characters).",
         );
       }
       if (instructions.length < 10) {
         fail(
           instrInput,
           "err-rx-instructions",
-          "Please provide clinical instructions (at least 10 characters)."
+          "Please provide clinical instructions (at least 10 characters).",
         );
       }
 
@@ -1412,7 +1499,7 @@
         showStatusBanner(
           formStatus,
           "Please correct the highlighted prescription fields.",
-          "error"
+          "error",
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -1424,7 +1511,7 @@
         year: "numeric",
       }).format(new Date());
 
-      store.state.prescriptions.unshift({
+      const newRx = {
         id: `rx-${Date.now()}`,
         patientId,
         patientName,
@@ -1433,20 +1520,37 @@
         date: today,
         status: "Active",
         instructions,
-      });
+      };
 
+      store.state.prescriptions.unshift(newRx);
       store.save();
+
+      if (typeof TABIBI_SYNC !== "undefined") {
+        TABIBI_SYNC.onDoctorCreatedPrescription(
+          {
+            id: newRx.id,
+            date: new Date().toISOString().slice(0, 10),
+            medications: [
+              {
+                name: newRx.medication,
+                dosage: `${newRx.dosage} • ${newRx.instructions}`,
+              },
+            ],
+          },
+          store.state.doctor,
+        );
+      }
       form.reset();
       renderPrescriptions(searchInput ? searchInput.value : "");
       showStatusBanner(
         formStatus,
         `Digital prescription for ${patientName} created and sent.`,
-        "success"
+        "success",
       );
       pushNotification(
         "Prescription issued:",
         `${medication} for ${patientName}`,
-        "doctor-prescriptions.html"
+        "doctor-prescriptions.html",
       );
     });
 
@@ -1457,7 +1561,7 @@
       if (!tr) return;
 
       const rx = store.state.prescriptions.find(
-        (item) => item.id === tr.dataset.rxId
+        (item) => item.id === tr.dataset.rxId,
       );
       if (!rx || !modalBackdrop || !modalBody) return;
 
@@ -1575,12 +1679,12 @@
     }
     if (titleInput) {
       titleInput.addEventListener("input", () =>
-        setFieldError(titleInput, "err-ann-title", "")
+        setFieldError(titleInput, "err-ann-title", ""),
       );
     }
     if (categorySelect) {
       categorySelect.addEventListener("change", () =>
-        setFieldError(categorySelect, "err-ann-category", "")
+        setFieldError(categorySelect, "err-ann-category", ""),
       );
     }
 
@@ -1615,7 +1719,7 @@
         showStatusBanner(
           formStatus,
           `Announcement "${removed.title}" deleted.`,
-          "info"
+          "info",
         );
         return;
       }
@@ -1642,8 +1746,9 @@
 
       const category = categorySelect?.value || "";
       const categoryLabel =
-        categorySelect?.options[categorySelect.selectedIndex]?.textContent.trim() ||
-        "Announcement";
+        categorySelect?.options[
+          categorySelect.selectedIndex
+        ]?.textContent.trim() || "Announcement";
       const title = titleInput?.value.trim() || "";
       const message = messageInput?.value.trim() || "";
 
@@ -1662,14 +1767,14 @@
         fail(
           titleInput,
           "err-ann-title",
-          "Title must be between 5 and 80 characters."
+          "Title must be between 5 and 80 characters.",
         );
       }
       if (message.length < 15 || message.length > 500) {
         fail(
           messageInput,
           "err-ann-message",
-          "Message must be between 15 and 500 characters."
+          "Message must be between 15 and 500 characters.",
         );
       }
 
@@ -1677,7 +1782,7 @@
         showStatusBanner(
           formStatus,
           "Please fix the highlighted errors before publishing.",
-          "error"
+          "error",
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -1693,7 +1798,7 @@
 
       if (editingId) {
         const existing = store.state.announcements.find(
-          (a) => a.id === editingId
+          (a) => a.id === editingId,
         );
         if (existing) {
           existing.category = category;
@@ -1705,7 +1810,7 @@
         showStatusBanner(
           formStatus,
           `Announcement "${title}" updated successfully.`,
-          "success"
+          "success",
         );
       } else {
         store.state.announcements.unshift({
@@ -1720,12 +1825,12 @@
         showStatusBanner(
           formStatus,
           `Announcement "${title}" published to all patients.`,
-          "success"
+          "success",
         );
         pushNotification(
           "Announcement published:",
           title,
-          "doctor-announcements.html"
+          "doctor-announcements.html",
         );
       }
 
@@ -1788,7 +1893,10 @@
         chatPhoto.alt = conv.patientName;
       }
 
-      messagesList.setAttribute("aria-label", `Messages with ${conv.patientName}`);
+      messagesList.setAttribute(
+        "aria-label",
+        `Messages with ${conv.patientName}`,
+      );
       messagesList.innerHTML = "";
 
       (conv.messages || []).forEach((m) => {
@@ -1798,7 +1906,9 @@
           li.innerHTML = `<span>${escapeHtml(m.text)}</span>`;
         } else {
           li.className =
-            m.sender === "doctor" ? "message from-doctor" : "message from-patient";
+            m.sender === "doctor"
+              ? "message from-doctor"
+              : "message from-patient";
           li.innerHTML = `
             <p>${escapeHtml(m.text)}</p>
             <time>${escapeHtml(m.time)}</time>
@@ -1837,7 +1947,8 @@
 
       const text = messageInput.value.trim();
       if (!text) {
-        if (chatError) chatError.textContent = "Please enter a message before sending.";
+        if (chatError)
+          chatError.textContent = "Please enter a message before sending.";
         messageInput.setAttribute("aria-invalid", "true");
         messageInput.focus();
         return;
@@ -1856,6 +1967,10 @@
         text,
         time: now,
       });
+
+      if (typeof TABIBI_SYNC !== "undefined") {
+        TABIBI_SYNC.onDoctorSentMessage(conv, store.state.doctor, text, now);
+      }
 
       store.save();
       messageInput.value = "";
@@ -1890,7 +2005,7 @@
       breakdownEl.innerHTML = revData.breakdown
         .map(
           (b) =>
-            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
+            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`,
         )
         .join("");
     }
@@ -1900,7 +2015,10 @@
     }
 
     const pageSize = revData.pageSize || 3;
-    const totalPages = Math.max(1, Math.ceil(revData.reviews.length / pageSize));
+    const totalPages = Math.max(
+      1,
+      Math.ceil(revData.reviews.length / pageSize),
+    );
     let currentPage = 1;
 
     const renderPage = () => {
@@ -1957,7 +2075,7 @@
   function initProfilePage() {
     const profileForm = document.getElementById("profile-form");
     const previewCard = document.querySelector(
-      'article[aria-labelledby="preview-title"]'
+      'article[aria-labelledby="preview-title"]',
     );
     if (!profileForm || !previewCard) return;
 
@@ -2090,7 +2208,7 @@
           setFieldError(
             photoInput,
             "err-pf-photo",
-            "Only JPG or PNG images are accepted."
+            "Only JPG or PNG images are accepted.",
           );
           photoInput.value = "";
           pendingPhotoSrc = null;
@@ -2101,7 +2219,7 @@
           setFieldError(
             photoInput,
             "err-pf-photo",
-            "Image must be 2 MB or smaller."
+            "Image must be 2 MB or smaller.",
           );
           photoInput.value = "";
           pendingPhotoSrc = null;
@@ -2141,7 +2259,7 @@
         fail(
           emailInput,
           "err-pf-email",
-          "Please enter a valid email address (e.g. doctor@tabibi.dz)."
+          "Please enter a valid email address (e.g. doctor@tabibi.dz).",
         );
       }
 
@@ -2152,7 +2270,7 @@
         fail(
           dobInput,
           "err-pf-dob",
-          "Doctor age must be between 23 and 100 years."
+          "Doctor age must be between 23 and 100 years.",
         );
       }
 
@@ -2165,7 +2283,7 @@
         fail(
           experienceInput,
           "err-pf-experience",
-          "Enter a valid number of years between 0 and 70."
+          "Enter a valid number of years between 0 and 70.",
         );
       }
 
@@ -2177,7 +2295,7 @@
         fail(
           languagesInput,
           "err-pf-languages",
-          "Please enter at least one spoken language."
+          "Please enter at least one spoken language.",
         );
       }
 
@@ -2185,7 +2303,7 @@
         fail(
           bioInput,
           "err-pf-bio",
-          "Biography must be at least 20 characters long."
+          "Biography must be at least 20 characters long.",
         );
       }
 
@@ -2193,7 +2311,7 @@
         showStatusBanner(
           formStatus,
           "Please fix the highlighted errors before saving your profile.",
-          "error"
+          "error",
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -2212,7 +2330,7 @@
         showStatusBanner(
           formStatus,
           "No changes detected in your profile.",
-          "info"
+          "info",
         );
         return;
       }
@@ -2236,7 +2354,7 @@
       showStatusBanner(
         formStatus,
         "Your profile information has been updated successfully.",
-        "success"
+        "success",
       );
     });
 
@@ -2311,11 +2429,11 @@
     renderShowcase();
 
     titleInput.addEventListener("input", () =>
-      setFieldError(titleInput, "err-sh-title", "")
+      setFieldError(titleInput, "err-sh-title", ""),
     );
     if (detailInput) {
       detailInput.addEventListener("input", () =>
-        setFieldError(detailInput, "err-sh-detail", "")
+        setFieldError(detailInput, "err-sh-detail", ""),
       );
     }
 
@@ -2347,7 +2465,7 @@
         setFieldError(
           titleInput,
           "err-sh-title",
-          "Please enter a showcase title (at least 3 characters)."
+          "Please enter a showcase title (at least 3 characters).",
         );
         titleInput.focus();
         isValid = false;
@@ -2356,7 +2474,7 @@
         setFieldError(
           detailInput,
           "err-sh-detail",
-          "Please enter institution and year (at least 3 characters)."
+          "Please enter institution and year (at least 3 characters).",
         );
         if (isValid && detailInput) detailInput.focus();
         isValid = false;
@@ -2364,13 +2482,13 @@
       if (!isValid) return;
 
       const exists = doc.showcase.some(
-        (s) => s.title.toLowerCase() === title.toLowerCase()
+        (s) => s.title.toLowerCase() === title.toLowerCase(),
       );
       if (exists) {
         setFieldError(
           titleInput,
           "err-sh-title",
-          "This item is already in your showcase."
+          "This item is already in your showcase.",
         );
         titleInput.focus();
         return;
@@ -2387,7 +2505,7 @@
       showStatusBanner(
         showcaseStatus,
         `"${title}" added to your showcase.`,
-        "success"
+        "success",
       );
     });
   }
@@ -2418,7 +2536,7 @@
         btn.textContent = isHidden ? "Hide" : "Show";
         btn.setAttribute(
           "aria-label",
-          isHidden ? "Hide password" : "Show password"
+          isHidden ? "Hide password" : "Show password",
         );
       });
     });
@@ -2475,13 +2593,13 @@
 
     if (currentInput) {
       currentInput.addEventListener("input", () =>
-        setFieldError(currentInput, "err-pf-current-password", "")
+        setFieldError(currentInput, "err-pf-current-password", ""),
       );
     }
 
     if (confirmInput) {
       confirmInput.addEventListener("input", () =>
-        setFieldError(confirmInput, "err-pf-confirm-password", "")
+        setFieldError(confirmInput, "err-pf-confirm-password", ""),
       );
     }
 
@@ -2507,7 +2625,7 @@
         fail(
           currentInput,
           "err-pf-current-password",
-          "Please enter your current password."
+          "Please enter your current password.",
         );
       }
 
@@ -2515,13 +2633,13 @@
         fail(
           newInput,
           "err-pf-new-password",
-          "New password must meet all 4 security requirements below."
+          "New password must meet all 4 security requirements below.",
         );
       } else if (currentVal && newVal === currentVal) {
         fail(
           newInput,
           "err-pf-new-password",
-          "New password must be different from your current password."
+          "New password must be different from your current password.",
         );
       }
 
@@ -2529,7 +2647,7 @@
         fail(
           confirmInput,
           "err-pf-confirm-password",
-          "Passwords do not match."
+          "Passwords do not match.",
         );
       }
 
@@ -2537,7 +2655,7 @@
         showStatusBanner(
           passwordStatus,
           "Please correct the password errors above.",
-          "error"
+          "error",
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -2548,12 +2666,12 @@
       showStatusBanner(
         passwordStatus,
         "Your password has been updated successfully.",
-        "success"
+        "success",
       );
       pushNotification(
         "Security alert:",
         "Your account password was changed.",
-        "doctor-profile.html"
+        "doctor-profile.html",
       );
     });
 
@@ -2575,7 +2693,7 @@
    * ========================================================================= */
   function initWaitingPage() {
     const docsSection = document.querySelector(
-      'section[aria-labelledby="docs-title"]'
+      'section[aria-labelledby="docs-title"]',
     );
     if (!docsSection) return;
 
@@ -2601,7 +2719,7 @@
         stepsEl.innerHTML = verif.steps
           .map(
             (st) =>
-              `<li${st.state ? ` class="${st.state}"` : ""}>${escapeHtml(st.label)}</li>`
+              `<li${st.state ? ` class="${st.state}"` : ""}>${escapeHtml(st.label)}</li>`,
           )
           .join("");
       }
@@ -2650,7 +2768,9 @@
       if (removeBtn) {
         const row = removeBtn.closest("tr");
         if (!row) return;
-        const idx = verif.documents.findIndex((d) => d.id === row.dataset.docId);
+        const idx = verif.documents.findIndex(
+          (d) => d.id === row.dataset.docId,
+        );
         if (idx !== -1) {
           verif.documents.splice(idx, 1);
           store.save();
@@ -2666,16 +2786,16 @@
         showStatusBanner(
           formStatus,
           `Document "${fileLink.textContent}" is verified on file.`,
-          "info"
+          "info",
         );
       }
     });
 
     typeSelect.addEventListener("change", () =>
-      setFieldError(typeSelect, "err-doc-type", "")
+      setFieldError(typeSelect, "err-doc-type", ""),
     );
     fileInput.addEventListener("change", () =>
-      setFieldError(fileInput, "err-doc-file", "")
+      setFieldError(fileInput, "err-doc-file", ""),
     );
 
     form.addEventListener("submit", (event) => {
@@ -2708,14 +2828,10 @@
           fail(
             fileInput,
             "err-doc-file",
-            "Only PDF, JPG, or PNG files are allowed."
+            "Only PDF, JPG, or PNG files are allowed.",
           );
         } else if (file.size > 5 * 1024 * 1024) {
-          fail(
-            fileInput,
-            "err-doc-file",
-            "File size must be 5 MB or smaller."
-          );
+          fail(fileInput, "err-doc-file", "File size must be 5 MB or smaller.");
         }
       }
 
@@ -2723,7 +2839,7 @@
         showStatusBanner(
           formStatus,
           "Please fix the highlighted errors before uploading.",
-          "error"
+          "error",
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -2750,7 +2866,7 @@
       showStatusBanner(
         formStatus,
         `"${file.name}" uploaded successfully.`,
-        "success"
+        "success",
       );
     });
   }
@@ -2790,5 +2906,43 @@
     if (!el) return;
     el.textContent = "";
     el.hidden = true;
+  }
+  const ADMIN_STATE_KEY = "tabibi_admin_portal_state_v1";
+
+  function getAdminState() {
+    if (typeof TABIBI_ADMIN !== "undefined") return TABIBI_ADMIN.state;
+    const raw = localStorage.getItem(ADMIN_STATE_KEY);
+    return raw
+      ? JSON.parse(raw)
+      : { doctorRequests: [], notifications: [], profile: {} };
+  }
+
+  function saveAdminState(state) {
+    if (typeof TABIBI_ADMIN !== "undefined") {
+      TABIBI_ADMIN.state = state;
+      TABIBI_ADMIN.save();
+    } else {
+      localStorage.setItem(ADMIN_STATE_KEY, JSON.stringify(state));
+    }
+  }
+
+  function setDoctorStatus(docId, newStatus) {
+    const state = getAdminState();
+    const doc = state.doctorRequests.find((d) => d.id === docId);
+    if (!doc) return null;
+    doc.status = newStatus;
+    state.notifications.unshift({
+      id: `adm-notif-${Date.now()}`,
+      type: "request",
+      title: `Doctor ${newStatus}: ${doc.name}`,
+      detail: `${doc.specialty} • ${doc.wilaya}`,
+      time: "Just now",
+      unread: true,
+    });
+    saveAdminState(state);
+    if (typeof TABIBI_SYNC !== "undefined") {
+      TABIBI_SYNC.onAdminDoctorDecision(doc, newStatus);
+    }
+    return doc;
   }
 })();

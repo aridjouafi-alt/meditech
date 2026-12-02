@@ -1,0 +1,186 @@
+(() => {
+  "use strict";
+
+  const PATIENT_KEY = "tabibiData";
+  const DOCTOR_KEY = "tabibi_doctor_portal_state_v1";
+
+  function read(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function write(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  window.TABIBI_SYNC = {
+    /* 1. Patient books appointment -> Doctor receives request & notification */
+    onPatientBookedAppointment(appointment, doctor, patient) {
+      const docState = read(DOCTOR_KEY);
+      if (!docState) return;
+      const patientName = `${patient.firstName} ${patient.lastName}`;
+      docState.appointmentRequests.unshift({
+        id: `req-${Date.now()}`,
+        sharedAppointmentId: appointment.id,
+        patientName,
+        photo: "../../assets/images/sick1.png",
+        reason: appointment.reason,
+        visitCategory: appointment.visitType === "follow-up" ? "followup" : "new",
+        dateTime: `${appointment.date}, ${appointment.time}`,
+      });
+      docState.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        title: "New appointment request",
+        text: `from ${patientName} (${appointment.date} at ${appointment.time})`,
+        href: "doctor-appointments.html",
+        time: "Just now",
+        unread: true,
+      });
+      write(DOCTOR_KEY, docState);
+    },
+
+    /* 2. Doctor accepts/refuses/cancels -> Patient appointment updates */
+    onDoctorAppointmentAction(sharedAppointmentId, newStatus, doctorName) {
+      if (!sharedAppointmentId) return;
+      const pData = read(PATIENT_KEY);
+      if (!pData) return;
+      const apt = pData.appointments.find((a) => a.id === sharedAppointmentId);
+      if (apt) apt.status = newStatus;
+      pData.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        patientId: pData.patient.id,
+        category: "appointments",
+        title: `Appointment ${newStatus} by ${doctorName}`,
+        message: `Your appointment status is now ${newStatus}.`,
+        time: "Just now",
+        read: false,
+        link: "appointments.html",
+      });
+      write(PATIENT_KEY, pData);
+    },
+
+    /* 3. Doctor creates prescription -> Patient receives it */
+    onDoctorCreatedPrescription(rx, doctor) {
+      const pData = read(PATIENT_KEY);
+      if (!pData) return;
+      pData.prescriptions.unshift({
+        id: rx.id,
+        patientId: pData.patient.id,
+        doctorId: "doc-idir",
+        date: rx.date,
+        status: "active",
+        medications: rx.medications,
+      });
+      pData.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        patientId: pData.patient.id,
+        category: "prescriptions",
+        title: `New prescription ${rx.id} issued`,
+        message: `${doctor.name} added a digital prescription to your record.`,
+        time: "Just now",
+        read: false,
+        link: "prescriptions.html",
+      });
+      write(PATIENT_KEY, pData);
+    },
+
+    /* 4. Patient sends chat message -> Doctor receives it */
+    onPatientSentMessage(doctor, patient, text, time) {
+      const docState = read(DOCTOR_KEY);
+      if (!docState) return;
+      const patientName = `${patient.firstName} ${patient.lastName}`;
+      let conv = docState.conversations.find(
+        (c) => c.patientName.toLowerCase() === patientName.toLowerCase()
+      );
+      if (!conv) {
+        conv = {
+          id: `conv-${Date.now()}`,
+          patientName,
+          photo: "../../assets/images/sick1.png",
+          subtitle: "Patient inquiry",
+          messages: [],
+        };
+        docState.conversations.unshift(conv);
+      }
+      conv.messages.push({ sender: "patient", text, time });
+      docState.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        title: "New message",
+        text: `from ${patientName}`,
+        href: "doctor-chat.html",
+        time: "Just now",
+        unread: true,
+      });
+      write(DOCTOR_KEY, docState);
+    },
+
+    /* 5. Doctor sends chat message -> Patient receives it */
+    onDoctorSentMessage(docConv, doctor, text, time) {
+      const pData = read(PATIENT_KEY);
+      if (!pData) return;
+      const conv = pData.conversations[0];
+      if (!conv) return;
+      conv.messages.push({ sender: "doctor", text, time });
+      conv.lastTime = time;
+      conv.unreadCount = (conv.unreadCount || 0) + 1;
+      pData.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        patientId: pData.patient.id,
+        category: "messages",
+        title: `New message from ${doctor.name}`,
+        message: `"${text.slice(0, 70)}"`,
+        time: "Just now",
+        read: false,
+        link: `chat.html#${conv.id}`,
+      });
+      write(PATIENT_KEY, pData);
+    },
+
+    /* 6. Admin approves/rejects doctor -> Updates Doctor waiting status & Patient directory */
+    onAdminDoctorDecision(reqDoc, decision) {
+      const docState = read(DOCTOR_KEY);
+      if (docState && docState.doctor.email.toLowerCase() === reqDoc.email.toLowerCase()) {
+        docState.doctor.status = decision === "approved" ? "Approved" : "Rejected";
+        if (docState.verification) {
+          docState.verification.badgeText = decision === "approved" ? "Approved" : "Rejected";
+          docState.verification.badgeClass = decision === "approved" ? "approved" : "rejected";
+        }
+        write(DOCTOR_KEY, docState);
+      }
+
+      if (decision === "approved") {
+        const pData = read(PATIENT_KEY);
+        if (pData && !pData.doctors.some((d) => d.name === reqDoc.name)) {
+          pData.doctors.push({
+            id: `doc-${Date.now()}`,
+            name: reqDoc.name,
+            specialty: reqDoc.specialty,
+            specialtyKey: reqDoc.specialtyKey || "general",
+            wilaya: reqDoc.wilaya || "Algiers",
+            wilayaKey: reqDoc.wilayaKey || "algiers",
+            address: reqDoc.clinicAddress || reqDoc.wilaya || "Algiers",
+            phone: reqDoc.phone || "0550 00 00 00",
+            avatar: "../../assets/images/patient/doctor-pic.avif",
+            rating: 5.0,
+            reviewsCount: 1,
+            fee: 2500,
+            currency: "DZD",
+            availability: ["today", "week"],
+            workingDays: ["Sun", "Mon", "Tue", "Wed", "Thu"],
+            timeSlots: ["09:00", "10:00", "14:00", "15:00"],
+            shortBio: reqDoc.bio || `${reqDoc.specialty} specialist.`,
+            fullBio: reqDoc.bio || `${reqDoc.specialty} specialist.`,
+            services: [reqDoc.specialty, "Consultation"],
+          });
+          write(PATIENT_KEY, pData);
+        }
+      }
+    },
+  };
+})();

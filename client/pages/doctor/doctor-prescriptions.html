@@ -6,9 +6,14 @@
     <title>Prescriptions — Tabibi Doctor Portal</title>
     <link rel="stylesheet" href="../../css/doctor.css" />
     <script src="../../js/shared/data.js"></script>
-<script src="../../js/shared/storage.js"></script>
-<script src="../../js/doctor.js"></script>
-    <link rel="icon" type="image/png" href="../../assets/icons/tabibi_logo.png" />
+    <script src="../../js/shared/storage.js"></script>
+    <script src="../../js/shared/sync.js" defer></script>
+    <script src="../../js/doctor.js"></script>
+    <link
+      rel="icon"
+      type="image/png"
+      href="../../assets/icons/tabibi_logo.png"
+    />
   </head>
 
   <body>
@@ -76,12 +81,21 @@
         <a href="doctor-dashboard.html" class="sidebar-link">Dashboard</a>
         <a href="doctor-appointments.html" class="sidebar-link">Appointments</a>
         <a href="doctor-calendar.html" class="sidebar-link">Calendar</a>
-        <a href="doctor-prescriptions.html" class="sidebar-link active" aria-current="page">Prescriptions</a>
-        <a href="doctor-announcements.html" class="sidebar-link">Announcements</a>
+        <a
+          href="doctor-prescriptions.html"
+          class="sidebar-link active"
+          aria-current="page"
+          >Prescriptions</a
+        >
+        <a href="doctor-announcements.html" class="sidebar-link"
+          >Announcements</a
+        >
         <a href="doctor-chat.html" class="sidebar-link">Messages</a>
         <a href="doctor-feedback.html" class="sidebar-link">Reviews</a>
         <a href="doctor-profile.html" class="sidebar-link">My Profile</a>
-        <a href="doctor-waiting.html" class="sidebar-link">Verification Status</a>
+        <a href="doctor-waiting.html" class="sidebar-link"
+          >Verification Status</a
+        >
       </nav>
 
       <div class="sidebar-footer">
@@ -105,7 +119,17 @@
               aria-expanded="false"
               aria-controls="notif-panel"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
               </svg>
@@ -115,11 +139,7 @@
             <div class="notif-panel" id="notif-panel" hidden>
               <div class="notif-header">
                 <span>Notifications</span>
-                <button
-                  type="button"
-                  class="notif-mark-all"
-                  id="notifMarkAll"
-                >
+                <button type="button" class="notif-mark-all" id="notifMarkAll">
                   Mark all as read
                 </button>
               </div>
@@ -128,11 +148,15 @@
           </div>
         </div>
 
-        <section class="overview rx-layout" aria-label="Prescriptions management">
+        <section
+          class="overview rx-layout"
+          aria-label="Prescriptions management"
+        >
           <article class="rx-sheet">
             <h4>Issue Digital Prescription</h4>
             <p class="patient-diagnosis">
-              Select a patient and enter the medication dosage and clinical instructions.
+              Select a patient and enter the medication dosage and clinical
+              instructions.
             </p>
 
             <form id="prescription-form" novalidate>
@@ -152,7 +176,11 @@
                     minlength="2"
                     maxlength="100"
                   />
-                  <span class="field-error" id="err-rx-medication" role="alert"></span>
+                  <span
+                    class="field-error"
+                    id="err-rx-medication"
+                    role="alert"
+                  ></span>
                 </div>
 
                 <div class="field">
@@ -166,7 +194,11 @@
                     minlength="3"
                     maxlength="100"
                   />
-                  <span class="field-error" id="err-rx-dosage" role="alert"></span>
+                  <span
+                    class="field-error"
+                    id="err-rx-dosage"
+                    role="alert"
+                  ></span>
                 </div>
               </div>
 
@@ -179,11 +211,23 @@
                 minlength="10"
                 maxlength="500"
               ></textarea>
-              <span class="field-error" id="err-rx-instructions" role="alert"></span>
+              <span
+                class="field-error"
+                id="err-rx-instructions"
+                role="alert"
+              ></span>
 
-              <div id="rx-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+              <div
+                id="rx-form-status"
+                class="form-status"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></div>
 
-              <button type="submit" class="btn-primary">Send Prescription</button>
+              <button type="submit" class="btn-primary">
+                Send Prescription
+              </button>
             </form>
           </article>
 
@@ -191,7 +235,9 @@
             <h3>Issued Prescriptions</h3>
 
             <div class="field">
-              <label for="search-prescription" class="visually-hidden">Search prescriptions</label>
+              <label for="search-prescription" class="visually-hidden"
+                >Search prescriptions</label
+              >
               <input
                 type="search"
                 id="search-prescription"
@@ -218,10 +264,21 @@
         </section>
 
         <div class="rx-modal-backdrop" id="rx-modal-backdrop" hidden>
-          <div class="rx-modal" role="dialog" aria-modal="true" aria-labelledby="rx-modal-title">
+          <div
+            class="rx-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rx-modal-title"
+          >
             <div class="rx-modal-head">
               <h3 id="rx-modal-title">Prescription Details</h3>
-              <button type="button" class="btn-nav btn-small" id="rx-modal-close">Close</button>
+              <button
+                type="button"
+                class="btn-nav btn-small"
+                id="rx-modal-close"
+              >
+                Close
+              </button>
             </div>
             <div id="rx-modal-body"></div>
           </div>
