@@ -400,7 +400,7 @@
 
     const store = window.TABIBI_ADMIN;
 
-    if (profileForm) {
+if (profileForm) {
       const nameInput = document.getElementById("full-name");
       const emailInput = document.getElementById("email");
       const phoneInput = document.getElementById("phone");
@@ -414,11 +414,29 @@
         e.preventDefault();
         const name = nameInput.value.trim();
         const email = emailInput.value.trim();
-        const phone = phoneInput.value.trim();
+        const phone = phoneInput ? phoneInput.value.trim() : "";
 
-        if (name.length < 2 || !email.includes("@")) {
-          msgEl.textContent = "Please enter a valid full name and email address.";
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const nameOk = /^[\p{L}\s'-]{2,60}$/u.test(name);
+        const cleanPhone = phone.replace(/[\s.-]/g, "");
+        const phoneOk = !phone || /^(?:\+213|0)[1-9]\d{8}$/.test(cleanPhone);
+
+        if (!nameOk) {
+          msgEl.textContent = "Please enter a valid full name (letters only, at least 2 characters).";
           msgEl.className = "form-message error";
+          nameInput.focus();
+          return;
+        }
+        if (!emailOk) {
+          msgEl.textContent = "Please enter a valid email address (e.g. admin@tabibi.dz).";
+          msgEl.className = "form-message error";
+          emailInput.focus();
+          return;
+        }
+        if (!phoneOk) {
+          msgEl.textContent = "Please enter a valid Algerian phone number (e.g. 0550 12 34 56 or +213550123456).";
+          msgEl.className = "form-message error";
+          phoneInput.focus();
           return;
         }
 
