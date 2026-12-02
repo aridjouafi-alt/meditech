@@ -37,20 +37,19 @@
     initWaitingPage();
   });
 
+  /* =========================================================================
+   * 0. SHARED: Dynamic Doctor Profile & Footer
+   * ========================================================================= */
   function initSharedDoctorProfile() {
     const doc = store.state.doctor;
     if (!doc) return;
-    const DEFAULT_DOCTOR_PHOTO = "../../assets/images/doctor1.png";
-    const activePhoto =
-    doc.photo && !doc.photo.includes("no-profile-picture-icon")
-    ? doc.photo
-    : DEFAULT_DOCTOR_PHOTO;
+
     const picEl = document.getElementById("doctor_picture");
     const nameEl = document.getElementById("doctor-name");
     const specEl = document.getElementById("doctor-specialty");
 
     if (picEl) {
-      picEl.src = activePhoto;
+      picEl.src = doc.photo;
       picEl.alt = doc.name;
     }
     if (nameEl) nameEl.textContent = doc.name;
@@ -84,17 +83,10 @@
       backdrop.classList.toggle("active", isOpen);
       document.body.classList.toggle("no-scroll", isOpen);
       menuToggle.setAttribute("aria-expanded", String(isOpen));
-      menuToggle.setAttribute(
-        "aria-label",
-        isOpen ? "Close menu" : "Open menu",
-      );
+      menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
       sidebar.setAttribute("aria-hidden", String(!isOpen));
 
-      if (
-        !isOpen &&
-        document.activeElement &&
-        sidebar.contains(document.activeElement)
-      ) {
+      if (!isOpen && document.activeElement && sidebar.contains(document.activeElement)) {
         menuToggle.focus();
       }
     };
@@ -146,10 +138,7 @@
         badge.textContent = String(unreadCount);
         badge.hidden = unreadCount === 0;
       }
-      bellBtn.setAttribute(
-        "aria-label",
-        `Notifications, ${unreadCount} unread`,
-      );
+      bellBtn.setAttribute("aria-label", `Notifications, ${unreadCount} unread`);
 
       if (!notifList) return;
       notifList.innerHTML = "";
@@ -225,9 +214,7 @@
       notifList.addEventListener("click", (event) => {
         const li = event.target.closest(".notif-item");
         if (!li) return;
-        const found = store.state.notifications.find(
-          (n) => n.id === li.dataset.notifId,
-        );
+        const found = store.state.notifications.find((n) => n.id === li.dataset.notifId);
         if (found) {
           found.unread = false;
           store.save();
@@ -368,16 +355,13 @@
         const li = event.target.closest("li.request");
         if (!li) return;
         const reqId = li.dataset.reqId;
-        const idx = store.state.appointmentRequests.findIndex(
-          (r) => r.id === reqId,
-        );
+        const idx = store.state.appointmentRequests.findIndex((r) => r.id === reqId);
         if (idx === -1) return;
 
         const [req] = store.state.appointmentRequests.splice(idx, 1);
         if (acceptBtn) {
           store.state.upcomingAppointments.push({
             id: `app-${Date.now()}`,
-            sharedAppointmentId: req.sharedAppointmentId || "",
             patientName: req.patientName,
             photo: req.photo,
             reason: req.reason,
@@ -385,18 +369,7 @@
             dateTime: req.dateTime,
             status: "Confirmed",
           });
-          pushNotification(
-            "Appointment confirmed:",
-            `${req.patientName} (${req.dateTime})`,
-            "doctor-appointments.html",
-          );
-        }
-        if (typeof TABIBI_SYNC !== "undefined") {
-          TABIBI_SYNC.onDoctorAppointmentAction(
-            req.sharedAppointmentId,
-            acceptBtn ? "confirmed" : "cancelled",
-            store.state.doctor.name,
-          );
+          pushNotification("Appointment confirmed:", `${req.patientName} (${req.dateTime})`, "doctor-appointments.html");
         }
         store.save();
         renderStats();
@@ -404,6 +377,7 @@
         renderDemographics();
       });
     }
+
     const renderTodaySchedule = () => {
       const tbody = document.getElementById("dashboard-schedule-tbody");
       if (!tbody) return;
@@ -423,48 +397,22 @@
 
     const classifyVisitCategory = (visit) => {
       if (visit && visit.visitCategory) return visit.visitCategory;
-      const text =
-        `${visit?.reason || ""} ${visit?.diagnosis || ""}`.toLowerCase();
-      if (
-        text.includes("follow") ||
-        text.includes("post-treatment") ||
-        text.includes("check")
-      ) {
+      const text = `${visit?.reason || ""} ${visit?.diagnosis || ""}`.toLowerCase();
+      if (text.includes("follow") || text.includes("post-treatment") || text.includes("check")) {
         return "followup";
       }
-      if (
-        text.includes("review") ||
-        text.includes("monitoring") ||
-        text.includes("stress")
-      ) {
+      if (text.includes("review") || text.includes("monitoring") || text.includes("stress")) {
         return "returning";
       }
       return "new";
     };
 
     const computePatientSummary = () => {
-      const baseCategories = (
-        store.state.patientDemographics || [
-          {
-            key: "new",
-            label: "New Patients",
-            dotClass: "dot-new",
-            color: "var(--color-accent)",
-          },
-          {
-            key: "returning",
-            label: "Returning Patients",
-            dotClass: "dot-old",
-            color: "var(--color-primary)",
-          },
-          {
-            key: "followup",
-            label: "Follow-up Visits",
-            dotClass: "dot-total",
-            color: "var(--color-text)",
-          },
-        ]
-      ).map((cat, idx) => ({
+      const baseCategories = (store.state.patientDemographics || [
+        { key: "new", label: "New Patients", dotClass: "dot-new", color: "var(--color-accent)" },
+        { key: "returning", label: "Returning Patients", dotClass: "dot-old", color: "var(--color-primary)" },
+        { key: "followup", label: "Follow-up Visits", dotClass: "dot-total", color: "var(--color-text)" },
+      ]).map((cat, idx) => ({
         key: cat.key || ["new", "returning", "followup"][idx] || `cat-${idx}`,
         label: cat.label,
         dotClass: cat.dotClass,
@@ -476,12 +424,8 @@
       const byKey = new Map(baseCategories.map((c) => [c.key, c]));
 
       const allVisits = [];
-      (store.state.upcomingAppointments || []).forEach((app) =>
-        allVisits.push(app),
-      );
-      (store.state.appointmentRequests || []).forEach((req) =>
-        allVisits.push(req),
-      );
+      (store.state.upcomingAppointments || []).forEach((app) => allVisits.push(app));
+      (store.state.appointmentRequests || []).forEach((req) => allVisits.push(req));
 
       const weeks = store.state.calendar?.weeks || {};
       Object.values(weeks).forEach((weekSlots) => {
@@ -591,10 +535,8 @@
       donut.setAttribute(
         "aria-label",
         total > 0
-          ? categories
-              .map((d) => `${d.percent}% ${d.label.toLowerCase()} (${d.count})`)
-              .join(", ")
-          : "No patient visits recorded",
+          ? categories.map((d) => `${d.percent}% ${d.label.toLowerCase()} (${d.count})`).join(", ")
+          : "No patient visits recorded"
       );
 
       legend.innerHTML = categories
@@ -605,7 +547,7 @@
               <span class="legend-text">${escapeHtml(d.label)}</span>
               <span class="legend-metric">${d.count} (${d.percent}%)</span>
             </li>
-          `,
+          `
         )
         .join("");
 
@@ -647,10 +589,7 @@
 
             if (pointerEvent && typeof pointerEvent.clientX === "number") {
               const rect = wrapper.getBoundingClientRect();
-              const x = Math.min(
-                Math.max(pointerEvent.clientX - rect.left, 48),
-                rect.width - 48,
-              );
+              const x = Math.min(Math.max(pointerEvent.clientX - rect.left, 48), rect.width - 48);
               const y = Math.max(pointerEvent.clientY - rect.top - 14, 12);
               tooltip.style.left = `${x}px`;
               tooltip.style.top = `${y}px`;
@@ -702,7 +641,7 @@
       barsEl.innerHTML = rev.breakdown
         .map(
           (b) =>
-            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`,
+            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
         )
         .join("");
     };
@@ -761,6 +700,46 @@
     renderDemographics();
     renderDashboardReviews();
     renderMiniCalendar();
+
+    /* =====================================================================
+     * ADDED: calendar sync on refuse + working Reschedule button
+     * ===================================================================== */
+    if (reqListEl) {
+      reqListEl.addEventListener(
+        "click",
+        (event) => {
+          if (!event.target.closest(".btn-refuse")) return;
+          const li = event.target.closest("li.request");
+          if (!li) return;
+          const req = (store.state.appointmentRequests || []).find(
+            (r) => r.id === li.dataset.reqId,
+          );
+          if (req) removeCalendarEventsFor(req);
+        },
+        true,
+      );
+    }
+
+    const nextPatientCard = document.getElementById("next-patient-card");
+    if (nextPatientCard) {
+      nextPatientCard.addEventListener("click", (event) => {
+        const link = event.target.closest('a[href="doctor-calendar.html"]');
+        if (!link) return;
+        event.preventDefault();
+        const np = store.state.nextPatient;
+        const match = (store.state.upcomingAppointments || []).find(
+          (a) => np && a.patientName === np.name,
+        );
+        openRescheduleDialog(match ? match.id : "");
+      });
+    }
+
+    document.addEventListener("tabibi:appointments-changed", () => {
+      renderStats();
+      renderNextPatient();
+      renderTodaySchedule();
+      renderDemographics();
+    });
   }
 
   /* =========================================================================
@@ -836,7 +815,7 @@
       if (!item) return;
 
       const idx = store.state.appointmentRequests.findIndex(
-        (r) => r.id === item.dataset.reqId,
+        (r) => r.id === item.dataset.reqId
       );
       if (idx === -1) return;
 
@@ -844,7 +823,6 @@
       if (acceptBtn) {
         store.state.upcomingAppointments.push({
           id: `app-${Date.now()}`,
-          sharedAppointmentId: req.sharedAppointmentId || "",
           patientName: req.patientName,
           photo: req.photo,
           reason: req.reason,
@@ -855,14 +833,7 @@
         pushNotification(
           "Appointment confirmed:",
           `${req.patientName} · ${req.dateTime}`,
-          "doctor-appointments.html",
-        );
-      }
-      if (typeof TABIBI_SYNC !== "undefined") {
-        TABIBI_SYNC.onDoctorAppointmentAction(
-          req.sharedAppointmentId,
-          acceptBtn ? "confirmed" : "cancelled",
-          store.state.doctor.name,
+          "doctor-appointments.html"
         );
       }
 
@@ -877,23 +848,73 @@
       if (!tr) return;
 
       const idx = store.state.upcomingAppointments.findIndex(
-        (a) => a.id === tr.dataset.appId,
+        (a) => a.id === tr.dataset.appId
       );
       if (idx !== -1) {
-        const [removedApp] = store.state.upcomingAppointments.splice(idx, 1);
-        if (typeof TABIBI_SYNC !== "undefined") {
-          TABIBI_SYNC.onDoctorAppointmentAction(
-            removedApp.sharedAppointmentId,
-            "cancelled",
-            store.state.doctor.name,
-          );
-        }
+        store.state.upcomingAppointments.splice(idx, 1);
         store.save();
         renderAppointments();
       }
     });
 
     renderAppointments();
+
+    /* =====================================================================
+     * ADDED: calendar sync on refuse/cancel + working Reschedule button
+     * ===================================================================== */
+    requestList.addEventListener(
+      "click",
+      (event) => {
+        if (!event.target.closest(".btn-refuse")) return;
+        const item = event.target.closest("li.request");
+        if (!item) return;
+        const req = (store.state.appointmentRequests || []).find(
+          (r) => r.id === item.dataset.reqId,
+        );
+        if (req) removeCalendarEventsFor(req);
+      },
+      true,
+    );
+
+    upcomingBody.addEventListener(
+      "click",
+      (event) => {
+        if (!event.target.closest(".btn-refuse")) return;
+        const tr = event.target.closest("tr");
+        if (!tr) return;
+        const app = (store.state.upcomingAppointments || []).find(
+          (a) => a.id === tr.dataset.appId,
+        );
+        if (app) removeCalendarEventsFor(app);
+      },
+      true,
+    );
+
+    const addRescheduleButtons = () => {
+      upcomingBody.querySelectorAll("tr[data-app-id]").forEach((tr) => {
+        const actions = tr.querySelector(".row-actions");
+        if (!actions || actions.querySelector(".btn-reschedule")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-small btn-reschedule";
+        btn.textContent = "Reschedule";
+        const cancelBtn = actions.querySelector(".btn-refuse");
+        actions.insertBefore(btn, cancelBtn || null);
+      });
+    };
+    new MutationObserver(addRescheduleButtons).observe(upcomingBody, {
+      childList: true,
+    });
+    addRescheduleButtons();
+
+    upcomingBody.addEventListener("click", (event) => {
+      const btn = event.target.closest(".btn-reschedule");
+      if (!btn) return;
+      const tr = btn.closest("tr");
+      if (tr) openRescheduleDialog(tr.dataset.appId);
+    });
+
+    document.addEventListener("tabibi:appointments-changed", renderAppointments);
   }
 
   /* =========================================================================
@@ -991,9 +1012,7 @@
       let endHour = 17;
 
       if (enabledDays.length > 0) {
-        startHour = Math.min(
-          ...enabledDays.map((d) => parseHourInt(d.start, 9)),
-        );
+        startHour = Math.min(...enabledDays.map((d) => parseHourInt(d.start, 9)));
         endHour = Math.max(...enabledDays.map((d) => parseHourInt(d.end, 17)));
       }
 
@@ -1136,7 +1155,7 @@
             <td><input type="time" value="${row.start}" aria-label="${escapeHtml(row.day)} start time" required /></td>
             <td><input type="time" value="${row.end}" aria-label="${escapeHtml(row.day)} end time" required /></td>
           </tr>
-        `,
+        `
         )
         .join("");
     }
@@ -1183,7 +1202,7 @@
           showStatusBanner(
             hoursStatus,
             "Please select at least one active working day.",
-            "error",
+            "error"
           );
           return;
         }
@@ -1192,7 +1211,7 @@
           showStatusBanner(
             hoursStatus,
             "Each active day must have a valid start time earlier than the end time.",
-            "error",
+            "error"
           );
           return;
         }
@@ -1204,7 +1223,7 @@
         showStatusBanner(
           hoursStatus,
           "Working hours and consultation duration saved.",
-          "success",
+          "success"
         );
       });
     }
@@ -1251,7 +1270,7 @@
         const li = removeBtn.closest("li");
         if (!li) return;
         const idx = calData.blockedSlots.findIndex(
-          (b) => b.id === li.dataset.blockId,
+          (b) => b.id === li.dataset.blockId
         );
         if (idx !== -1) {
           calData.blockedSlots.splice(idx, 1);
@@ -1303,14 +1322,14 @@
           fail(
             blockToInput,
             "err-block-to",
-            "End time must be later than start time.",
+            "End time must be later than start time."
           );
         }
         if (reasonVal.length < 3) {
           fail(
             blockReasonInput,
             "err-block-reason",
-            "Please enter a reason (at least 3 characters).",
+            "Please enter a reason (at least 3 characters)."
           );
         }
 
@@ -1318,7 +1337,7 @@
           showStatusBanner(
             blockStatus,
             "Please fix the highlighted errors before blocking the time slot.",
-            "error",
+            "error"
           );
           if (firstInvalid) firstInvalid.focus();
           return;
@@ -1340,23 +1359,18 @@
         });
 
         const targetDate = new Date(`${dateVal}T00:00:00`);
-        if (
-          !Number.isNaN(targetDate.getTime()) &&
-          !Number.isNaN(baseMonday.getTime())
-        ) {
+        if (!Number.isNaN(targetDate.getTime()) && !Number.isNaN(baseMonday.getTime())) {
           const baseUtc = Date.UTC(
             baseMonday.getFullYear(),
             baseMonday.getMonth(),
-            baseMonday.getDate(),
+            baseMonday.getDate()
           );
           const targetUtc = Date.UTC(
             targetDate.getFullYear(),
             targetDate.getMonth(),
-            targetDate.getDate(),
+            targetDate.getDate()
           );
-          const diffDays = Math.round(
-            (targetUtc - baseUtc) / (24 * 60 * 60 * 1000),
-          );
+          const diffDays = Math.round((targetUtc - baseUtc) / (24 * 60 * 60 * 1000));
           weekOffset = Math.floor(diffDays / 7);
         }
 
@@ -1364,12 +1378,160 @@
         renderBlockedSlots();
         renderWeek();
         blockForm.reset();
-        showStatusBanner(
-          blockStatus,
-          "Time slot blocked successfully.",
-          "success",
-        );
+        showStatusBanner(blockStatus, "Time slot blocked successfully.", "success");
       });
+    }
+
+    /* =====================================================================
+     * ADDED: dynamic calendar (driven by working hours, blocked slots and
+     * the real appointment lists instead of the static demo data)
+     * ===================================================================== */
+    const renderDynamicWeek = () => {
+      if (!gridBody) return;
+      const weekStart = new Date(baseMonday);
+      weekStart.setDate(baseMonday.getDate() + weekOffset * 7);
+      const weekIsos = [];
+      for (let d = 0; d < 7; d++) {
+        const cell = new Date(weekStart);
+        cell.setDate(weekStart.getDate() + d);
+        weekIsos.push(toLocalIsoDate(cell));
+      }
+
+      const wh = calData.workingHours || [];
+      const enabled = wh.filter((d) => d.enabled);
+      let startH = 9;
+      let endH = 17;
+      if (enabled.length > 0) {
+        startH = Math.min(
+          ...enabled.map((d) => Math.floor((toMinutes(d.start) ?? 540) / 60)),
+        );
+        endH = Math.max(
+          ...enabled.map((d) => Math.ceil((toMinutes(d.end) ?? 1020) / 60)),
+        );
+      }
+      const hourNums = new Set();
+      for (let h = startH; h < Math.max(endH, startH + 1); h++) hourNums.add(h);
+
+      const isWorking = (dayIdx, h) => {
+        const cfg = wh[dayIdx];
+        if (!cfg || !cfg.enabled) return false;
+        const s = toMinutes(cfg.start);
+        const e = toMinutes(cfg.end);
+        if (s === null || e === null) return false;
+        return s < h * 60 + 60 && e > h * 60;
+      };
+
+      // events from the real upcoming appointments
+      const cellEvents = {};
+      const addEvent = (d, h, ev) => {
+        const k = `${d}|${h}`;
+        (cellEvents[k] = cellEvents[k] || []).push(ev);
+        hourNums.add(h);
+      };
+      (store.state.upcomingAppointments || []).forEach((app) => {
+        const p = parseApptDateTime(app);
+        if (!p || p.minutes === null) return;
+        const c = calendarCellFor(p.iso, p.minutes);
+        if (!c || c.week !== weekOffset) return;
+        addEvent(c.day, Math.floor(p.minutes / 60), {
+          time: `${pad2(Math.floor(p.minutes / 60))}:${pad2(p.minutes % 60)}`,
+          name: app.patientName,
+          diagnosis: app.reason,
+          status: "confirmed",
+          statusLabel: app.status || "Confirmed",
+        });
+      });
+
+      // static events that still exist (removed ones were deleted from data)
+      const weekSlots = (calData.weeks || {})[String(weekOffset)] || {};
+      Object.keys(weekSlots).forEach((hourKey) => {
+        const h = parseInt(hourKey, 10);
+        Object.keys(weekSlots[hourKey] || {}).forEach((dStr) => {
+          const slot = weekSlots[hourKey][dStr];
+          if (!slot || slot.type !== "event") return;
+          const d = Number(dStr);
+          const dup = (cellEvents[`${d}|${h}`] || []).some(
+            (e) =>
+              String(e.name).toLowerCase() === String(slot.name).toLowerCase(),
+          );
+          if (!dup) addEvent(d, h, slot);
+        });
+      });
+
+      // hours covered by blocked slots in the visible week
+      (calData.blockedSlots || []).forEach((blk) => {
+        const idx = weekIsos.indexOf(getBlockedSlotIsoDate(blk));
+        if (idx === -1) return;
+        const s = toMinutes(blk.from);
+        const e = toMinutes(blk.to);
+        if (s === null || e === null) return;
+        for (let h = Math.floor(s / 60); h * 60 < e; h++) hourNums.add(h);
+      });
+
+      const hoursList = Array.from(hourNums)
+        .filter((h) => h >= 0 && h <= 23)
+        .sort((a, b) => a - b)
+        .map((h) => `${pad2(h)}:00`);
+      calData.hours = hoursList;
+
+      gridBody.innerHTML = hoursList
+        .map((hour) => {
+          const h = parseInt(hour, 10);
+          let tds = "";
+          for (let d = 0; d < 7; d++) {
+            const evs = cellEvents[`${d}|${h}`] || [];
+            const blk = findBlockedSlotForCell(weekIsos[d], hour);
+            if (evs.length > 0) {
+              tds += `<td>${evs
+                .map(
+                  (slot) => `
+                    <a href="doctor-appointments.html" class="event ${escapeHtml(slot.status)}">
+                      <span class="event-time">${escapeHtml(slot.time)}</span>
+                      <span class="event-name">${escapeHtml(slot.name)}</span>
+                      <span class="event-diagnosis">${escapeHtml(slot.diagnosis)}</span>
+                      <span class="event-status">${escapeHtml(slot.statusLabel)}</span>
+                    </a>`,
+                )
+                .join("")}</td>`;
+            } else if (blk) {
+              tds += `<td class="blocked" title="${escapeHtml(`${blk.reason} (${blk.from} – ${blk.to})`)}" data-block-id="${escapeHtml(blk.id || "")}">${escapeHtml(blk.reason)}</td>`;
+            } else {
+              tds += isWorking(d, h) ? `<td></td>` : `<td class="off"></td>`;
+            }
+          }
+          return `<tr><th class="hour" scope="row">${hour}</th>${tds}</tr>`;
+        })
+        .join("");
+    };
+
+    renderDynamicWeek();
+
+    // These listeners are registered after the original ones, so they run
+    // after the original handlers have updated the data.
+    navButtons.forEach((btn) => btn.addEventListener("click", renderDynamicWeek));
+    if (hoursForm) {
+      hoursForm.addEventListener("submit", () => renderDynamicWeek());
+    }
+    if (slotSelect) {
+      slotSelect.addEventListener("change", () => renderDynamicWeek());
+    }
+    if (blockForm) {
+      blockForm.addEventListener("submit", () => renderDynamicWeek());
+    }
+    if (blockList) {
+      blockList.addEventListener("click", () => renderDynamicWeek());
+    }
+    document.addEventListener("tabibi:appointments-changed", renderDynamicWeek);
+
+    // Reschedule button next to the week navigation
+    const weekNavEl = calendarSection.querySelector(".week-nav");
+    if (weekNavEl && !weekNavEl.querySelector(".btn-reschedule-open")) {
+      const rb = document.createElement("button");
+      rb.type = "button";
+      rb.className = "btn btn-small btn-reschedule-open";
+      rb.textContent = "Reschedule";
+      rb.addEventListener("click", () => openRescheduleDialog(""));
+      weekNavEl.appendChild(rb);
     }
   }
 
@@ -1412,7 +1574,7 @@
             (rx) =>
               rx.patientName.toLowerCase().includes(q) ||
               rx.medication.toLowerCase().includes(q) ||
-              rx.dosage.toLowerCase().includes(q),
+              rx.dosage.toLowerCase().includes(q)
           )
         : list;
 
@@ -1456,9 +1618,8 @@
 
       const patientId = patientSelect?.value || "";
       const patientName =
-        patientSelect?.options[
-          patientSelect.selectedIndex
-        ]?.textContent.trim() || "";
+        patientSelect?.options[patientSelect.selectedIndex]?.textContent.trim() ||
+        "";
       const medication = medInput?.value.trim() || "";
       const dosage = dosageInput?.value.trim() || "";
       const instructions = instrInput?.value.trim() || "";
@@ -1478,21 +1639,21 @@
         fail(
           medInput,
           "err-rx-medication",
-          "Enter a valid medication name (at least 2 characters).",
+          "Enter a valid medication name (at least 2 characters)."
         );
       }
       if (dosage.length < 3) {
         fail(
           dosageInput,
           "err-rx-dosage",
-          "Enter dosage and frequency (at least 3 characters).",
+          "Enter dosage and frequency (at least 3 characters)."
         );
       }
       if (instructions.length < 10) {
         fail(
           instrInput,
           "err-rx-instructions",
-          "Please provide clinical instructions (at least 10 characters).",
+          "Please provide clinical instructions (at least 10 characters)."
         );
       }
 
@@ -1500,7 +1661,7 @@
         showStatusBanner(
           formStatus,
           "Please correct the highlighted prescription fields.",
-          "error",
+          "error"
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -1512,7 +1673,7 @@
         year: "numeric",
       }).format(new Date());
 
-      const newRx = {
+      store.state.prescriptions.unshift({
         id: `rx-${Date.now()}`,
         patientId,
         patientName,
@@ -1521,37 +1682,20 @@
         date: today,
         status: "Active",
         instructions,
-      };
+      });
 
-      store.state.prescriptions.unshift(newRx);
       store.save();
-
-      if (typeof TABIBI_SYNC !== "undefined") {
-        TABIBI_SYNC.onDoctorCreatedPrescription(
-          {
-            id: newRx.id,
-            date: new Date().toISOString().slice(0, 10),
-            medications: [
-              {
-                name: newRx.medication,
-                dosage: `${newRx.dosage} • ${newRx.instructions}`,
-              },
-            ],
-          },
-          store.state.doctor,
-        );
-      }
       form.reset();
       renderPrescriptions(searchInput ? searchInput.value : "");
       showStatusBanner(
         formStatus,
         `Digital prescription for ${patientName} created and sent.`,
-        "success",
+        "success"
       );
       pushNotification(
         "Prescription issued:",
         `${medication} for ${patientName}`,
-        "doctor-prescriptions.html",
+        "doctor-prescriptions.html"
       );
     });
 
@@ -1562,7 +1706,7 @@
       if (!tr) return;
 
       const rx = store.state.prescriptions.find(
-        (item) => item.id === tr.dataset.rxId,
+        (item) => item.id === tr.dataset.rxId
       );
       if (!rx || !modalBackdrop || !modalBody) return;
 
@@ -1680,12 +1824,12 @@
     }
     if (titleInput) {
       titleInput.addEventListener("input", () =>
-        setFieldError(titleInput, "err-ann-title", ""),
+        setFieldError(titleInput, "err-ann-title", "")
       );
     }
     if (categorySelect) {
       categorySelect.addEventListener("change", () =>
-        setFieldError(categorySelect, "err-ann-category", ""),
+        setFieldError(categorySelect, "err-ann-category", "")
       );
     }
 
@@ -1720,7 +1864,7 @@
         showStatusBanner(
           formStatus,
           `Announcement "${removed.title}" deleted.`,
-          "info",
+          "info"
         );
         return;
       }
@@ -1747,9 +1891,8 @@
 
       const category = categorySelect?.value || "";
       const categoryLabel =
-        categorySelect?.options[
-          categorySelect.selectedIndex
-        ]?.textContent.trim() || "Announcement";
+        categorySelect?.options[categorySelect.selectedIndex]?.textContent.trim() ||
+        "Announcement";
       const title = titleInput?.value.trim() || "";
       const message = messageInput?.value.trim() || "";
 
@@ -1768,14 +1911,14 @@
         fail(
           titleInput,
           "err-ann-title",
-          "Title must be between 5 and 80 characters.",
+          "Title must be between 5 and 80 characters."
         );
       }
       if (message.length < 15 || message.length > 500) {
         fail(
           messageInput,
           "err-ann-message",
-          "Message must be between 15 and 500 characters.",
+          "Message must be between 15 and 500 characters."
         );
       }
 
@@ -1783,7 +1926,7 @@
         showStatusBanner(
           formStatus,
           "Please fix the highlighted errors before publishing.",
-          "error",
+          "error"
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -1799,7 +1942,7 @@
 
       if (editingId) {
         const existing = store.state.announcements.find(
-          (a) => a.id === editingId,
+          (a) => a.id === editingId
         );
         if (existing) {
           existing.category = category;
@@ -1811,7 +1954,7 @@
         showStatusBanner(
           formStatus,
           `Announcement "${title}" updated successfully.`,
-          "success",
+          "success"
         );
       } else {
         store.state.announcements.unshift({
@@ -1826,12 +1969,12 @@
         showStatusBanner(
           formStatus,
           `Announcement "${title}" published to all patients.`,
-          "success",
+          "success"
         );
         pushNotification(
           "Announcement published:",
           title,
-          "doctor-announcements.html",
+          "doctor-announcements.html"
         );
       }
 
@@ -1894,10 +2037,7 @@
         chatPhoto.alt = conv.patientName;
       }
 
-      messagesList.setAttribute(
-        "aria-label",
-        `Messages with ${conv.patientName}`,
-      );
+      messagesList.setAttribute("aria-label", `Messages with ${conv.patientName}`);
       messagesList.innerHTML = "";
 
       (conv.messages || []).forEach((m) => {
@@ -1907,9 +2047,7 @@
           li.innerHTML = `<span>${escapeHtml(m.text)}</span>`;
         } else {
           li.className =
-            m.sender === "doctor"
-              ? "message from-doctor"
-              : "message from-patient";
+            m.sender === "doctor" ? "message from-doctor" : "message from-patient";
           li.innerHTML = `
             <p>${escapeHtml(m.text)}</p>
             <time>${escapeHtml(m.time)}</time>
@@ -1948,8 +2086,7 @@
 
       const text = messageInput.value.trim();
       if (!text) {
-        if (chatError)
-          chatError.textContent = "Please enter a message before sending.";
+        if (chatError) chatError.textContent = "Please enter a message before sending.";
         messageInput.setAttribute("aria-invalid", "true");
         messageInput.focus();
         return;
@@ -1968,10 +2105,6 @@
         text,
         time: now,
       });
-
-      if (typeof TABIBI_SYNC !== "undefined") {
-        TABIBI_SYNC.onDoctorSentMessage(conv, store.state.doctor, text, now);
-      }
 
       store.save();
       messageInput.value = "";
@@ -2006,7 +2139,7 @@
       breakdownEl.innerHTML = revData.breakdown
         .map(
           (b) =>
-            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`,
+            `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
         )
         .join("");
     }
@@ -2016,10 +2149,7 @@
     }
 
     const pageSize = revData.pageSize || 3;
-    const totalPages = Math.max(
-      1,
-      Math.ceil(revData.reviews.length / pageSize),
-    );
+    const totalPages = Math.max(1, Math.ceil(revData.reviews.length / pageSize));
     let currentPage = 1;
 
     const renderPage = () => {
@@ -2076,7 +2206,7 @@
   function initProfilePage() {
     const profileForm = document.getElementById("profile-form");
     const previewCard = document.querySelector(
-      'article[aria-labelledby="preview-title"]',
+      'article[aria-labelledby="preview-title"]'
     );
     if (!profileForm || !previewCard) return;
 
@@ -2140,13 +2270,9 @@
       if (cityInput) cityInput.value = doc.city;
       if (languagesInput) languagesInput.value = doc.languages;
       if (bioInput) bioInput.value = doc.bio;
-     const DEFAULT_DOCTOR_PHOTO = "../../assets/images/doctor1.png";
-     const activePhoto =
-     doc.photo && !doc.photo.includes("no-profile-picture-icon")
-    ? doc.photo
-    : DEFAULT_DOCTOR_PHOTO;
+
       if (previewPhoto) {
-        previewPhoto.src = activePhoto;
+        previewPhoto.src = doc.photo;
         previewPhoto.alt = doc.name;
       }
       if (previewName) previewName.textContent = doc.name;
@@ -2213,7 +2339,7 @@
           setFieldError(
             photoInput,
             "err-pf-photo",
-            "Only JPG or PNG images are accepted.",
+            "Only JPG or PNG images are accepted."
           );
           photoInput.value = "";
           pendingPhotoSrc = null;
@@ -2224,7 +2350,7 @@
           setFieldError(
             photoInput,
             "err-pf-photo",
-            "Image must be 2 MB or smaller.",
+            "Image must be 2 MB or smaller."
           );
           photoInput.value = "";
           pendingPhotoSrc = null;
@@ -2264,7 +2390,7 @@
         fail(
           emailInput,
           "err-pf-email",
-          "Please enter a valid email address (e.g. doctor@tabibi.dz).",
+          "Please enter a valid email address (e.g. doctor@tabibi.dz)."
         );
       }
 
@@ -2275,7 +2401,7 @@
         fail(
           dobInput,
           "err-pf-dob",
-          "Doctor age must be between 23 and 100 years.",
+          "Doctor age must be between 23 and 100 years."
         );
       }
 
@@ -2288,7 +2414,7 @@
         fail(
           experienceInput,
           "err-pf-experience",
-          "Enter a valid number of years between 0 and 70.",
+          "Enter a valid number of years between 0 and 70."
         );
       }
 
@@ -2300,7 +2426,7 @@
         fail(
           languagesInput,
           "err-pf-languages",
-          "Please enter at least one spoken language.",
+          "Please enter at least one spoken language."
         );
       }
 
@@ -2308,7 +2434,7 @@
         fail(
           bioInput,
           "err-pf-bio",
-          "Biography must be at least 20 characters long.",
+          "Biography must be at least 20 characters long."
         );
       }
 
@@ -2316,7 +2442,7 @@
         showStatusBanner(
           formStatus,
           "Please fix the highlighted errors before saving your profile.",
-          "error",
+          "error"
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -2335,7 +2461,7 @@
         showStatusBanner(
           formStatus,
           "No changes detected in your profile.",
-          "info",
+          "info"
         );
         return;
       }
@@ -2351,33 +2477,7 @@
         pendingPhotoSrc = null;
         if (photoInput) photoInput.value = "";
       }
-      try {
-       const pRaw = localStorage.getItem("tabibiData");
-       if (pRaw) {
-         const pData = JSON.parse(pRaw);
-         const match = (pData.doctors || []).find(
-           (d) => d.name.toLowerCase() === doc.name.toLowerCase()
-         );
-         if (match) {
-           match.avatar = doc.photo;
-           localStorage.setItem("tabibiData", JSON.stringify(pData));
-         }
-       }
-     } catch (_) {}
 
-     try {
-       const aRaw = localStorage.getItem("tabibi_admin_portal_state_v1");
-       if (aRaw) {
-         const aData = JSON.parse(aRaw);
-         const reqMatch = (aData.doctorRequests || []).find(
-           (r) => r.email.toLowerCase() === doc.email.toLowerCase()
-         );
-         if (reqMatch) {
-           reqMatch.photo = doc.photo;
-           localStorage.setItem("tabibi_admin_portal_state_v1", JSON.stringify(aData));
-         }
-       }
-     } catch (_) {}
       store.save();
       populateFromState();
       initSharedDoctorProfile();
@@ -2385,7 +2485,7 @@
       showStatusBanner(
         formStatus,
         "Your profile information has been updated successfully.",
-        "success",
+        "success"
       );
     });
 
@@ -2460,11 +2560,11 @@
     renderShowcase();
 
     titleInput.addEventListener("input", () =>
-      setFieldError(titleInput, "err-sh-title", ""),
+      setFieldError(titleInput, "err-sh-title", "")
     );
     if (detailInput) {
       detailInput.addEventListener("input", () =>
-        setFieldError(detailInput, "err-sh-detail", ""),
+        setFieldError(detailInput, "err-sh-detail", "")
       );
     }
 
@@ -2496,7 +2596,7 @@
         setFieldError(
           titleInput,
           "err-sh-title",
-          "Please enter a showcase title (at least 3 characters).",
+          "Please enter a showcase title (at least 3 characters)."
         );
         titleInput.focus();
         isValid = false;
@@ -2505,7 +2605,7 @@
         setFieldError(
           detailInput,
           "err-sh-detail",
-          "Please enter institution and year (at least 3 characters).",
+          "Please enter institution and year (at least 3 characters)."
         );
         if (isValid && detailInput) detailInput.focus();
         isValid = false;
@@ -2513,13 +2613,13 @@
       if (!isValid) return;
 
       const exists = doc.showcase.some(
-        (s) => s.title.toLowerCase() === title.toLowerCase(),
+        (s) => s.title.toLowerCase() === title.toLowerCase()
       );
       if (exists) {
         setFieldError(
           titleInput,
           "err-sh-title",
-          "This item is already in your showcase.",
+          "This item is already in your showcase."
         );
         titleInput.focus();
         return;
@@ -2536,7 +2636,7 @@
       showStatusBanner(
         showcaseStatus,
         `"${title}" added to your showcase.`,
-        "success",
+        "success"
       );
     });
   }
@@ -2567,7 +2667,7 @@
         btn.textContent = isHidden ? "Hide" : "Show";
         btn.setAttribute(
           "aria-label",
-          isHidden ? "Hide password" : "Show password",
+          isHidden ? "Hide password" : "Show password"
         );
       });
     });
@@ -2624,13 +2724,13 @@
 
     if (currentInput) {
       currentInput.addEventListener("input", () =>
-        setFieldError(currentInput, "err-pf-current-password", ""),
+        setFieldError(currentInput, "err-pf-current-password", "")
       );
     }
 
     if (confirmInput) {
       confirmInput.addEventListener("input", () =>
-        setFieldError(confirmInput, "err-pf-confirm-password", ""),
+        setFieldError(confirmInput, "err-pf-confirm-password", "")
       );
     }
 
@@ -2656,7 +2756,7 @@
         fail(
           currentInput,
           "err-pf-current-password",
-          "Please enter your current password.",
+          "Please enter your current password."
         );
       }
 
@@ -2664,13 +2764,13 @@
         fail(
           newInput,
           "err-pf-new-password",
-          "New password must meet all 4 security requirements below.",
+          "New password must meet all 4 security requirements below."
         );
       } else if (currentVal && newVal === currentVal) {
         fail(
           newInput,
           "err-pf-new-password",
-          "New password must be different from your current password.",
+          "New password must be different from your current password."
         );
       }
 
@@ -2678,7 +2778,7 @@
         fail(
           confirmInput,
           "err-pf-confirm-password",
-          "Passwords do not match.",
+          "Passwords do not match."
         );
       }
 
@@ -2686,7 +2786,7 @@
         showStatusBanner(
           passwordStatus,
           "Please correct the password errors above.",
-          "error",
+          "error"
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -2697,12 +2797,12 @@
       showStatusBanner(
         passwordStatus,
         "Your password has been updated successfully.",
-        "success",
+        "success"
       );
       pushNotification(
         "Security alert:",
         "Your account password was changed.",
-        "doctor-profile.html",
+        "doctor-profile.html"
       );
     });
 
@@ -2724,7 +2824,7 @@
    * ========================================================================= */
   function initWaitingPage() {
     const docsSection = document.querySelector(
-      'section[aria-labelledby="docs-title"]',
+      'section[aria-labelledby="docs-title"]'
     );
     if (!docsSection) return;
 
@@ -2750,7 +2850,7 @@
         stepsEl.innerHTML = verif.steps
           .map(
             (st) =>
-              `<li${st.state ? ` class="${st.state}"` : ""}>${escapeHtml(st.label)}</li>`,
+              `<li${st.state ? ` class="${st.state}"` : ""}>${escapeHtml(st.label)}</li>`
           )
           .join("");
       }
@@ -2799,9 +2899,7 @@
       if (removeBtn) {
         const row = removeBtn.closest("tr");
         if (!row) return;
-        const idx = verif.documents.findIndex(
-          (d) => d.id === row.dataset.docId,
-        );
+        const idx = verif.documents.findIndex((d) => d.id === row.dataset.docId);
         if (idx !== -1) {
           verif.documents.splice(idx, 1);
           store.save();
@@ -2817,16 +2915,16 @@
         showStatusBanner(
           formStatus,
           `Document "${fileLink.textContent}" is verified on file.`,
-          "info",
+          "info"
         );
       }
     });
 
     typeSelect.addEventListener("change", () =>
-      setFieldError(typeSelect, "err-doc-type", ""),
+      setFieldError(typeSelect, "err-doc-type", "")
     );
     fileInput.addEventListener("change", () =>
-      setFieldError(fileInput, "err-doc-file", ""),
+      setFieldError(fileInput, "err-doc-file", "")
     );
 
     form.addEventListener("submit", (event) => {
@@ -2859,10 +2957,14 @@
           fail(
             fileInput,
             "err-doc-file",
-            "Only PDF, JPG, or PNG files are allowed.",
+            "Only PDF, JPG, or PNG files are allowed."
           );
         } else if (file.size > 5 * 1024 * 1024) {
-          fail(fileInput, "err-doc-file", "File size must be 5 MB or smaller.");
+          fail(
+            fileInput,
+            "err-doc-file",
+            "File size must be 5 MB or smaller."
+          );
         }
       }
 
@@ -2870,7 +2972,7 @@
         showStatusBanner(
           formStatus,
           "Please fix the highlighted errors before uploading.",
-          "error",
+          "error"
         );
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -2897,7 +2999,7 @@
       showStatusBanner(
         formStatus,
         `"${file.name}" uploaded successfully.`,
-        "success",
+        "success"
       );
     });
   }
@@ -2938,42 +3040,339 @@
     el.textContent = "";
     el.hidden = true;
   }
-  const ADMIN_STATE_KEY = "tabibi_admin_portal_state_v1";
+  /* =========================================================================
+   * ADDED: Appointment date helpers, calendar sync & Reschedule dialog
+   * ========================================================================= */
+  const MONTH_LOOKUP = {
+    january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4,
+    apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7, august: 8, aug: 8,
+    september: 9, sep: 9, sept: 9, october: 10, oct: 10, november: 11,
+    nov: 11, december: 12, dec: 12,
+  };
 
-  function getAdminState() {
-    if (typeof TABIBI_ADMIN !== "undefined") return TABIBI_ADMIN.state;
-    const raw = localStorage.getItem(ADMIN_STATE_KEY);
-    return raw
-      ? JSON.parse(raw)
-      : { doctorRequests: [], notifications: [], profile: {} };
+  function pad2(n) {
+    return String(n).padStart(2, "0");
   }
 
-  function saveAdminState(state) {
-    if (typeof TABIBI_ADMIN !== "undefined") {
-      TABIBI_ADMIN.state = state;
-      TABIBI_ADMIN.save();
-    } else {
-      localStorage.setItem(ADMIN_STATE_KEY, JSON.stringify(state));
+  function localIso(dateObj) {
+    return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+  }
+
+  function formatLongDate(iso) {
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(`${iso}T00:00:00`));
+  }
+
+  function formatTimeLike(hhmm, sample) {
+    if (/\b(am|pm)\b/i.test(String(sample || ""))) {
+      const [h, m] = hhmm.split(":").map(Number);
+      const suffix = h >= 12 ? "PM" : "AM";
+      return `${h % 12 || 12}:${pad2(m)} ${suffix}`;
+    }
+    return hhmm;
+  }
+
+  // Reads "15 March 2026, 10:30", "2026-03-15, 10:30 AM", "March 15, 2026 ..." etc.
+  function parseApptDateTime(entry) {
+    if (!entry) return null;
+    const text = String(entry.dateTime || "");
+    let iso = /^\d{4}-\d{2}-\d{2}$/.test(entry.isoDate || "")
+      ? entry.isoDate
+      : "";
+    if (!iso) {
+      let m;
+      if ((m = text.match(/(\d{4})-(\d{2})-(\d{2})/))) {
+        iso = `${m[1]}-${m[2]}-${m[3]}`;
+      } else if (
+        (m = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\.?,?\s+(\d{4})/)) &&
+        MONTH_LOOKUP[m[2].toLowerCase()]
+      ) {
+        iso = `${m[3]}-${pad2(MONTH_LOOKUP[m[2].toLowerCase()])}-${pad2(m[1])}`;
+      } else if (
+        (m = text.match(/([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/)) &&
+        MONTH_LOOKUP[m[1].toLowerCase()]
+      ) {
+        iso = `${m[3]}-${pad2(MONTH_LOOKUP[m[1].toLowerCase()])}-${pad2(m[2])}`;
+      } else if ((m = text.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/))) {
+        iso = `${m[3]}-${pad2(m[2])}-${pad2(m[1])}`;
+      } else if (/today/i.test(text)) {
+        iso = localIso(new Date());
+      } else if (/tomorrow/i.test(text)) {
+        const t = new Date();
+        t.setDate(t.getDate() + 1);
+        iso = localIso(t);
+      }
+    }
+    if (!iso) return null;
+
+    let minutes = null;
+    const tm = String(entry.time || text).match(
+      /(\d{1,2}):(\d{2})\s*([ap])\.?m\.?/i,
+    ) || String(entry.time || text).match(/(\d{1,2}):(\d{2})/);
+    if (tm) {
+      let h = parseInt(tm[1], 10);
+      const mi = parseInt(tm[2], 10);
+      if (tm[3]) {
+        const pm = tm[3].toLowerCase() === "p";
+        if (pm && h < 12) h += 12;
+        if (!pm && h === 12) h = 0;
+      }
+      minutes = h * 60 + mi;
+    }
+    return { iso, minutes };
+  }
+
+  // Which calendar cell (week offset, day index, hour row) a date falls in
+  function calendarCellFor(iso, minutes) {
+    const cal = store.state.calendar;
+    if (!cal || !cal.baseMonday || !iso) return null;
+    const [by, bm, bd] = cal.baseMonday.split("-").map(Number);
+    const [y, m, d] = iso.split("-").map(Number);
+    const diff = Math.round(
+      (Date.UTC(y, m - 1, d) - Date.UTC(by, bm - 1, bd)) / 86400000,
+    );
+    return {
+      week: Math.floor(diff / 7),
+      day: ((diff % 7) + 7) % 7,
+      hour: `${pad2(Math.floor((minutes || 0) / 60))}:00`,
+    };
+  }
+
+  // Remove the calendar events of a refused / cancelled / moved appointment
+  function removeCalendarEventsFor(entry) {
+    const cal = store.state.calendar;
+    if (!entry || !cal || !cal.weeks) return;
+    const name = String(entry.patientName || "").toLowerCase();
+    if (!name) return;
+
+    const dropSlot = (wk, hour, day) => {
+      delete cal.weeks[wk][hour][day];
+      if (Object.keys(cal.weeks[wk][hour]).length === 0) {
+        delete cal.weeks[wk][hour];
+      }
+    };
+
+    // 1) the exact cell of this appointment
+    const p = parseApptDateTime(entry);
+    const cell = p && p.minutes !== null ? calendarCellFor(p.iso, p.minutes) : null;
+    let removed = false;
+    if (cell && cal.weeks[String(cell.week)]) {
+      const row = cal.weeks[String(cell.week)][cell.hour];
+      const slot = row && row[cell.day];
+      if (slot && slot.type === "event" && String(slot.name).toLowerCase() === name) {
+        dropSlot(String(cell.week), cell.hour, cell.day);
+        removed = true;
+      }
+    }
+
+    // 2) otherwise drop leftover demo events of this patient, unless the
+    //    patient still has another upcoming appointment
+    if (!removed) {
+      const stillHasOne = (store.state.upcomingAppointments || []).some(
+        (a) => a.id !== entry.id && String(a.patientName || "").toLowerCase() === name,
+      );
+      if (!stillHasOne) {
+        Object.keys(cal.weeks).forEach((wk) => {
+          Object.keys(cal.weeks[wk] || {}).forEach((hour) => {
+            Object.keys(cal.weeks[wk][hour] || {}).forEach((day) => {
+              const slot = cal.weeks[wk][hour][day];
+              if (slot && slot.type === "event" && String(slot.name).toLowerCase() === name) {
+                dropSlot(wk, hour, day);
+              }
+            });
+          });
+        });
+      }
     }
   }
 
-  function setDoctorStatus(docId, newStatus) {
-    const state = getAdminState();
-    const doc = state.doctorRequests.find((d) => d.id === docId);
-    if (!doc) return null;
-    doc.status = newStatus;
-    state.notifications.unshift({
-      id: `adm-notif-${Date.now()}`,
-      type: "request",
-      title: `Doctor ${newStatus}: ${doc.name}`,
-      detail: `${doc.specialty} • ${doc.wilaya}`,
-      time: "Just now",
-      unread: true,
+  // Tells the patient side (sync.js) that the appointment moved
+  function syncRescheduleToPatient(app, oldDateTime, dateText, timeText) {
+    if (
+      typeof TABIBI_SYNC !== "undefined" &&
+      typeof TABIBI_SYNC.onDoctorRescheduledAppointment === "function"
+    ) {
+      TABIBI_SYNC.onDoctorRescheduledAppointment(
+        app.sharedAppointmentId || "",
+        oldDateTime,
+        dateText,
+        timeText,
+        store.state.doctor ? store.state.doctor.name : "your doctor",
+      );
+    }
+  }
+
+  function openRescheduleDialog(preselectId) {
+    const old = document.getElementById("reschedule-overlay");
+    if (old) old.remove();
+
+    const upcoming = store.state.upcomingAppointments || [];
+    const overlay = document.createElement("div");
+    overlay.id = "reschedule-overlay";
+    overlay.setAttribute(
+      "style",
+      "position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:1rem;",
+    );
+    const fieldStyle =
+      "display:block;width:100%;margin-top:.25rem;padding:.5rem;box-sizing:border-box;";
+    overlay.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-labelledby="reschedule-title"
+           style="background:var(--color-surface,#fff);color:inherit;border-radius:12px;padding:1.25rem;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.25);">
+        <h2 id="reschedule-title" style="margin-top:0">Reschedule appointment</h2>
+        <form id="reschedule-form" novalidate>
+          <p><label>Patient
+            <select id="reschedule-select" style="${fieldStyle}">
+              ${upcoming.length === 0 ? `<option value="">No upcoming appointments</option>` : `<option value="">Select an appointment...</option>`}
+              ${upcoming.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.patientName)} — ${escapeHtml(a.dateTime)}</option>`).join("")}
+            </select></label></p>
+          <p><label>New date
+            <input type="date" id="reschedule-date" min="${localIso(new Date())}" style="${fieldStyle}" /></label></p>
+          <p><label>New time
+            <input type="time" id="reschedule-time" style="${fieldStyle}" /></label></p>
+          <p id="reschedule-status" class="form-status" role="status" hidden></p>
+          <div style="display:flex;gap:.5rem;justify-content:flex-end">
+            <button type="button" class="btn" id="reschedule-close">Close</button>
+            <button type="submit" class="btn">Save</button>
+          </div>
+        </form>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const select = overlay.querySelector("#reschedule-select");
+    const dateInput = overlay.querySelector("#reschedule-date");
+    const timeInput = overlay.querySelector("#reschedule-time");
+    const status = overlay.querySelector("#reschedule-status");
+    const form = overlay.querySelector("#reschedule-form");
+
+    const close = () => {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) close();
     });
-    saveAdminState(state);
-    if (typeof TABIBI_SYNC !== "undefined") {
-      TABIBI_SYNC.onAdminDoctorDecision(doc, newStatus);
+    overlay.querySelector("#reschedule-close").addEventListener("click", close);
+
+    const prefill = () => {
+      const app = upcoming.find((a) => a.id === select.value);
+      const p = app ? parseApptDateTime(app) : null;
+      dateInput.value = p ? p.iso : "";
+      timeInput.value =
+        p && p.minutes !== null
+          ? `${pad2(Math.floor(p.minutes / 60))}:${pad2(p.minutes % 60)}`
+          : "";
+      hideStatusBanner(status);
+    };
+    select.addEventListener("change", prefill);
+    if (preselectId && upcoming.some((a) => a.id === preselectId)) {
+      select.value = preselectId;
     }
-    return doc;
+    prefill();
+    select.focus();
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      hideStatusBanner(status);
+
+      const app = upcoming.find((a) => a.id === select.value);
+      const iso = dateInput.value;
+      const time = timeInput.value;
+      const fail = (msg) => showStatusBanner(status, msg, "error");
+
+      if (!app) return fail("Please select an appointment.");
+      if (!iso) return fail("Please choose a new date.");
+      if (!time) return fail("Please choose a new time.");
+
+      const newMinutes = parseInt(time.slice(0, 2), 10) * 60 + parseInt(time.slice(3, 5), 10);
+      if (new Date(`${iso}T${time}`).getTime() <= Date.now()) {
+        return fail("The new date and time must be in the future.");
+      }
+
+      const cal = store.state.calendar || {};
+      const dur = parseInt(cal.slotDuration, 10) || 30;
+      const cell = calendarCellFor(iso, newMinutes);
+      const cfg = cell && Array.isArray(cal.workingHours) ? cal.workingHours[cell.day] : null;
+      if (cfg) {
+        const [sh, sm] = String(cfg.start || "00:00").split(":").map(Number);
+        const [eh, em] = String(cfg.end || "23:59").split(":").map(Number);
+        if (!cfg.enabled) {
+          return fail("You are not working on that day. Choose another date.");
+        }
+        if (newMinutes < sh * 60 + sm || newMinutes >= eh * 60 + em) {
+          return fail(`That time is outside your working hours (${cfg.start} – ${cfg.end}).`);
+        }
+      }
+
+      const blocked = (cal.blockedSlots || []).find((blk) => {
+        const bIso = blk.isoDate || (parseApptDateTime({ dateTime: blk.date }) || {}).iso;
+        if (bIso !== iso) return false;
+        const [bf, bfm] = String(blk.from).split(":").map(Number);
+        const [bt, btm] = String(blk.to).split(":").map(Number);
+        return bf * 60 + bfm < newMinutes + dur && bt * 60 + btm > newMinutes;
+      });
+      if (blocked) {
+        return fail(`That time is blocked (${blocked.reason}).`);
+      }
+
+      const clash = upcoming.find((other) => {
+        if (other.id === app.id) return false;
+        const op = parseApptDateTime(other);
+        return (
+          op && op.minutes !== null && op.iso === iso &&
+          Math.abs(op.minutes - newMinutes) < dur
+        );
+      });
+      if (clash) {
+        return fail(`That slot is already taken by ${clash.patientName}.`);
+      }
+
+      // remove the old calendar event, then update the appointment
+      removeCalendarEventsFor({ ...app });
+      const oldDateTime = app.dateTime;
+      const useIso = /\d{4}-\d{2}-\d{2}/.test(String(oldDateTime || ""));
+      const timeText = formatTimeLike(time, oldDateTime);
+      app.dateTime = `${useIso ? iso : formatLongDate(iso)}, ${timeText}`;
+      app.isoDate = iso;
+      app.time = time;
+
+      // dashboard widgets
+      const np = store.state.nextPatient;
+      if (np && np.name === app.patientName) {
+        np.time = formatTimeLike(time, np.time);
+      }
+      if (iso !== localIso(new Date()) && Array.isArray(store.state.todaySchedule)) {
+        const before = store.state.todaySchedule.length;
+        store.state.todaySchedule = store.state.todaySchedule.filter(
+          (r) => r.name !== app.patientName,
+        );
+        const s = store.state.dashboardStats;
+        if (s && store.state.todaySchedule.length < before && Number(s.todayAppointments) > 0) {
+          s.todayAppointments = Number(s.todayAppointments) - 1;
+        }
+      }
+
+      syncRescheduleToPatient(
+        app,
+        oldDateTime,
+        useIso ? iso : formatLongDate(iso),
+        timeText,
+      );
+      pushNotification(
+        "Appointment rescheduled:",
+        `${app.patientName} · ${app.dateTime}`,
+        "doctor-appointments.html",
+      );
+      store.save();
+      document.dispatchEvent(new CustomEvent("tabibi:appointments-changed"));
+      close();
+    });
   }
+
 })();

@@ -68,6 +68,35 @@ onPatientBookedAppointment(appointment, doctor, patient) {
       write(PATIENT_KEY, pData);
     },
 
+    /* 2b. Doctor reschedules an appointment -> Patient sees the new date & time */
+    onDoctorRescheduledAppointment(sharedAppointmentId, oldDateTime, newDate, newTime, doctorName) {
+      const pData = read(PATIENT_KEY);
+      if (!pData || !Array.isArray(pData.appointments)) return;
+      let apt = sharedAppointmentId
+        ? pData.appointments.find((a) => a.id === sharedAppointmentId)
+        : null;
+      if (!apt && oldDateTime) {
+        apt = pData.appointments.find(
+          (a) => `${a.date}, ${a.time}` === oldDateTime
+        );
+      }
+      if (!apt) return;
+      apt.date = newDate;
+      apt.time = newTime;
+      if (!Array.isArray(pData.notifications)) pData.notifications = [];
+      pData.notifications.unshift({
+        id: `notif-${Date.now()}`,
+        patientId: pData.patient ? pData.patient.id : undefined,
+        category: "appointments",
+        title: `Appointment rescheduled by ${doctorName}`,
+        message: `Your appointment is now on ${newDate} at ${newTime}.`,
+        time: "Just now",
+        read: false,
+        link: "appointments.html",
+      });
+      write(PATIENT_KEY, pData);
+    },
+
     /* 3. Doctor creates prescription -> Patient receives it */
     onDoctorCreatedPrescription(rx, doctor) {
       const pData = read(PATIENT_KEY);
