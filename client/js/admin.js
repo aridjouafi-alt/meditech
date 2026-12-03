@@ -35,6 +35,11 @@
     return { type: "email", tag: "System" };
   }
 
+  // Only a signed-in administrator may open admin pages.
+  const SESSION =
+    typeof TABIBI_AUTH !== "undefined" ? TABIBI_AUTH.requireRole("admin") : null;
+  if (typeof TABIBI_AUTH !== "undefined" && !SESSION) return;
+
   onReady(() => {
     const adminStore = window.TABIBI_ADMIN;
     if (!adminStore || !adminStore.state) return;
@@ -52,6 +57,13 @@
     const { state } = window.TABIBI_ADMIN;
     document.querySelectorAll(".user-name").forEach((el) => {
       el.textContent = state.admin.name || "Admin";
+    });
+    // "Log out" links end the session
+    document.querySelectorAll("a.header-link, .sidebar a, nav a").forEach((link) => {
+      if (!/log\s*out/i.test(link.textContent || "")) return;
+      link.addEventListener("click", () => {
+        if (typeof TABIBI_AUTH !== "undefined") TABIBI_AUTH.logout();
+      });
     });
     // Redirect broken ../public/login.html links to index.html#sign_in
     document.querySelectorAll('a[href="../public/login.html"]').forEach((link) => {
@@ -109,7 +121,7 @@
               <a href="doctor-profile.html?id=${encodeURIComponent(doc.id)}" class="doctor-link">
                 <div>
                   <p class="name">${esc(doc.name)}</p>
-                  <p class="spec">${esc(doc.specialty)} · ${esc(doc.wilaya)}</p>
+                  <p class="spec">${esc([doc.specialty, doc.wilaya].filter(Boolean).join(" · "))}</p>
                 </div>
                 <span class="status ${st.cls}">${st.label}</span>
               </a>
@@ -181,7 +193,7 @@
             <li class="Doctors doctor-row clickable" data-id="${esc(doc.id)}">
               <div>
                 <p class="name"><a href="doctor-profile.html?id=${encodeURIComponent(doc.id)}">${esc(doc.name)}</a></p>
-                <p class="spec">${esc(doc.specialty)} · ${esc(doc.wilaya)} · Submitted ${esc(doc.submittedOn)}</p>
+                <p class="spec">${esc([doc.specialty, doc.wilaya].filter(Boolean).join(" · "))} · Submitted ${esc(doc.submittedOn)}</p>
               </div>
               <span class="status ${st.cls}">${st.label}</span>
               <div class="request-actions">
@@ -271,14 +283,39 @@
 
     setText("avatar", initials || "DR");
     setText("doc-name", `${doc.name}${doc.credentials ? ` (${doc.credentials})` : ""}`);
-    setText("doc-spec", `${doc.specialty} · ${doc.wilaya}`);
-    setText("doc-about", doc.bio);
-    setText("doc-email", doc.email);
-    setText("doc-phone", doc.phone);
-    setText("doc-wilaya", doc.wilaya);
-    setText("doc-license", doc.licenseNumber);
-    setText("doc-experience", doc.experience ? `${doc.experience} years` : "—");
-    setText("doc-date", doc.submittedOn);
+    setText("doc-spec", [doc.specialty, doc.wilaya].filter(Boolean).join(" · "));
+
+    // Registration details: only fields the request actually contains
+    const infoEl = document.getElementById("doc-info");
+    if (infoEl) {
+      const fullName = [doc.firstName, doc.lastName].filter(Boolean).join(" ") ||
+        String(doc.name || "").replace(/^Dr\.?\s*/i, "");
+      const rows = [
+        ["Full name", fullName, true],
+        ["Specialty", doc.specialty],
+        ["Email", doc.email, true],
+        ["Medical license number", doc.licenseNumber, true],
+        ["Phone", doc.phone, true],
+        ["Wilaya", doc.wilaya],
+        ["Clinic address", doc.clinicAddress, true],
+        ["Experience", doc.experience ? `${doc.experience} years` : ""],
+        ["Languages", doc.languages],
+        ["Submitted on", doc.submittedOn, true],
+      ].filter(([, value]) => value);
+      infoEl.innerHTML = rows
+        .map(
+          ([label, value, raw]) =>
+            `<div><dt>${esc(label)}</dt><dd${raw ? " data-i18n-skip" : ""}>${esc(value)}</dd></div>`,
+        )
+        .join("");
+    }
+    const aboutBlock = document.getElementById("doc-about-block");
+    if (aboutBlock) {
+      aboutBlock.hidden = !doc.bio;
+      setText("doc-about", doc.bio);
+    }
+
+    renderDocuments(doc);
 
     const statusBadge = document.getElementById("doc-status");
     const actionsBox = document.getElementById("doc-actions");
@@ -323,6 +360,95 @@
     if (rejectBtn) rejectBtn.addEventListener("click", () => decide("rejected"));
 
     refreshStatus();
+  }
+
+  /* Supporting documents of a registration. The files live in IndexedDB
+   * (js/shared/documents.js); a document only counts when its file is
+   * actually stored for this request. */
+  function renderDocuments(request) {
+    const DOC_CATEGORIES = [
+      { key: "license", label: "Medical license", required: true },
+      { key: "diploma", label: "Medical degree or diploma", required: true },
+      { key: "id", label: "National ID or passport", required: true },
+      { key: "other", label: "Other certificates", required: false },
+    ];
+    const listEl = document.getElementById("doc-files");
+    if (!listEl) return;
+    const docsApi = window.TABIBI_DOCS;
+    const stored = (request.documents || []).filter((d) => d.stored && d.id);
+
+    listEl.innerHTML = DOC_CATEGORIES.map((cat) => {
+      const files = stored.filter((d) => d.category === cat.key);
+      const items = files.length
+        ? files
+            .map(
+              (d) => `
+              <div class="doc-file" data-doc-id="${esc(d.id)}">
+                <div class="doc-file-info">
+                  <span class="doc-file-name" data-i18n-skip>${esc(d.fileName)}</span>
+                  <span class="doc-file-meta"><span>${esc(docsApi ? docsApi.fileKind(d.fileName, d.fileType) : "")}</span>${d.size ? ` · <span data-i18n-skip>${esc(docsApi ? docsApi.formatSize(d.size) : "")}</span>` : ""}</span>
+                </div>
+                <div class="doc-file-actions">
+                  <span class="doc-file-loading">Loading…</span>
+                </div>
+                <div class="doc-preview" hidden></div>
+              </div>`,
+            )
+            .join("")
+        : `<p class="doc-missing ${cat.required ? "status status-rejected" : ""}">${cat.required ? "Missing: not uploaded" : "None uploaded"}</p>`;
+      return `<li class="doc-category"><h3>${esc(cat.label)}</h3>${items}</li>`;
+    }).join("");
+
+    if (!stored.length) return;
+    if (!docsApi) {
+      listEl.querySelectorAll(".doc-file-actions").forEach((el) => {
+        el.innerHTML = `<span class="status status-rejected">Documents could not be loaded in this browser.</span>`;
+      });
+      return;
+    }
+
+    stored.forEach((d) => {
+      const row = listEl.querySelector(`.doc-file[data-doc-id="${CSS.escape(d.id)}"]`);
+      if (!row) return;
+      const actions = row.querySelector(".doc-file-actions");
+      docsApi
+        .get(d.id)
+        .then((rec) => {
+          // the file must belong to this request
+          if (!rec || rec.requestId !== request.id || !rec.blob) {
+            actions.innerHTML = `<span class="status status-rejected">File not found in this browser</span>`;
+            return;
+          }
+          const url = URL.createObjectURL(rec.blob);
+          window.addEventListener("pagehide", () => URL.revokeObjectURL(url));
+          const isPdf = docsApi.fileKind(rec.name, rec.type) === "PDF";
+          const isImage = /^image\//.test(rec.type);
+          actions.innerHTML = `
+            ${isPdf || isImage ? `<button type="button" class="btn-link doc-preview-btn" aria-expanded="false">Preview</button>` : ""}
+            <a class="btn-link doc-open" href="${url}" target="_blank" rel="noopener">Open</a>
+            <a class="btn-link doc-download" href="${url}" download="${esc(rec.name)}">Download</a>`;
+          const previewBtn = actions.querySelector(".doc-preview-btn");
+          const preview = row.querySelector(".doc-preview");
+          if (previewBtn) {
+            previewBtn.addEventListener("click", () => {
+              const show = preview.hidden;
+              if (show && !preview.firstChild) {
+                const node = document.createElement(isPdf ? "iframe" : "img");
+                node.src = url;
+                if (isPdf) node.title = rec.name;
+                else node.alt = rec.name;
+                preview.append(node);
+              }
+              preview.hidden = !show;
+              previewBtn.textContent = show ? "Hide preview" : "Preview";
+              previewBtn.setAttribute("aria-expanded", String(show));
+            });
+          }
+        })
+        .catch(() => {
+          actions.innerHTML = `<span class="status status-rejected">Documents could not be loaded in this browser.</span>`;
+        });
+    });
   }
 
   /* ---------- 4. Admin Notifications (pages/admin/notifications.html) ---------- */
@@ -470,8 +596,9 @@ if (profileForm) {
         const conf = document.getElementById("confirm-password").value;
         const msgEl = document.getElementById("password-message");
 
-        if (cur !== store.state.admin.password) {
-          msgEl.textContent = "Current password is incorrect.";
+        const account = SESSION ? TABIBI_AUTH.findUserById(SESSION.id) : null;
+        if (!account) {
+          msgEl.textContent = "Your session has expired. Please sign in again.";
           msgEl.className = "form-message error";
           return;
         }
@@ -486,16 +613,35 @@ if (profileForm) {
           return;
         }
 
-        store.state.admin.password = next;
-        store.save();
-        passwordForm.reset();
-        msgEl.textContent = "Password updated successfully.";
-        msgEl.className = "form-message success";
+        // Credentials live in the account list, hashed.
+        TABIBI_AUTH.verifyPassword(account, cur).then(async (ok) => {
+          if (!ok) {
+            msgEl.textContent = "Current password is incorrect.";
+            msgEl.className = "form-message error";
+            return;
+          }
+          await TABIBI_AUTH.setPassword(account, next);
+          TABIBI_AUTH.saveUser(account);
+          passwordForm.reset();
+          msgEl.textContent = "Password updated successfully.";
+          msgEl.className = "form-message success";
+        });
       });
     }
 
     if (notifForm) {
       const msgEl = document.getElementById("notifications-message");
+      // Show the saved preferences
+      const prefs = (store.state.settings && store.state.settings.notifications) || {};
+      const savedValue = {
+        doctors: prefs.emailOnNewDoctorRequest,
+        stock: prefs.systemAlerts,
+        appointments: prefs.dailySummary,
+        equipment: prefs.equipmentReminders,
+      };
+      notifForm.querySelectorAll('input[name="notify"]').forEach((cb) => {
+        if (typeof savedValue[cb.value] === "boolean") cb.checked = savedValue[cb.value];
+      });
       notifForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const checked = Array.from(
@@ -505,6 +651,7 @@ if (profileForm) {
         store.state.settings.notifications.emailOnNewDoctorRequest = checked.includes("doctors");
         store.state.settings.notifications.systemAlerts = checked.includes("stock");
         store.state.settings.notifications.dailySummary = checked.includes("appointments");
+        store.state.settings.notifications.equipmentReminders = checked.includes("equipment");
         store.save();
 
         msgEl.textContent = "Notification preferences saved.";

@@ -42,3 +42,121 @@
     align-items: stretch;
   }
 }
+/* =========================
+   APPOINTMENTS CALENDAR
+   (same look as the doctor dashboard mini calendar)
+========================= */
+
+.appointments-calendar {
+  margin: 1.5rem 0;
+  max-width: 420px;
+}
+
+.mini-calendar {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: center;
+}
+
+.mini-calendar caption {
+  padding-bottom: 10px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: start;
+  color: var(--color-primary);
+}
+
+.mini-calendar th {
+  padding-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mini-calendar td {
+  padding: 6px 0;
+}
+
+.mini-calendar td.today {
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.calendar-filter-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+}
+
+.calendar-filter-note button {
+  margin-inline-start: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.mini-calendar caption .mini-cal-head,
+.mini-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(20, 125, 128, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mini-cal-nav:hover,
+.mini-cal-nav:focus-visible {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.mini-calendar td.has-appointment {
+  position: relative;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.mini-calendar td.has-appointment::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.mini-calendar td.today.has-appointment {
+  color: var(--color-text);
+}
+
+.mini-calendar td.is-selected {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: 50%;
+}

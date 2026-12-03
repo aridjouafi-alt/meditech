@@ -338,7 +338,7 @@ a:hover {
   display: flex;
   align-items: center;
   padding: 13px 24px;
-  border-left: 4px solid transparent;
+  border-inline-start: 4px solid transparent;
   color: var(--color-sidebar-nav);
   font-family: var(--font-heading);
   font-size: var(--font-size-sidebar);
@@ -359,7 +359,7 @@ a:hover {
 .sidebar-link.active {
   background-color: var(--color-primary-dark);
   color: var(--color-cards);
-  border-left-color: var(--color-accent);
+  border-inline-start-color: var(--color-accent);
 }
 
 .sidebar-footer {
@@ -888,7 +888,7 @@ main {
   color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -906,7 +906,7 @@ main {
 
 .appointment-table th:last-child,
 .appointment-table td:last-child {
-  text-align: right;
+  text-align: end;
 }
 
 .time-badge {
@@ -1159,7 +1159,7 @@ main {
   font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   color: var(--color-primary);
 }
 
@@ -1334,7 +1334,7 @@ main {
   color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 600;
-  text-align: right;
+  text-align: end;
 }
 
 .week-grid tbody td {
@@ -1363,7 +1363,7 @@ main {
   gap: 1px;
   height: 100%;
   padding: 5px 7px;
-  border-left: 4px solid;
+  border-inline-start: 4px solid;
   border-radius: 6px;
   color: var(--color-text);
   font-size: 12px;
@@ -1444,7 +1444,7 @@ main {
   padding: 8px 6px;
   border-top: var(--border-subtle);
   font-size: 14px;
-  text-align: left;
+  text-align: start;
 }
 
 .hours-table thead th {
@@ -1914,7 +1914,7 @@ main {
   display: block;
   margin-top: 3px;
   font-size: 11px;
-  text-align: right;
+  text-align: end;
 }
 
 .from-patient {
@@ -1942,7 +1942,8 @@ main {
 .chat-form .field-row {
   align-items: center;
   gap: 8px;
-  padding: 6px 6px 6px 16px;
+  padding: 6px;
+  padding-inline-start: 16px;
   border: var(--border-subtle);
   border-radius: 28px;
   background: var(--color-cards);
@@ -1954,6 +1955,7 @@ main {
 }
 
 .chat-form .field-row input {
+  flex: 1 1 auto;
   min-width: 0;
   padding: 8px 0;
   border: 0;
@@ -1962,6 +1964,8 @@ main {
 }
 
 .btn-send {
+  flex: 0 0 auto;
+  margin-inline-start: auto; /* sits at the end edge (right in LTR, left in RTL) */
   align-self: center;
   padding: 9px 22px;
   border-radius: 22px;
@@ -2451,4 +2455,95 @@ select[aria-invalid="true"] {
   .rx-sheet .field-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* =========================
+   MINI CALENDAR: month navigation + appointment markers
+   (shared markup built by ui.js renderMonthCalendar)
+========================= */
+
+.mini-calendar caption .mini-cal-head,
+.mini-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(20, 125, 128, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mini-cal-nav:hover,
+.mini-cal-nav:focus-visible {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.mini-calendar td.has-appointment {
+  position: relative;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.mini-calendar td.has-appointment::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.mini-calendar td.today.has-appointment {
+  color: var(--color-text);
+}
+
+.mini-calendar td.is-selected {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+.review-photo {
+  width: 28px;
+  height: 28px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+
+/* Latest patient reviews on the dashboard card */
+.dashboard-latest-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--color-primary-light);
+  list-style: none;
+  font-size: 14px;
+}
+
+.dashboard-latest-reviews strong {
+  margin-inline-end: 6px;
+}
+
+.dashboard-latest-reviews p {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
 }

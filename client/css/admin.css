@@ -104,6 +104,11 @@ footer p { margin: 0; }
   text-decoration: none;
 }
 
+/* white logo on the teal header and drawer, like the other interfaces */
+.brand img {
+  filter: brightness(0) invert(1);
+}
+
 .brand-name {
   font-family: var(--font-heading);
   font-size: 1.6rem;
@@ -125,8 +130,8 @@ footer p { margin: 0; }
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding-right: 1.25rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.45);
+  padding-inline-end: 1.25rem;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 .user-pic {
@@ -336,7 +341,7 @@ footer p { margin: 0; }
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   background: var(--color-primary-light);
-  border-left: 4px solid var(--color-accent);
+  border-inline-start: 4px solid var(--color-accent);
   border-radius: var(--radius);
   color: var(--color-text);
 }
@@ -407,7 +412,7 @@ footer p { margin: 0; }
 
 .sidebar nav a {
   padding: 1rem 2rem;
-  border-left: 4px solid transparent;
+  border-inline-start: 4px solid transparent;
   color: var(--color-cards);
   font-size: var(--font-size-sidebar);
   font-weight: 700;
@@ -418,7 +423,7 @@ footer p { margin: 0; }
 
 .sidebar nav a.active {
   background: var(--color-primary-dark);
-  border-left-color: var(--color-accent);
+  border-inline-start-color: var(--color-accent);
 }
 
 .signout {
@@ -958,3 +963,50 @@ footer p { margin: 0; }
 }
 
 .alert.clickable:hover { box-shadow: var(--shadow); }
+
+/* ---------- Doctor review: registration info + uploaded documents ---------- */
+.registration-info {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-bottom: 1.5rem;
+}
+.registration-info dd { overflow-wrap: anywhere; }
+
+.doc-files {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-category h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+
+.doc-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-primary-light);
+  border-radius: var(--radius);
+}
+.doc-file + .doc-file { margin-top: 0.5rem; }
+.doc-file-info { display: grid; gap: 0.2rem; min-width: 0; }
+.doc-file-name { font-weight: 600; overflow-wrap: anywhere; }
+.doc-file-meta,
+.doc-file-loading { color: var(--color-text-secondary); font-size: 0.9rem; }
+.doc-file-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.doc-file-actions .btn-link { background: none; font-family: inherit; cursor: pointer; }
+
+.doc-preview { flex-basis: 100%; }
+.doc-preview img,
+.doc-preview iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-primary-light);
+  border-radius: var(--radius);
+}
+.doc-preview img { max-height: 32rem; object-fit: contain; }
+.doc-preview iframe { height: 32rem; }
+
+.doc-missing { display: inline-block; margin: 0; font-size: 0.95rem; }

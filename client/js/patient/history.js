@@ -15,6 +15,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const ratingRadios = ratingModal
     ? ratingModal.querySelectorAll('input[name="consultation-rating"]')
     : [];
+  const commentInput = ratingModal
+    ? ratingModal.querySelector("#rating-comment-input")
+    : null;
 
   if (!listEl) return;
 
@@ -160,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
       radio.checked =
         item && item.rating !== null && Number(radio.value) === Math.round(item.rating);
     });
+    if (commentInput) commentInput.value = (item && item.reviewComment) || "";
   });
 
   if (submitRatingLink) {
@@ -183,34 +187,31 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const newScore = Number(checkedRadio.value);
-      const data = getData();
-      const item = data.consultationsHistory.find(
-        (c) => c.id === activeConsultationId
-      );
-      if (!item) return;
-
-      const oldScore = item.rating;
-      item.rating = newScore;
-
-      const doc = getDoctorById(data, item.doctorId);
-      if (doc) {
-        if (oldScore === null || oldScore === undefined) {
-          const total = doc.rating * doc.reviewsCount + newScore;
-          doc.reviewsCount += 1;
-          doc.rating = Number((total / doc.reviewsCount).toFixed(1));
-        } else {
-          const total = doc.rating * doc.reviewsCount - oldScore + newScore;
-          doc.rating = Number((total / doc.reviewsCount).toFixed(1));
+      const comment = commentInput ? commentInput.value.trim() : "";
+      const result = TABIBI_STORE.submitReview(activeConsultationId, newScore, comment);
+      if (!result.ok) {
+        if (modalCard) {
+          showFormFeedback(
+            modalCard,
+            result.error === "not-completed"
+              ? "Only completed consultations can be rated."
+              : "Could not save your rating. Please try again.",
+            "error"
+          );
         }
+        return;
       }
+      const doc = result.doctor;
 
-      saveData(data);
       activeConsultationId = null;
       if (modalCard) clearFormFeedback(modalCard);
+      if (commentInput) commentInput.value = "";
       window.location.hash = "";
       renderHistory();
       showToast(
-        `Your ${newScore}-star rating for ${doc ? doc.name : "the doctor"} was saved.`,
+        result.isUpdate
+          ? `Your rating for ${doc ? doc.name : "the doctor"} was updated to ${newScore} stars.`
+          : `Your ${newScore}-star rating for ${doc ? doc.name : "the doctor"} was saved.`,
         "success"
       );
     });

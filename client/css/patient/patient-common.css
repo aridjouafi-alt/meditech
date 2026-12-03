@@ -158,8 +158,8 @@ p {
   display: flex;
   gap: 20px;
   align-items: center;
-  border-left: 1px solid rgba(255, 255, 255, 0.3);
-  padding-left: 20px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.3);
+  padding-inline-start: 20px;
 }
 
 .prof-details-lnk,
@@ -262,7 +262,7 @@ p {
   font-family: var(--font-heading);
   font-size: var(--font-size-sidebar);
   font-weight: 600;
-  border-left: 4px solid transparent;
+  border-inline-start: 4px solid transparent;
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
@@ -278,7 +278,7 @@ p {
 .sidebar-link.active {
   background-color: var(--color-primary-dark);
   color: var(--color-cards);
-  border-left-color: var(--color-accent);
+  border-inline-start-color: var(--color-accent);
 }
 
 .sidebar-footer {
@@ -620,7 +620,7 @@ footer p {
   }
 
   .profile-interaction {
-    border-left: none;
+    border-inline-start: none;
     padding-left: 0;
     gap: 12px;
   }

@@ -143,6 +143,33 @@ const DEFAULT_TABIBI_DATA = {
         "Pediatrician focused on infant care, childhood vaccinations, and developmental checkups.",
       services: ["Infant Care", "Vaccinations", "Developmental Checkups"],
     },
+    {
+      id: "doc-sara",
+      name: "Dr. Sara Benali",
+      specialty: "Cardiology",
+      specialtyKey: "cardiology",
+      wilaya: "Algiers",
+      wilayaKey: "algiers",
+      address: "24 Rue Hassiba Ben Bouali, Algiers",
+      phone: "0550 10 20 30",
+      avatar: "../../assets/images/doctor1.png",
+      rating: 4.9,
+      reviewsCount: 128,
+      fee: 3000,
+      currency: "DZD",
+      availability: ["today", "week"],
+      workingDays: ["Mon", "Tue", "Wed", "Thu"],
+      timeSlots: ["09:00", "10:00", "11:00", "14:00", "15:00"],
+      shortBio:
+        "Board-certified cardiologist specializing in preventive cardiology and hypertension management.",
+      fullBio:
+        "Board-certified cardiologist specializing in preventive cardiology, hypertension management, and non-invasive cardiac imaging with 12 years of clinical experience in Algiers.",
+      services: [
+        "Preventive Cardiology",
+        "Hypertension Management",
+        "Cardiac Imaging",
+      ],
+    },
   ],
 
   appointments: [
@@ -579,8 +606,8 @@ const DEFAULT_DOCTOR_DATA = {
   ],
 
   calendar: {
-    baseMonday: "2026-10-26",
-    dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    baseMonday: "2026-10-24", // first day (Saturday) of the displayed week
+    dayNames: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"],
     hours: [
       "09:00",
       "10:00",
@@ -612,8 +639,6 @@ const DEFAULT_DOCTOR_DATA = {
             visitCategory: "new",
             statusLabel: "Completed",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
         "11:00": {
           1: {
@@ -625,8 +650,6 @@ const DEFAULT_DOCTOR_DATA = {
             visitCategory: "returning",
             statusLabel: "Completed",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
         "14:00": {
           2: {
@@ -637,8 +660,6 @@ const DEFAULT_DOCTOR_DATA = {
             diagnosis: "Consultation",
             statusLabel: "Cancelled",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
       },
       0: {
@@ -660,8 +681,6 @@ const DEFAULT_DOCTOR_DATA = {
             diagnosis: "ECG Check",
             statusLabel: "Confirmed",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
         "11:00": {
           1: {
@@ -680,8 +699,6 @@ const DEFAULT_DOCTOR_DATA = {
             diagnosis: "Echo Review",
             statusLabel: "Confirmed",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
         "14:00": {
           0: {
@@ -700,8 +717,6 @@ const DEFAULT_DOCTOR_DATA = {
             diagnosis: "Prescription",
             statusLabel: "Confirmed",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
       },
       1: {
@@ -722,8 +737,6 @@ const DEFAULT_DOCTOR_DATA = {
             diagnosis: "BP Check",
             statusLabel: "Pending",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
         "11:00": {
           1: {
@@ -734,8 +747,6 @@ const DEFAULT_DOCTOR_DATA = {
             diagnosis: "Lab Review",
             statusLabel: "Confirmed",
           },
-          5: { type: "off" },
-          6: { type: "off" },
         },
         "14:00": {
           1: {
@@ -747,12 +758,13 @@ const DEFAULT_DOCTOR_DATA = {
             statusLabel: "Pending",
           },
           4: { type: "blocked", label: "Cardiology Seminar" },
-          5: { type: "off" },
-          6: { type: "off" },
         },
       },
     },
+    // Algerian week: Saturday to Thursday, Friday off by default
     workingHours: [
+      { day: "Saturday", enabled: true, start: "09:00", end: "17:00" },
+      { day: "Sunday", enabled: true, start: "09:00", end: "17:00" },
       { day: "Monday", enabled: true, start: "09:00", end: "17:00" },
       { day: "Tuesday", enabled: true, start: "09:00", end: "17:00" },
       { day: "Wednesday", enabled: true, start: "09:00", end: "17:00" },
@@ -1100,7 +1112,7 @@ const DEFAULT_ADMIN_DATA = {
       licenseNumber: "DZ-MED-2014-08812",
       bio: "Board-certified cardiologist specializing in preventive cardiology, hypertension management, and non-invasive cardiac imaging with 12 years of clinical experience in Algiers.",
       submittedOn: "2026-11-25",
-      status: "pending",
+      status: "approved",
       reviewedOn: "",
       reviewedBy: "",
       rejectionReason: "",
@@ -1505,7 +1517,7 @@ const DEMO_USERS = [
     licenseNumber: "DZ-MED-2021-04419",
     email: "lyes.haddad@example.dz",
     password: "123",
-    status: "approved",
+    status: "pending",
   },
   {
     id: "DOC-005",

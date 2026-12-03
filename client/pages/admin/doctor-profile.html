@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="../../css/admin.css">
         <script src="../../js/shared/data.js" defer></script>
     <script src="../../js/shared/storage.js" defer></script>
+    <script src="../../js/shared/documents.js" defer></script>
+    <script src="../../js/shared/sync.js" defer></script>
+    <script src="../../js/shared/i18n.js" defer></script>
+    <script src="../../js/shared/ui.js" defer></script>
 
     <script src="../../js/admin.js" defer></script>
 </head>
@@ -17,8 +21,7 @@
         <div class="header-left">
             <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
             <a href="dashboard.html" class="brand">
-                <img src="../../assets/icons/tabibi_logo.png" alt="">
-                <span class="brand-name">Tabibi</span>
+                <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi">
             </a>
         </div>
 
@@ -56,8 +59,13 @@
                     </div>
                 </div>
 
-                <h3>About</h3>
-                <p id="doc-about"></p>
+                <!-- Everything the doctor submitted at registration (built by admin.js) -->
+                <dl class="details registration-info" id="doc-info"></dl>
+
+                <div id="doc-about-block" hidden>
+                    <h3>About</h3>
+                    <p id="doc-about"></p>
+                </div>
 
                 <p class="form-message" id="decision-message" role="status" aria-live="polite"></p>
 
@@ -70,19 +78,13 @@
             <article class="card2">
                 <div class="card2-head">
                     <div>
-                        <h2 class="card2-label">Details</h2>
-                        <p class="card2-note">Information sent with the request</p>
+                        <h2 class="card2-label">Documents</h2>
+                        <p class="card2-note">Files uploaded with the registration</p>
                     </div>
                 </div>
 
-                <dl class="details">
-                    <div><dt>Email</dt><dd id="doc-email"></dd></div>
-                    <div><dt>Phone</dt><dd id="doc-phone"></dd></div>
-                    <div><dt>Wilaya</dt><dd id="doc-wilaya"></dd></div>
-                    <div><dt>License number</dt><dd id="doc-license"></dd></div>
-                    <div><dt>Experience</dt><dd id="doc-experience"></dd></div>
-                    <div><dt>Request date</dt><dd id="doc-date"></dd></div>
-                </dl>
+                <!-- Uploaded files (stored in this browser, see js/shared/documents.js) -->
+                <ul class="doc-files" id="doc-files" aria-live="polite"></ul>
             </article>
         </section>
     </main>
@@ -92,8 +94,7 @@
     <aside class="sidebar">
         <div class="sidebar-head">
             <a href="dashboard.html" class="brand">
-                <img src="../../assets/icons/tabibi_logo.png" alt="">
-                <span class="brand-name">Tabibi</span>
+                <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi">
             </a>
             <label for="menu-toggle" class="close-btn" aria-label="Close menu">✕</label>
         </div>

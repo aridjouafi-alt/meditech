@@ -13,8 +13,7 @@
         <div class="header-left">
             <label for="menu-toggle" class="menu-btn" aria-label="Toggle menu">☰</label>
             <a href="dashboard.html" class="brand">
-                <img src="../../assets/icons/tabibi_logo.png" alt="">
-                <span class="brand-name">Tabibi</span>
+                <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi">
             </a>
         </div>
 
@@ -54,15 +53,15 @@
             </article>
 
             <article class="card1">
-                <p class="card1-label">Ratings</p>
+                <p class="card1-label">Users</p>
                 <p class="card1-number" id="count-rating">0</p>
-                <p class="card1-note">From patients after a consultation</p>
+                <p class="card1-note">New accounts and user activity</p>
             </article>
 
             <article class="card1">
-                <p class="card1-label">Emails</p>
+                <p class="card1-label">System</p>
                 <p class="card1-number" id="count-email">0</p>
-                <p class="card1-note">Received in the admin inbox</p>
+                <p class="card1-note">Platform and system alerts</p>
             </article>
         </section>
 
@@ -77,8 +76,8 @@
             <div class="filters" role="group" aria-label="Filter notifications">
                 <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
                 <button type="button" class="filter-btn" data-filter="request" aria-pressed="false">New requests</button>
-                <button type="button" class="filter-btn" data-filter="rating" aria-pressed="false">Ratings</button>
-                <button type="button" class="filter-btn" data-filter="email" aria-pressed="false">Emails</button>
+                <button type="button" class="filter-btn" data-filter="rating" aria-pressed="false">Users</button>
+                <button type="button" class="filter-btn" data-filter="email" aria-pressed="false">System</button>
             </div>
 
             <ul class="alerts-list" id="notif-list"></ul>
@@ -91,8 +90,7 @@
     <aside class="sidebar">
         <div class="sidebar-head">
             <a href="dashboard.html" class="brand">
-                <img src="../../assets/icons/tabibi_logo.png" alt="">
-                <span class="brand-name">Tabibi</span>
+                <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi">
             </a>
             <label for="menu-toggle" class="close-btn" aria-label="Close menu">✕</label>
         </div>
@@ -112,6 +110,9 @@
     </footer>
     <script src="../../js/shared/data.js"></script>
     <script src="../../js/shared/storage.js"></script>
+    <script src="../../js/shared/sync.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/ui.js"></script>
     <script src="../../js/admin.js" defer></script>
 </body>
 </html>

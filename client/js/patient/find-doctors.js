@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (wilaya) {
-        const matchKey = doc.wilayaKey.toLowerCase() === wilaya;
+        const matchKey = String(doc.wilayaKey || slugify(doc.wilaya)).toLowerCase() === wilaya;
         const matchName = doc.wilaya.toLowerCase() === wilaya;
         if (!matchKey && !matchName) return false;
       }
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (infoItems.length >= 4) {
       infoItems[0].textContent = doc.address;
       infoItems[1].textContent = `${doc.fee} ${doc.currency}`;
-      infoItems[2].textContent = (doc.workingDays || []).join(", ");
+      infoItems[2].textContent = TABIBI_STORE.getWorkingDays(doc.id).join(", ");
       infoItems[3].textContent = doc.phone;
     }
 
@@ -220,21 +220,44 @@ document.addEventListener("DOMContentLoaded", () => {
       bookingDateInput.value = getTodayISO();
     }
 
-    if (bookingTimeSelect) {
-      const slots =
-        doc.timeSlots && doc.timeSlots.length > 0
-          ? doc.timeSlots
-          : ["09:00", "10:00", "11:00", "14:00", "15:00"];
-      bookingTimeSelect.innerHTML =
-        `<option value="">Select a time slot</option>` +
-        slots
-          .map(
-            (slot) =>
-              `<option value="${escapeHtml(slot)}">${escapeHtml(slot)}</option>`,
-          )
-          .join("");
-    }
+    refreshTimeSlots();
   }
+
+  /* Only free slots: working day, not booked by anyone, not blocked by the
+   * doctor, not already past. */
+  function refreshTimeSlots() {
+    if (!bookingTimeSelect || !selectedDoctorId) return;
+    const date = bookingDateInput ? bookingDateInput.value : "";
+    const previous = bookingTimeSelect.value;
+    if (!date || date < getTodayISO()) {
+      bookingTimeSelect.innerHTML = `<option value="">Select a time slot</option>`;
+      return;
+    }
+    const { slots, closed } = TABIBI_STORE.getAvailableSlots(selectedDoctorId, date);
+    if (slots.length === 0) {
+      bookingTimeSelect.innerHTML = `<option value="">${
+        closed ? "The doctor does not work on this day" : "No free slots on this date"
+      }</option>`;
+      return;
+    }
+    bookingTimeSelect.innerHTML =
+      `<option value="">Select a time slot</option>` +
+      slots
+        .map((slot) => `<option value="${escapeHtml(slot)}">${escapeHtml(slot)}</option>`)
+        .join("");
+    if (slots.includes(previous)) bookingTimeSelect.value = previous;
+  }
+
+  if (bookingDateInput) {
+    bookingDateInput.addEventListener("change", refreshTimeSlots);
+  }
+  // A doctor saved new working hours or someone booked (another tab):
+  // the offered slots follow immediately.
+  window.addEventListener("storage", (e) => {
+    if (e.key === TABIBI_STORAGE_KEY || String(e.key || "").startsWith(TABIBI_DOCTOR_KEY)) {
+      refreshTimeSlots();
+    }
+  });
 
   doctorsListEl.addEventListener("click", (e) => {
     const profileBtn = e.target.closest(".cta-profile");
@@ -343,65 +366,33 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const duplicate = data.appointments.some(
-        (apt) =>
-          apt.doctorId === doc.id &&
-          apt.date === dateVal &&
-          apt.time === timeVal &&
-          apt.status !== "cancelled",
-      );
-
-      if (duplicate) {
-        showFieldError(
-          bookingTimeSelect,
-          "You already booked this doctor at the selected date and time.",
-        );
-        showFormFeedback(
-          bookingForm,
-          "Duplicate appointment detected. Please choose another date or time slot.",
-          "error",
-        );
-        return;
-      }
-
-      const newAppointment = {
-        id: generateId("apt"),
-        patientId: data.patient.id,
+      const result = TABIBI_STORE.bookAppointment({
         doctorId: doc.id,
         date: dateVal,
         time: timeVal,
         visitType: visitTypeVal,
         reason: reasonVal,
-        fee: doc.fee,
-        status: "pending",
-      };
-
-      data.appointments.unshift(newAppointment);
-      data.notifications.unshift({
-        id: generateId("notif"),
-        patientId: data.patient.id,
-        category: "appointments",
-        title: `Appointment requested with ${doc.name}`,
-        message: `Your ${doc.specialty} request for ${formatDateDMY(dateVal)} at ${timeVal} in ${doc.wilaya} has been submitted.`,
-        time: "Just now",
-        read: false,
-        link: "appointments.html",
       });
 
-      if (!saveData(data)) {
-        showFormFeedback(
-          bookingForm,
-          "Could not save your booking because browser storage is full.",
-          "error",
-        );
+      if (!result.ok) {
+        const messages = {
+          taken: [
+            "This time slot is no longer available.",
+            "That slot was just booked. Please choose another date or time slot.",
+          ],
+          clash: [
+            "You already have another appointment at this date and time.",
+            "Duplicate appointment detected. Please choose another date or time slot.",
+          ],
+        };
+        const [fieldMsg, formMsg] = messages[result.error] || [
+          "Please select an available time slot.",
+          "Could not save your booking. Please try again.",
+        ];
+        showFieldError(bookingTimeSelect, fieldMsg);
+        showFormFeedback(bookingForm, formMsg, "error");
+        refreshTimeSlots();
         return;
-      }
-      if (typeof TABIBI_SYNC !== "undefined") {
-        TABIBI_SYNC.onPatientBookedAppointment(
-          newAppointment,
-          doc,
-          data.patient,
-        );
       }
 
       const submitBtn = bookingForm.querySelector('button[type="submit"]');

@@ -16,6 +16,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let activeConvId = null;
 
+  /* "Message Doctor" links point to conversation-<doctor>; open a new
+   * conversation with that doctor when none exists yet. */
+  function ensureConversationFromHash(data, hashId) {
+    if (!hashId || data.conversations.some((c) => c.id === hashId)) return data;
+    const doc = data.doctors.find((d) => getConversationIdForDoctor(d.id) === hashId);
+    if (!doc) return data;
+    data.conversations.unshift({
+      id: hashId,
+      patientId: data.patient.id,
+      doctorId: doc.id,
+      unreadCount: 0,
+      lastTime: "",
+      messages: [],
+    });
+    saveData(data);
+    return getData();
+  }
+
   function resolveActiveConvId(data) {
     const hashId = window.location.hash ? window.location.hash.slice(1) : "";
     if (hashId && data.conversations.some((c) => c.id === hashId)) {
@@ -176,7 +194,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderAll() {
-    const data = getData();
+    const hashId = window.location.hash ? window.location.hash.slice(1) : "";
+    const data = ensureConversationFromHash(getData(), hashId);
     activeConvId = resolveActiveConvId(data);
     if (activeConvId) {
       markConversationRead(data, activeConvId);
@@ -234,11 +253,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     conv.lastTime = timeNow;
 
-    saveData(data);
-    if (typeof TABIBI_SYNC !== "undefined") {
-      const doc = getDoctorById(data, conv.doctorId);
-      if (doc)
-        TABIBI_SYNC.onPatientSentMessage(doc, data.patient, text, timeNow);
+    conv.messages[conv.messages.length - 1].id = generateId("msg");
+    if (!saveData(data)) {
+      showToast("Could not send: browser storage is full.", "error");
+      return;
+    }
+    if (window.TABIBI_SYNC) {
+      window.TABIBI_SYNC.onPatientSentMessage(conv);
     }
     renderAll();
     const newInput = threadEl.querySelector(".composer-input");
@@ -250,6 +271,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.addEventListener("hashchange", renderAll);
+  window.addEventListener("storage", (e) => {
+    if (e.key === TABIBI_STORAGE_KEY) renderAll();
+  });
 
   renderAll();
 });

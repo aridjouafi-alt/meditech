@@ -7,8 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
     welcomeName.textContent = patient.firstName;
   }
 
+  const todayIso = getTodayISO();
   const upcoming = appointments
-    .filter((a) => a.status === "confirmed" || a.status === "pending")
+    .filter(
+      (a) => (a.status === "confirmed" || a.status === "pending") && a.date >= todayIso
+    )
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
   const confirmedCount = upcoming.filter((a) => a.status === "confirmed").length;

@@ -35,20 +35,47 @@ document.addEventListener("DOMContentLoaded", () => {
     attachLiveValidationClear(medicalForm);
   }
 
+  /* Scales an image down (max side `max` px) so it fits comfortably in
+   * localStorage. SVGs and small images are kept as they are. */
+  function shrinkImage(dataUrl, max) {
+    return new Promise((resolve, reject) => {
+      if (/^data:image\/svg/.test(dataUrl)) {
+        resolve(dataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+  }
+
   function loadProfile() {
     const { patient } = getData();
     if (!patient) return;
 
     const fullName = `${patient.firstName} ${patient.lastName}`.trim();
 
-    if (avatarPreview && patient.avatar) {
-      avatarPreview.src = patient.avatar;
+    if (avatarPreview) {
+      avatarPreview.src = patient.avatar || DEFAULT_AVATAR;
       avatarPreview.alt = fullName;
     }
     if (profileNameEl) profileNameEl.textContent = fullName;
     if (metaValues[0]) metaValues[0].textContent = `#${patient.id}`;
-    if (metaWilaya) metaWilaya.textContent = patient.wilaya;
-    if (metaBloodType) metaBloodType.textContent = patient.bloodType;
+    if (metaWilaya) metaWilaya.textContent = patient.wilaya || "—";
+    if (metaBloodType) metaBloodType.textContent = patient.bloodType || "—";
 
     if (firstNameInput) firstNameInput.value = patient.firstName || "";
     if (lastNameInput) lastNameInput.value = patient.lastName || "";
@@ -105,54 +132,44 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const reader = new FileReader();
-reader.onload = () => {
-        const data = getData();
-        data.patient.avatar = reader.result;
+      reader.onload = () => {
+        shrinkImage(reader.result, 256)
+          .then((avatarUrl) => {
+            // Stored once, on this patient's own profile (keyed by user ID).
+            // Doctors read it live from there, so no copies to keep in sync.
+            const data = getData();
+            data.patient.avatar = avatarUrl;
 
-        if (!saveData(data)) {
-          if (avatarForm) {
-            showFormFeedback(
-              avatarForm,
-              "Browser storage is full. Try a smaller image.",
-              "error"
-            );
-          }
-          showToast("Could not save photo: storage limit exceeded.", "error");
-          return;
-        }
+            if (!saveData(data)) {
+              if (avatarForm) {
+                showFormFeedback(
+                  avatarForm,
+                  "Browser storage is full. Try a smaller image.",
+                  "error"
+                );
+              }
+              showToast("Could not save photo: storage limit exceeded.", "error");
+              return;
+            }
 
-        // Sync updated patient photo to Doctor Portal state
-        try {
-          const docRaw = localStorage.getItem("tabibi_doctor_portal_state_v1");
-          if (docRaw) {
-            const docState = JSON.parse(docRaw);
-            const fullName = `${data.patient.firstName} ${data.patient.lastName}`.trim().toLowerCase();
-            [
-              docState.appointmentRequests,
-              docState.upcomingAppointments,
-              docState.patients,
-              docState.conversations,
-            ].forEach((list) => {
-              if (!Array.isArray(list)) return;
-              list.forEach((item) => {
-                const itemName = (item.patientName || item.name || "").trim().toLowerCase();
-                if (itemName === fullName) {
-                  item.photo = reader.result;
-                }
-              });
-            });
-            localStorage.setItem("tabibi_doctor_portal_state_v1", JSON.stringify(docState));
-          }
-        } catch (_) {}
-
-        loadProfile();
-        if (typeof syncPatientHeader === "function") {
-          syncPatientHeader();
-        }
-        if (avatarForm) {
-          showFormFeedback(avatarForm, "Profile photo updated.", "success", 3500);
-        }
-        showToast("Profile photo updated successfully.", "success");
+            loadProfile();
+            if (typeof syncPatientHeader === "function") {
+              syncPatientHeader();
+            }
+            if (avatarForm) {
+              showFormFeedback(avatarForm, "Profile photo updated.", "success", 3500);
+            }
+            showToast("Profile photo updated successfully.", "success");
+          })
+          .catch(() => {
+            if (avatarForm) {
+              showFormFeedback(avatarForm, "Failed to read the selected image file.", "error");
+            }
+            showToast("Could not read image file.", "error");
+          })
+          .finally(() => {
+            avatarUpload.value = "";
+          });
       };
 
       reader.onerror = () => {
@@ -263,6 +280,20 @@ reader.onload = () => {
         return;
       }
 
+      // The email is also the login: keep the account in step, and never
+      // take an email that belongs to another account.
+      const session = TABIBI_AUTH.current();
+      const owner = TABIBI_AUTH.findUserByEmail(email);
+      if (owner && session && owner.id !== session.id) {
+        showFieldError(emailInput, "This email is already used by another account.");
+        showFormFeedback(
+          personalForm,
+          "Please fix the highlighted errors before saving your personal information.",
+          "error"
+        );
+        return;
+      }
+
       const data = getData();
       data.patient.firstName = firstName;
       data.patient.lastName = lastName;
@@ -278,6 +309,22 @@ reader.onload = () => {
           "error"
         );
         return;
+      }
+
+      if (session) {
+        TABIBI_AUTH.updateUser(session.id, {
+          firstName,
+          lastName,
+          email: email.toLowerCase(),
+        });
+        const sess = TABIBI_AUTH.getSession();
+        if (sess) {
+          sess.firstName = firstName;
+          sess.lastName = lastName;
+          sess.name = `${firstName} ${lastName}`;
+          sess.email = email.toLowerCase();
+          setCurrentUser(sess);
+        }
       }
 
       loadProfile();

@@ -29,7 +29,7 @@
 .chat-sidebar {
   display: flex;
   flex-direction: column;
-  border-right: var(--borders);
+  border-inline-end: var(--borders);
   background-color: var(--color-cards);
 }
 
@@ -84,7 +84,7 @@
   text-decoration: none;
   color: var(--color-text);
   border-bottom: var(--borders);
-  border-left: 4px solid transparent;
+  border-inline-start: 4px solid transparent;
   transition: background-color 0.3s ease;
 }
 
@@ -94,21 +94,21 @@
 
 .item-meziane {
   background-color: var(--color-primary-light);
-  border-left-color: var(--color-primary);
+  border-inline-start-color: var(--color-primary);
 }
 
 #conversation-idir:target ~ .chat-sidebar .item-meziane,
 #conversation-khelifi:target ~ .chat-sidebar .item-meziane,
 #conversation-benali:target ~ .chat-sidebar .item-meziane {
   background-color: transparent;
-  border-left-color: transparent;
+  border-inline-start-color: transparent;
 }
 
 #conversation-idir:target ~ .chat-sidebar .item-idir,
 #conversation-khelifi:target ~ .chat-sidebar .item-khelifi,
 #conversation-benali:target ~ .chat-sidebar .item-benali {
   background-color: var(--color-primary-light);
-  border-left-color: var(--color-primary);
+  border-inline-start-color: var(--color-primary);
 }
 
 .conversation-avatar {
@@ -351,7 +351,7 @@
   }
 
   .chat-sidebar {
-    border-right: none;
+    border-inline-end: none;
     border-bottom: var(--borders);
   }
 

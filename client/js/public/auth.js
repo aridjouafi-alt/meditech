@@ -1,62 +1,15 @@
 (function () {
   "use strict";
 
-  const AUTH_USERS_KEY = "tabibi_auth_users_v1";
-  const CURRENT_USER_KEY = "currentUser";
-  const PATIENT_DATA_KEY = "tabibiData";
-  const DOCTOR_STATE_KEY = "tabibi_doctor_portal_state_v1";
   const ADMIN_STATE_KEY = "tabibi_admin_portal_state_v1";
 
   const ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png"];
 
   /* -------------------------- STORAGE HELPERS -------------------------- */
+  /* Accounts and sessions live in storage.js (TABIBI_AUTH). */
 
   function getBasePath() {
     return document.body?.dataset?.base || "";
-  }
-
-  function loadUsers() {
-    let saved = [];
-    try {
-      const raw = localStorage.getItem(AUTH_USERS_KEY);
-      if (raw) saved = JSON.parse(raw);
-    } catch (_) {
-      saved = [];
-    }
-
-    const demoList = Array.isArray(window.DEMO_USERS)
-      ? window.DEMO_USERS
-      : typeof DEMO_USERS !== "undefined"
-        ? DEMO_USERS
-        : [];
-
-    const byEmail = new Map();
-    demoList.forEach((u) => byEmail.set(u.email.toLowerCase(), { ...u }));
-    if (Array.isArray(saved)) {
-      saved.forEach((u) => {
-        if (u && u.email) byEmail.set(u.email.toLowerCase(), { ...u });
-      });
-    }
-    return Array.from(byEmail.values());
-  }
-
-  function saveUser(user) {
-    const users = loadUsers();
-    const emailLower = user.email.toLowerCase();
-    const index = users.findIndex((u) => u.email.toLowerCase() === emailLower);
-    if (index >= 0) {
-      users[index] = user;
-    } else {
-      users.push(user);
-    }
-    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-  }
-
-  function findUserByEmail(email) {
-    const clean = String(email || "")
-      .trim()
-      .toLowerCase();
-    return loadUsers().find((u) => u.email.toLowerCase() === clean) || null;
   }
 
   function getDoctorStatusFromAdmin(email, fallbackStatus) {
@@ -79,89 +32,28 @@
     return fallbackStatus;
   }
 
+  /* Starts the session. A new patient always gets a fresh, independent
+   * profile (default avatar, empty fields): nothing is copied from anyone. */
   function startSession(user) {
-    const sessionUser = {
-      id: user.id,
-      role: user.role,
-      firstName: user.firstName || "",
-      lastName: user.lastName || "",
-      name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
-      email: user.email,
-      specialty: user.specialty || "",
-      status: user.status || "approved",
-    };
-
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(sessionUser));
+    TABIBI_AUTH.startSession(user);
 
     if (user.role === "patient") {
-      try {
-        const raw = localStorage.getItem(PATIENT_DATA_KEY);
-        const baseData = raw
-          ? JSON.parse(raw)
-          : typeof DEFAULT_TABIBI_DATA !== "undefined"
-            ? JSON.parse(JSON.stringify(DEFAULT_TABIBI_DATA))
-            : { patient: {} };
-
-        baseData.patient = {
-          ...(baseData.patient || {}),
-          id: user.id || baseData.patient?.id || "PT-NEW",
-          firstName: user.firstName || baseData.patient?.firstName || "",
-          lastName: user.lastName || baseData.patient?.lastName || "",
-          email: user.email,
-          password: user.password || baseData.patient?.password || "",
-        };
-
-        localStorage.setItem(PATIENT_DATA_KEY, JSON.stringify(baseData));
-      } catch (_) {}
+      const db = TABIBI_STORE.readDB();
+      if (!db.patients[user.id]) {
+        db.patients[user.id] = newPatientProfile(user);
+        TABIBI_STORE.writeDB(db);
+      }
     }
     if (user.role === "doctor") {
-      try {
-        const raw = localStorage.getItem(DOCTOR_STATE_KEY);
-        const baseDoc = raw
-          ? JSON.parse(raw)
-          : typeof DEFAULT_DOCTOR_DATA !== "undefined"
-            ? JSON.parse(JSON.stringify(DEFAULT_DOCTOR_DATA))
-            : { doctor: {} };
-
-        // Only populate if she isn't already the active stored doctor (preserves saved profile edits)
-        if (baseDoc.doctor?.email?.toLowerCase() !== user.email.toLowerCase()) {
-          const adminRaw = localStorage.getItem(ADMIN_STATE_KEY);
-          const adminState = adminRaw
-            ? JSON.parse(adminRaw)
-            : typeof DEFAULT_ADMIN_DATA !== "undefined"
-              ? DEFAULT_ADMIN_DATA
-              : null;
-
-          const storedDoc = adminState?.doctorRequests?.find(
-            (d) =>
-              String(d.email || "").toLowerCase() === user.email.toLowerCase(),
-          );
-
-          const fullName =
-            storedDoc?.name ||
-            `Dr. ${user.firstName || ""} ${user.lastName || ""}`.trim();
-
-          baseDoc.doctor = {
-            ...(baseDoc.doctor || {}),
-            ...(storedDoc || {}),
-            name: fullName,
-            email: user.email,
-            specialty:
-              storedDoc?.specialty ||
-              user.specialty ||
-              baseDoc.doctor?.specialty ||
-              "General Medicine",
-            city: storedDoc?.wilaya || baseDoc.doctor?.city || "Algiers",
-            status: "Approved",
-          };
-        }
-
-        localStorage.setItem(DOCTOR_STATE_KEY, JSON.stringify(baseDoc));
-      } catch (_) {}
+      readDoctorState(user.id); // creates this doctor's own portal on first login
     }
   }
 
-  function syncDoctorRequestToAdmin(doctorUser, fileNames) {
+  /* Adds the registration to the admin's review list. Only what the doctor
+   * actually submitted is stored; the files themselves are in TABIBI_DOCS
+   * (IndexedDB) and `documents` holds their details. Returns false when the
+   * admin state could not be written. */
+  function syncDoctorRequestToAdmin(doctorUser, reqId, documents) {
     try {
       const raw = localStorage.getItem(ADMIN_STATE_KEY);
       const adminState = raw
@@ -177,43 +69,40 @@
         adminState.doctorRequests = [];
       }
 
-      const today = new Date().toISOString().slice(0, 10);
-      const reqId = `req-doc-${Date.now()}`;
-      const specialtyText = doctorUser.specialty || "General Medicine";
+      const today = getTodayISO();
+      const specialtyText = doctorUser.specialty || "";
 
       const newRequest = {
         id: reqId,
+        userId: doctorUser.id,
+        firstName: doctorUser.firstName,
+        lastName: doctorUser.lastName,
         name: `Dr. ${doctorUser.firstName} ${doctorUser.lastName}`.trim(),
         specialty: specialtyText,
         specialtyKey: specialtyText.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
-        credentials: "MD",
-        photo: "../../assets/images/doctor1.png",
         email: doctorUser.email,
-        phone: "Not provided",
-        dob: "",
-        experience: "1",
-        wilaya: "Algiers",
-        wilayaKey: "algiers",
-        clinicAddress: "Pending verification",
-        languages: "Arabic, French",
         licenseNumber: doctorUser.licenseNumber || "",
-        bio: "Newly registered physician awaiting license verification.",
         submittedOn: today,
         status: "pending",
         reviewedOn: "",
         reviewedBy: "",
         rejectionReason: "",
         adminNote: "",
-        documents: fileNames.map((doc, idx) => ({
-          id: `${reqId}-doc-${idx + 1}`,
-          typeLabel: doc.label,
-          fileName: doc.name,
-          uploadedOn: today,
-          url: "#",
-        })),
+        documents,
       };
 
       adminState.doctorRequests.unshift(newRequest);
+
+      if (!Array.isArray(adminState.notifications)) adminState.notifications = [];
+      adminState.notifications.unshift({
+        id: `anotif-${Date.now()}`,
+        category: "doctor-requests",
+        title: "New doctor registration",
+        message: `${newRequest.name} (${specialtyText}) is waiting for review.`,
+        time: "Just now",
+        read: false,
+        link: `doctor-profile.html?id=${reqId}`,
+      });
 
       if (adminState.dashboardStats) {
         adminState.dashboardStats.pendingDoctorRequests =
@@ -223,15 +112,22 @@
       }
 
       localStorage.setItem(ADMIN_STATE_KEY, JSON.stringify(adminState));
+      return true;
     } catch (_) {
-      // ignore storage errors
+      return false;
     }
   }
 
   /* ------------------------- UI / VALIDATION --------------------------- */
 
+  /* Password fields are wrapped (eye toggle): errors go after the wrapper. */
+  function errorAnchor(field) {
+    return field.closest(".password-field") || field;
+  }
+
   function getOrCreateFieldError(field) {
-    let next = field.nextElementSibling;
+    const anchor = errorAnchor(field);
+    let next = anchor.nextElementSibling;
     if (next && next.classList.contains("field-error")) {
       return next;
     }
@@ -239,7 +135,7 @@
     msg.className = "field-error";
     msg.setAttribute("role", "alert");
     msg.hidden = true;
-    field.insertAdjacentElement("afterend", msg);
+    anchor.insertAdjacentElement("afterend", msg);
     return msg;
   }
 
@@ -252,7 +148,7 @@
 
   function clearFieldError(field) {
     field.classList.remove("is-invalid");
-    const next = field.nextElementSibling;
+    const next = errorAnchor(field).nextElementSibling;
     if (next && next.classList.contains("field-error")) {
       next.textContent = "";
       next.hidden = true;
@@ -377,14 +273,18 @@
 
   /* --------------------------- FORM HANDLERS --------------------------- */
 
-  function handleLogin(form) {
+  function t(text) {
+    return window.TABIBI_I18N ? window.TABIBI_I18N.t(text) : text;
+  }
+
+  async function handleLogin(form) {
     const email = form.email.value.trim().toLowerCase();
     const password = form.password.value;
     const expectedRole = form.dataset.role || "patient";
 
-    const account = findUserByEmail(email);
-    if (!account || account.password !== password) {
-      showFormMessage(form, "Invalid email or password.", "error");
+    const account = TABIBI_AUTH.findUserByEmail(email);
+    if (!account || !(await TABIBI_AUTH.verifyPassword(account, password))) {
+      showFormMessage(form, t("Invalid email or password."), "error");
       return;
     }
 
@@ -396,30 +296,31 @@
       if (account.role === "doctor") {
         showFormMessage(
           form,
-          "This is a doctor account. Please use the Doctor sign in page.",
+          t("This is a doctor account. Please use the Doctor sign in page."),
           "error",
         );
       } else {
         showFormMessage(
           form,
-          "Please sign in from the main Tabibi sign-in page.",
+          t("Please sign in from the main Tabibi sign-in page."),
           "error",
         );
       }
       return;
     }
 
-    // Check doctor approval status (including updates made in the Admin Portal)
+    // Doctor approval: the account status is authoritative; the admin request
+    // is only consulted while the account is still pending.
     if (account.role === "doctor") {
-      const currentStatus = getDoctorStatusFromAdmin(
-        account.email,
-        account.status || "pending",
-      );
+      let currentStatus = account.status || "pending";
+      if (currentStatus === "pending") {
+        currentStatus = getDoctorStatusFromAdmin(account.email, "pending");
+      }
 
       if (currentStatus === "pending") {
         showFormMessage(
           form,
-          "Your doctor account is still pending license verification.",
+          t("Your doctor account is still pending license verification."),
           "error",
         );
         return;
@@ -427,13 +328,19 @@
       if (currentStatus === "rejected") {
         showFormMessage(
           form,
-          "Your registration was not approved. Please contact Tabibi support.",
+          t("Your registration was not approved. Please contact Tabibi support."),
           "error",
         );
         return;
       }
       account.status = currentStatus;
     }
+
+    // Upgrade legacy plain-text passwords to a hash on successful login.
+    if (!account.passwordHash) {
+      await TABIBI_AUTH.setPassword(account, password);
+    }
+    TABIBI_AUTH.saveUser(account);
 
     startSession(account);
 
@@ -450,32 +357,36 @@
     window.location.href = getBasePath() + target;
   }
 
-  function handlePatientSignup(form) {
+  async function handlePatientSignup(form) {
     const firstName = form.first_name.value.trim();
     const lastName = form.last_name.value.trim();
     const email = form.email.value.trim().toLowerCase();
     const password = form.password.value;
 
-    if (findUserByEmail(email)) {
+    if (TABIBI_AUTH.findUserByEmail(email)) {
       showFormMessage(
         form,
-        "An account with this email already exists. Try signing in instead.",
+        t("An account with this email already exists. Try signing in instead."),
         "error",
       );
       return;
     }
 
     const newPatient = {
-      id: `PT-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: TABIBI_AUTH.newUserId("PT"),
       role: "patient",
       firstName,
       lastName,
       email,
-      password,
       status: "approved",
+      createdAt: Date.now(),
     };
+    await TABIBI_AUTH.setPassword(newPatient, password);
 
-    saveUser(newPatient);
+    if (!TABIBI_AUTH.saveUser(newPatient)) {
+      showFormMessage(form, t("Could not create your account: browser storage is full."), "error");
+      return;
+    }
     startSession(newPatient);
 
     const routes =
@@ -487,7 +398,7 @@
     window.location.href = getBasePath() + routes.patient;
   }
 
-  function handleDoctorSignup(form) {
+  async function handleDoctorSignup(form) {
     const firstName = form.first_name.value.trim();
     const lastName = form.last_name.value.trim();
     const specialty = form.specialty.value;
@@ -495,73 +406,100 @@
     const email = form.email.value.trim().toLowerCase();
     const password = form.password.value;
 
-    if (findUserByEmail(email)) {
+    if (TABIBI_AUTH.findUserByEmail(email)) {
       showFormMessage(
         form,
-        "An account with this email already exists.",
+        t("An account with this email already exists."),
         "error",
       );
       return;
     }
 
-    const uploadedDocs = [];
-    const fileMap = [
-      { input: form.license_file, label: "Medical License" },
-      { input: form.diploma_file, label: "Medical Degree / Diploma" },
-      { input: form.id_file, label: "National ID / Passport" },
-      { input: form.other_files, label: "Additional Certificate" },
-    ];
-
-    fileMap.forEach(({ input, label }) => {
-      if (input && input.files) {
-        Array.from(input.files).forEach((f) => {
-          uploadedDocs.push({ label, name: f.name });
-        });
-      }
-    });
-
     const newDoctor = {
-      id: `DOC-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: TABIBI_AUTH.newUserId("DOC"),
       role: "doctor",
       firstName,
       lastName,
       specialty,
       licenseNumber,
       email,
-      password,
       status: "pending",
+      createdAt: Date.now(),
     };
+    const reqId = `req-doc-${Date.now()}`;
 
-    saveUser(newDoctor);
-    syncDoctorRequestToAdmin(newDoctor, uploadedDocs);
+    // The real files, kept with their category, request and doctor
+    const fileMap = [
+      { input: form.license_file, category: "license", label: "Medical license" },
+      { input: form.diploma_file, category: "diploma", label: "Medical degree or diploma" },
+      { input: form.id_file, category: "id", label: "National ID or passport" },
+      { input: form.other_files, category: "other", label: "Other certificates" },
+    ];
+    const records = [];
+    fileMap.forEach(({ input, category, label }) => {
+      Array.from((input && input.files) || []).forEach((file) => {
+        records.push({
+          id: `${reqId}-${category}-${records.length + 1}`,
+          requestId: reqId,
+          ownerUserId: newDoctor.id,
+          category,
+          label,
+          file,
+        });
+      });
+    });
+
+    if (!window.TABIBI_DOCS) {
+      showFormMessage(form, t("Your documents could not be saved in this browser. Please try again."), "error");
+      return;
+    }
+    try {
+      await window.TABIBI_DOCS.saveAll(records);
+    } catch (err) {
+      showFormMessage(
+        form,
+        t("Your documents could not be saved in this browser (storage is full or unavailable). Please try smaller files or another browser."),
+        "error",
+      );
+      return;
+    }
+
+    const documents = records.map((r) => ({
+      id: r.id,
+      category: r.category,
+      typeLabel: r.label,
+      fileName: r.file.name,
+      fileType: r.file.type || "",
+      size: r.file.size,
+      uploadedOn: getTodayISO(),
+      stored: true,
+    }));
+
+    await TABIBI_AUTH.setPassword(newDoctor, password);
+    if (!syncDoctorRequestToAdmin(newDoctor, reqId, documents)) {
+      await window.TABIBI_DOCS.removeAll(records.map((r) => r.id)).catch(() => {});
+      showFormMessage(form, t("Your registration could not be saved in this browser. Please try again."), "error");
+      return;
+    }
+    TABIBI_AUTH.saveUser(newDoctor);
 
     form.reset();
     showFormMessage(
       form,
-      "Registration received! Your account will be activated once an administrator verifies your documents.",
+      t("Registration received! Your account will be activated once an administrator verifies your documents."),
       "success",
     );
   }
 
   function handleForgotPassword(form) {
     const email = form.email.value.trim().toLowerCase();
-    const existing = findUserByEmail(email);
-
-    if (!existing) {
-      showFormMessage(
-        form,
-        "If an account exists for this email, a password reset link has been sent.",
-        "success",
-      );
-      return;
-    }
-
+    // Same message whether or not the account exists (no account enumeration).
     showFormMessage(
       form,
-      `Password reset instructions have been sent to ${email}.`,
+      t("If an account exists for this email, a password reset link has been sent."),
       "success",
     );
-    form.reset();
+    if (TABIBI_AUTH.findUserByEmail(email)) form.reset();
   }
 
   /* --------------------------- INITIALIZATION -------------------------- */
@@ -609,10 +547,27 @@
         if (!validateForm(form)) return;
 
         const type = form.dataset.form;
-        if (type === "login") handleLogin(form);
-        else if (type === "signup") handlePatientSignup(form);
-        else if (type === "doctor-signup") handleDoctorSignup(form);
-        else if (type === "forgot") handleForgotPassword(form);
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const run =
+          type === "login"
+            ? handleLogin
+            : type === "signup"
+              ? handlePatientSignup
+              : type === "doctor-signup"
+                ? handleDoctorSignup
+                : type === "forgot"
+                  ? handleForgotPassword
+                  : null;
+        if (!run) return;
+        if (submitBtn) submitBtn.disabled = true;
+        Promise.resolve(run(form))
+          .catch((err) => {
+            console.error(err);
+            showFormMessage(form, t("Something went wrong. Please try again."), "error");
+          })
+          .finally(() => {
+            if (submitBtn) submitBtn.disabled = false;
+          });
       });
     });
   }

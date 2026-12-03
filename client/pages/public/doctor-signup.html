@@ -30,7 +30,6 @@
   <header>
     <a class="logo" href="../../index.html#home">
       <img src="../../assets/icons/tabibi_logo.png" alt="Tabibi logo">
-      <span class="brand-name">Tabibi</span>
     </a>
 
     <nav>
@@ -90,6 +89,10 @@
                  required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}"
                  data-pattern-message="Use at least one letter and one number.">
 
+          <label for="confirm">Confirm password</label>
+          <input type="password" id="confirm" name="confirm_password" autocomplete="new-password"
+                 required data-match="password">
+
           <fieldset class="docs">
             <legend>Verification documents</legend>
             <p class="docs-note">PDF, JPG or PNG, up to 5 MB each.</p>
@@ -116,6 +119,10 @@
 
 <script src="../../js/shared/data.js"></script>
 <script src="../../js/shared/storage.js"></script>
+<script src="../../js/shared/documents.js"></script>
+<script src="../../js/shared/sync.js"></script>
+<script src="../../js/shared/i18n.js"></script>
+<script src="../../js/shared/ui.js"></script>
 <script src="../../js/public/auth.js"></script>
 </body>
 </html>

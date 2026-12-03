@@ -16,6 +16,8 @@
     <script src="../../js/shared/data.js" defer></script>
     <script src="../../js/shared/storage.js" defer></script>
     <script src="../../js/shared/sync.js" defer></script>
+    <script src="../../js/shared/i18n.js" defer></script>
+    <script src="../../js/shared/ui.js" defer></script>
     <script src="../../js/patient/patient-common.js" defer></script>
     <script src="../../js/patient/history.js" defer></script>
     <title>Consultations History - Tabibi</title>
@@ -231,6 +233,18 @@
             value="1"
           />
           <label for="rate-1" title="1 star">&#9733;</label>
+        </div>
+
+        <div class="rating-comment">
+          <label for="rating-comment-input" class="rating-comment-label"
+            >Your review (optional)</label
+          >
+          <textarea
+            id="rating-comment-input"
+            rows="3"
+            maxlength="500"
+            placeholder="Share a few words about your consultation..."
+          ></textarea>
         </div>
 
         <div class="modal-actions">

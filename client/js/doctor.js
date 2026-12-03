@@ -17,8 +17,29 @@
 
   let pushNotification = () => {};
 
+  /* ---------------------------------------------------------------------
+   * Session: the logout page ends it; every other doctor page requires a
+   * signed-in doctor (pending/rejected doctors only reach the waiting page).
+   * ------------------------------------------------------------------- */
+  const PAGE = (window.location.pathname.split("/").pop() || "").toLowerCase();
+  const IS_LOGOUT_PAGE = PAGE === "doctor-logout.html";
+  const IS_WAITING_PAGE = PAGE === "doctor-waiting.html";
+  const HAS_AUTH = typeof TABIBI_AUTH !== "undefined";
+
+  if (IS_LOGOUT_PAGE && HAS_AUTH) {
+    TABIBI_AUTH.logout();
+    return;
+  }
+  const SESSION = HAS_AUTH
+    ? TABIBI_AUTH.requireRole("doctor", { allowUnapproved: IS_WAITING_PAGE })
+    : null;
+  if (HAS_AUTH && !SESSION) return;
+  const DOCTOR_UID = store.userId || (SESSION && SESSION.id) || null;
+
   onReady(() => {
     // Shared UI & Dynamic Data Hydration (runs on all pages)
+    hydrateFromShared();
+    syncDynamicDates();
     initSharedDoctorProfile();
     initSharedFooter();
     initSidebarToggle();
@@ -173,6 +194,7 @@
     };
 
     renderNotifications();
+    document.addEventListener("tabibi:notifications-changed", renderNotifications);
 
     pushNotification = (titleText, bodyText, href = "#") => {
       store.state.notifications.unshift({
@@ -288,15 +310,22 @@
     const renderNextPatient = () => {
       const container = document.getElementById("next-patient-card");
       const np = store.state.nextPatient;
-      if (!container || !np) return;
+      if (!container) return;
+      if (!np) {
+        container.innerHTML = `
+          <h3>Next Patient</h3>
+          <p class="patient-diagnosis">No upcoming confirmed appointments.</p>
+        `;
+        return;
+      }
 
       container.innerHTML = `
         <h3>Next Patient</h3>
         <div class="next-patient-header">
-          <img src="${np.photo}" alt="${escapeHtml(np.name)}" class="patient-photo" />
+          <img src="${escapeHtml(np.photo)}" alt="${escapeHtml(np.name)}" class="patient-photo" />
           <div>
-            <p class="patient-name">${escapeHtml(np.name)}</p>
-            <p class="patient-diagnosis">${escapeHtml(np.diagnosis)}</p>
+            <p class="patient-name" data-i18n-skip>${escapeHtml(np.name)}</p>
+            <p class="patient-diagnosis" data-i18n-skip>${escapeHtml(np.diagnosis)}</p>
           </div>
           <a href="doctor-chat.html" class="btn">Chat</a>
         </div>
@@ -331,10 +360,10 @@
         li.className = "request";
         li.dataset.reqId = req.id;
         li.innerHTML = `
-          <img src="${req.photo}" alt="" class="patient-photo" />
+          <img src="${escapeHtml(req.photo)}" alt="" class="patient-photo" />
           <div class="request-info">
-            <p class="patient-name">${escapeHtml(req.patientName)}</p>
-            <p class="patient-diagnosis">${escapeHtml(req.reason)} · ${escapeHtml(req.dateTime)}</p>
+            <p class="patient-name" data-i18n-skip>${escapeHtml(req.patientName)}</p>
+            <p class="patient-diagnosis" data-i18n-skip>${escapeHtml(req.reason)} · ${escapeHtml(req.dateTime)}</p>
           </div>
           <div class="request-actions">
             <button type="button" class="btn-accept" aria-label="Accept ${escapeHtml(req.patientName)}">Accept</button>
@@ -359,7 +388,13 @@
         if (idx === -1) return;
 
         const [req] = store.state.appointmentRequests.splice(idx, 1);
-        if (acceptBtn) {
+        if (req.sharedAppointmentId) {
+          // Real booking: update the shared appointment and tell the patient.
+          sharedAppointmentAction(req.sharedAppointmentId, acceptBtn ? "confirmed" : "declined");
+          if (acceptBtn) {
+            pushNotification("Appointment confirmed:", `${req.patientName} (${req.dateTime})`, "doctor-appointments.html");
+          }
+        } else if (acceptBtn) {
           store.state.upcomingAppointments.push({
             id: `app-${Date.now()}`,
             patientName: req.patientName,
@@ -387,8 +422,8 @@
       rows.forEach((item) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><img src="${item.photo}" alt="" class="patient-photo" /></td>
-          <td><span class="patient-name">${escapeHtml(item.name)}</span></td>
+          <td><img src="${escapeHtml(item.photo)}" alt="" class="patient-photo" /></td>
+          <td><span class="patient-name" data-i18n-skip>${escapeHtml(item.name)}</span></td>
           <td><span class="time-badge${item.ongoing ? " ongoing" : ""}">${escapeHtml(item.time)}</span></td>
         `;
         tbody.appendChild(tr);
@@ -634,7 +669,7 @@
       if (!avgEl || !barsEl || !rev) return;
 
       avgEl.innerHTML = `
-        ${escapeHtml(rev.average)} <span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        ${escapeHtml(rev.average)} ${starsHtml(rev.average)}
         <span>Based on ${rev.totalCount} verified reviews</span>
       `;
 
@@ -644,53 +679,62 @@
             `<li><span>${b.stars} ${b.stars === 1 ? "star" : "stars"}</span><progress value="${b.percent}" max="100"></progress></li>`
         )
         .join("");
+
+      // Latest reviews written by this doctor's own patients
+      let latestEl = document.getElementById("dashboard-latest-reviews");
+      if (!latestEl) {
+        latestEl = document.createElement("ul");
+        latestEl.id = "dashboard-latest-reviews";
+        latestEl.className = "dashboard-latest-reviews";
+        barsEl.insertAdjacentElement("afterend", latestEl);
+      }
+      const latest = (rev.reviews || []).filter((r) => r.real).slice(0, 2);
+      latestEl.hidden = latest.length === 0;
+      latestEl.innerHTML = latest
+        .map(
+          (r) => `
+            <li>
+              <strong data-i18n-skip>${escapeHtml(r.patientName)}</strong>
+              <span class="stars" aria-label="${r.rating} out of 5 stars">${"&#9733;".repeat(r.rating)}${"&#9734;".repeat(Math.max(0, 5 - r.rating))}</span>
+              ${r.comment ? `<p data-i18n-skip>${escapeHtml(r.comment)}</p>` : ""}
+            </li>`,
+        )
+        .join("");
     };
 
+    /* Month calendar: real current month, ‹ › navigation, a marker on days
+     * with appointments (click opens that week in the calendar page). */
+    let miniOffset = 0;
     const renderMiniCalendar = () => {
       const table = document.getElementById("dashboard-mini-calendar");
-      const cal = store.state.miniCalendar;
-      if (!table || !cal) return;
+      if (!table) return;
+      const now = new Date();
+      const view = new Date(now.getFullYear(), now.getMonth() + miniOffset, 1);
 
-      const monthName = new Intl.DateTimeFormat("en-GB", {
-        month: "long",
-        year: "numeric",
-      }).format(new Date(cal.year, cal.monthIndex, 1));
+      const marks = {};
+      []
+        .concat(store.state.upcomingAppointments || [], store.state.appointmentRequests || [])
+        .forEach((a) => {
+          const p = parseApptDateTime(a);
+          if (!p) return;
+          const label = `${a.patientName}${a.time ? ` ${a.time}` : ""}`;
+          marks[p.iso] = marks[p.iso] ? `${marks[p.iso]}, ${label}` : label;
+        });
 
-      const firstDayJs = new Date(cal.year, cal.monthIndex, 1).getDay(); // 0=Sun..6=Sat
-      const startOffset = (firstDayJs + 6) % 7; // Monday=0..Sunday=6
-      const daysInMonth = new Date(cal.year, cal.monthIndex + 1, 0).getDate();
-
-      let rowsHtml = "";
-      let day = 1;
-      for (let r = 0; r < 6 && day <= daysInMonth; r++) {
-        let cells = "";
-        for (let c = 0; c < 7; c++) {
-          if ((r === 0 && c < startOffset) || day > daysInMonth) {
-            cells += "<td></td>";
-          } else {
-            const cls = day === cal.todayDay ? ' class="today"' : "";
-            cells += `<td${cls}>${day}</td>`;
-            day++;
-          }
-        }
-        rowsHtml += `<tr>${cells}</tr>`;
+      if (window.TABIBI_UI) {
+        window.TABIBI_UI.renderMonthCalendar(table, {
+          year: view.getFullYear(),
+          month: view.getMonth(),
+          marks,
+          onNavigate(delta) {
+            miniOffset += delta;
+            renderMiniCalendar();
+          },
+          onSelect(iso) {
+            window.location.href = `doctor-calendar.html?date=${encodeURIComponent(iso)}`;
+          },
+        });
       }
-
-      table.innerHTML = `
-        <caption>${monthName}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Mo</th>
-            <th scope="col">Tu</th>
-            <th scope="col">We</th>
-            <th scope="col">Th</th>
-            <th scope="col">Fr</th>
-            <th scope="col">Sa</th>
-            <th scope="col">Su</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      `;
     };
 
     renderStats();
@@ -718,6 +762,18 @@
         },
         true,
       );
+
+      // after accept / refuse (original handler already ran) refresh the
+      // date-driven widgets
+      reqListEl.addEventListener("click", (event) => {
+        if (!event.target.closest(".btn-accept, .btn-refuse")) return;
+        syncDynamicDates();
+        renderStats();
+        renderNextPatient();
+        renderTodaySchedule();
+        renderDemographics();
+        renderMiniCalendar();
+      });
     }
 
     const nextPatientCard = document.getElementById("next-patient-card");
@@ -735,11 +791,16 @@
     }
 
     document.addEventListener("tabibi:appointments-changed", () => {
+      syncDynamicDates();
       renderStats();
       renderNextPatient();
+      renderDashboardRequests();
       renderTodaySchedule();
       renderDemographics();
+      renderDashboardReviews();
+      renderMiniCalendar();
     });
+    document.addEventListener("tabibi:language-changed", renderMiniCalendar);
   }
 
   /* =========================================================================
@@ -769,10 +830,10 @@
           li.className = "request";
           li.dataset.reqId = req.id;
           li.innerHTML = `
-            <img src="${req.photo}" alt="" class="patient-photo" />
+            <img src="${escapeHtml(req.photo)}" alt="" class="patient-photo" />
             <div class="request-info">
-              <p class="patient-name">${escapeHtml(req.patientName)}</p>
-              <p class="patient-diagnosis">${escapeHtml(req.reason)} · ${escapeHtml(req.dateTime)}</p>
+              <p class="patient-name" data-i18n-skip>${escapeHtml(req.patientName)}</p>
+              <p class="patient-diagnosis" data-i18n-skip>${escapeHtml(req.reason)} · ${escapeHtml(req.dateTime)}</p>
             </div>
             <div class="request-actions">
               <button type="button" class="btn-accept" aria-label="Accept ${escapeHtml(req.patientName)}">Accept</button>
@@ -791,10 +852,10 @@
           const tr = document.createElement("tr");
           tr.dataset.appId = app.id;
           tr.innerHTML = `
-            <td><img src="${app.photo}" alt="" class="patient-photo" /></td>
-            <td><span class="patient-name">${escapeHtml(app.patientName)}</span></td>
-            <td><span class="patient-diagnosis">${escapeHtml(app.reason)}</span></td>
-            <td>${escapeHtml(app.dateTime)}</td>
+            <td><img src="${escapeHtml(app.photo)}" alt="" class="patient-photo" /></td>
+            <td><span class="patient-name" data-i18n-skip>${escapeHtml(app.patientName)}</span></td>
+            <td><span class="patient-diagnosis" data-i18n-skip>${escapeHtml(app.reason)}</span></td>
+            <td data-i18n-skip>${escapeHtml(app.dateTime)}</td>
             <td><span class="status-badge confirmed">${escapeHtml(app.status)}</span></td>
             <td class="row-actions">
               <a href="doctor-chat.html" class="btn btn-small">Chat</a>
@@ -820,7 +881,16 @@
       if (idx === -1) return;
 
       const [req] = store.state.appointmentRequests.splice(idx, 1);
-      if (acceptBtn) {
+      if (req.sharedAppointmentId) {
+        sharedAppointmentAction(req.sharedAppointmentId, acceptBtn ? "confirmed" : "declined");
+        if (acceptBtn) {
+          pushNotification(
+            "Appointment confirmed:",
+            `${req.patientName} · ${req.dateTime}`,
+            "doctor-appointments.html"
+          );
+        }
+      } else if (acceptBtn) {
         store.state.upcomingAppointments.push({
           id: `app-${Date.now()}`,
           patientName: req.patientName,
@@ -839,6 +909,7 @@
 
       store.save();
       renderAppointments();
+      document.dispatchEvent(new CustomEvent("tabibi:appointments-changed"));
     });
 
     upcomingBody.addEventListener("click", (event) => {
@@ -851,7 +922,10 @@
         (a) => a.id === tr.dataset.appId
       );
       if (idx !== -1) {
-        store.state.upcomingAppointments.splice(idx, 1);
+        const [app] = store.state.upcomingAppointments.splice(idx, 1);
+        if (app.sharedAppointmentId) {
+          sharedAppointmentAction(app.sharedAppointmentId, "cancelled");
+        }
         store.save();
         renderAppointments();
       }
@@ -932,6 +1006,13 @@
 
     const baseMonday = new Date(`${calData.baseMonday}T00:00:00`);
     let weekOffset = 0;
+
+    // doctor-calendar.html?date=YYYY-MM-DD opens the week of that date
+    const requestedDate = new URLSearchParams(window.location.search).get("date");
+    if (requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
+      const cell = calendarCellFor(requestedDate, 0);
+      if (cell) weekOffset = cell.week;
+    }
 
     const MONTHS_EN = {
       january: "01",
@@ -1042,7 +1123,7 @@
     };
 
     const isSlotWithinWorkingHours = (dayIndex, hour) => {
-      const dayCfg = (calData.workingHours || [])[dayIndex];
+      const dayCfg = workingHoursForColumn(calData, dayIndex);
       if (!dayCfg || !dayCfg.enabled) return false;
       const start = (dayCfg.start || "09:00").slice(0, 5);
       const end = (dayCfg.end || "17:00").slice(0, 5);
@@ -1055,7 +1136,7 @@
       const end = new Date(start);
       end.setDate(start.getDate() + 6);
 
-      const fmtMonth = new Intl.DateTimeFormat("en-GB", { month: "long" });
+      const fmtMonth = new Intl.DateTimeFormat(uiLocale(), { month: "long" });
       if (weekTitle) {
         const startMonth = fmtMonth.format(start);
         const endMonth = fmtMonth.format(end);
@@ -1070,7 +1151,8 @@
           .map((dayName, idx) => {
             const d = new Date(start);
             d.setDate(start.getDate() + idx);
-            return `<th scope="col"><span class="day-name">${dayName}</span><span class="day-number">${d.getDate()}</span></th>`;
+            const localName = new Intl.DateTimeFormat(uiLocale(), { weekday: "short" }).format(d);
+            return `<th scope="col" data-i18n-skip><span class="day-name">${escapeHtml(localName || dayName)}</span><span class="day-number">${d.getDate()}</span></th>`;
           })
           .join("");
         gridHead.innerHTML = `<tr><th class="corner" scope="col">Time</th>${ths}</tr>`;
@@ -1383,8 +1465,8 @@
     }
 
     /* =====================================================================
-     * ADDED: dynamic calendar (driven by working hours, blocked slots and
-     * the real appointment lists instead of the static demo data)
+     * ADDED: dynamic calendar (driven by working hours, slot duration,
+     * blocked slots and the real appointments instead of the static data)
      * ===================================================================== */
     const renderDynamicWeek = () => {
       if (!gridBody) return;
@@ -1397,98 +1479,121 @@
         weekIsos.push(toLocalIsoDate(cell));
       }
 
+      // rows follow the saved consultation duration (15 / 30 / 60 min ...)
+      const step = Math.min(
+        240,
+        Math.max(5, parseInt(calData.slotDuration, 10) || 30),
+      );
+      const rowOf = (m) => Math.floor(m / step) * step;
+
       const wh = calData.workingHours || [];
       const enabled = wh.filter((d) => d.enabled);
-      let startH = 9;
-      let endH = 17;
+      let startM = 9 * 60;
+      let endM = 17 * 60;
       if (enabled.length > 0) {
-        startH = Math.min(
-          ...enabled.map((d) => Math.floor((toMinutes(d.start) ?? 540) / 60)),
-        );
-        endH = Math.max(
-          ...enabled.map((d) => Math.ceil((toMinutes(d.end) ?? 1020) / 60)),
-        );
+        startM = Math.min(...enabled.map((d) => toMinutes(d.start) ?? 540));
+        endM = Math.max(...enabled.map((d) => toMinutes(d.end) ?? 1020));
       }
-      const hourNums = new Set();
-      for (let h = startH; h < Math.max(endH, startH + 1); h++) hourNums.add(h);
+      const rowSet = new Set();
+      for (let m = rowOf(startM); m < Math.max(endM, startM + 1); m += step) {
+        rowSet.add(m);
+      }
 
-      const isWorking = (dayIdx, h) => {
-        const cfg = wh[dayIdx];
+      // working-hours entries are matched to calendar columns by day name
+      // (dayNames: Sat..Fri); days without an enabled entry are not working days
+      const cfgFor = (dayIdx) => workingHoursForColumn(calData, dayIdx);
+
+      const isWorking = (dayIdx, rowStart) => {
+        const cfg = cfgFor(dayIdx);
         if (!cfg || !cfg.enabled) return false;
         const s = toMinutes(cfg.start);
         const e = toMinutes(cfg.end);
         if (s === null || e === null) return false;
-        return s < h * 60 + 60 && e > h * 60;
+        return s < rowStart + step && e > rowStart;
       };
 
-      // events from the real upcoming appointments
+      const findBlocked = (iso, rowStart) =>
+        (calData.blockedSlots || []).find((blk) => {
+          if (getBlockedSlotIsoDate(blk) !== iso) return false;
+          const s = toMinutes(blk.from);
+          const e = toMinutes(blk.to);
+          return s !== null && e !== null && s < rowStart + step && e > rowStart;
+        }) || null;
+
       const cellEvents = {};
-      const addEvent = (d, h, ev) => {
-        const k = `${d}|${h}`;
-        (cellEvents[k] = cellEvents[k] || []).push(ev);
-        hourNums.add(h);
+      const addEvent = (d, minutes, ev) => {
+        const row = rowOf(minutes);
+        (cellEvents[`${d}|${row}`] = cellEvents[`${d}|${row}`] || []).push(ev);
+        rowSet.add(row);
       };
-      (store.state.upcomingAppointments || []).forEach((app) => {
+      const hhmm = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+
+      // real appointments: confirmed ones and pending requests, each with
+      // its own status (no static demo events)
+      const placeEvent = (app, status, statusLabel) => {
         const p = parseApptDateTime(app);
         if (!p || p.minutes === null) return;
         const c = calendarCellFor(p.iso, p.minutes);
         if (!c || c.week !== weekOffset) return;
-        addEvent(c.day, Math.floor(p.minutes / 60), {
-          time: `${pad2(Math.floor(p.minutes / 60))}:${pad2(p.minutes % 60)}`,
+        addEvent(c.day, p.minutes, {
+          time: hhmm(p.minutes),
           name: app.patientName,
           diagnosis: app.reason,
-          status: "confirmed",
-          statusLabel: app.status || "Confirmed",
+          status,
+          statusLabel,
         });
+      };
+      (store.state.upcomingAppointments || []).forEach((app) =>
+        placeEvent(app, "confirmed", "Confirmed"),
+      );
+      (store.state.appointmentRequests || []).forEach((req) =>
+        placeEvent(req, "pending", "Pending"),
+      );
+
+      // Only working days get a column. A day off keeps its column only
+      // while it still holds an appointment, so no booking is hidden.
+      const visibleDays = [0, 1, 2, 3, 4, 5, 6].filter((d) => {
+        const cfg = cfgFor(d);
+        if (cfg && cfg.enabled) return true;
+        return Object.keys(cellEvents).some((k) => k.startsWith(`${d}|`));
       });
 
-      // static events that still exist (removed ones were deleted from data)
-      const weekSlots = (calData.weeks || {})[String(weekOffset)] || {};
-      Object.keys(weekSlots).forEach((hourKey) => {
-        const h = parseInt(hourKey, 10);
-        Object.keys(weekSlots[hourKey] || {}).forEach((dStr) => {
-          const slot = weekSlots[hourKey][dStr];
-          if (!slot || slot.type !== "event") return;
-          const d = Number(dStr);
-          const dup = (cellEvents[`${d}|${h}`] || []).some(
-            (e) =>
-              String(e.name).toLowerCase() === String(slot.name).toLowerCase(),
-          );
-          if (!dup) addEvent(d, h, slot);
-        });
-      });
+      const rows = Array.from(rowSet)
+        .filter((m) => m >= 0 && m < 24 * 60)
+        .sort((a, b) => a - b);
+      calData.hours = rows.map(hhmm);
 
-      // hours covered by blocked slots in the visible week
-      (calData.blockedSlots || []).forEach((blk) => {
-        const idx = weekIsos.indexOf(getBlockedSlotIsoDate(blk));
-        if (idx === -1) return;
-        const s = toMinutes(blk.from);
-        const e = toMinutes(blk.to);
-        if (s === null || e === null) return;
-        for (let h = Math.floor(s / 60); h * 60 < e; h++) hourNums.add(h);
-      });
+      if (gridHead) {
+        const ths = visibleDays
+          .map((d) => {
+            const day = new Date(weekStart);
+            day.setDate(weekStart.getDate() + d);
+            const localName = new Intl.DateTimeFormat(uiLocale(), { weekday: "short" }).format(day);
+            return `<th scope="col" data-i18n-skip><span class="day-name">${escapeHtml(localName)}</span><span class="day-number">${day.getDate()}</span></th>`;
+          })
+          .join("");
+        gridHead.innerHTML = `<tr><th class="corner" scope="col">Time</th>${ths}</tr>`;
+      }
 
-      const hoursList = Array.from(hourNums)
-        .filter((h) => h >= 0 && h <= 23)
-        .sort((a, b) => a - b)
-        .map((h) => `${pad2(h)}:00`);
-      calData.hours = hoursList;
+      if (visibleDays.length === 0) {
+        gridBody.innerHTML = `<tr><td class="off">No working days configured.</td></tr>`;
+        return;
+      }
 
-      gridBody.innerHTML = hoursList
-        .map((hour) => {
-          const h = parseInt(hour, 10);
+      gridBody.innerHTML = rows
+        .map((rowStart) => {
           let tds = "";
-          for (let d = 0; d < 7; d++) {
-            const evs = cellEvents[`${d}|${h}`] || [];
-            const blk = findBlockedSlotForCell(weekIsos[d], hour);
+          for (const d of visibleDays) {
+            const evs = cellEvents[`${d}|${rowStart}`] || [];
+            const blk = findBlocked(weekIsos[d], rowStart);
             if (evs.length > 0) {
               tds += `<td>${evs
                 .map(
                   (slot) => `
                     <a href="doctor-appointments.html" class="event ${escapeHtml(slot.status)}">
                       <span class="event-time">${escapeHtml(slot.time)}</span>
-                      <span class="event-name">${escapeHtml(slot.name)}</span>
-                      <span class="event-diagnosis">${escapeHtml(slot.diagnosis)}</span>
+                      <span class="event-name" data-i18n-skip>${escapeHtml(slot.name)}</span>
+                      <span class="event-diagnosis" data-i18n-skip>${escapeHtml(slot.diagnosis)}</span>
                       <span class="event-status">${escapeHtml(slot.statusLabel)}</span>
                     </a>`,
                 )
@@ -1496,32 +1601,34 @@
             } else if (blk) {
               tds += `<td class="blocked" title="${escapeHtml(`${blk.reason} (${blk.from} – ${blk.to})`)}" data-block-id="${escapeHtml(blk.id || "")}">${escapeHtml(blk.reason)}</td>`;
             } else {
-              tds += isWorking(d, h) ? `<td></td>` : `<td class="off"></td>`;
+              tds += isWorking(d, rowStart) ? `<td></td>` : `<td class="off"></td>`;
             }
           }
-          return `<tr><th class="hour" scope="row">${hour}</th>${tds}</tr>`;
+          return `<tr><th class="hour" scope="row">${hhmm(rowStart)}</th>${tds}</tr>`;
         })
         .join("");
     };
 
     renderDynamicWeek();
 
-    // These listeners are registered after the original ones, so they run
-    // after the original handlers have updated the data.
+    // Registered after the original handlers, so they run after the data
+    // has been updated.
     navButtons.forEach((btn) => btn.addEventListener("click", renderDynamicWeek));
-    if (hoursForm) {
-      hoursForm.addEventListener("submit", () => renderDynamicWeek());
-    }
+    if (hoursForm) hoursForm.addEventListener("submit", () => renderDynamicWeek());
     if (slotSelect) {
-      slotSelect.addEventListener("change", () => renderDynamicWeek());
+      slotSelect.addEventListener("change", () => {
+        calData.slotDuration = slotSelect.value;
+        store.save();
+        renderDynamicWeek();
+      });
     }
-    if (blockForm) {
-      blockForm.addEventListener("submit", () => renderDynamicWeek());
-    }
-    if (blockList) {
-      blockList.addEventListener("click", () => renderDynamicWeek());
-    }
+    if (blockForm) blockForm.addEventListener("submit", () => renderDynamicWeek());
+    if (blockList) blockList.addEventListener("click", () => renderDynamicWeek());
     document.addEventListener("tabibi:appointments-changed", renderDynamicWeek);
+    document.addEventListener("tabibi:language-changed", () => {
+      renderWeek();
+      renderDynamicWeek();
+    });
 
     // Reschedule button next to the week navigation
     const weekNavEl = calendarSection.querySelector(".week-nav");
@@ -1588,9 +1695,9 @@
         const tr = document.createElement("tr");
         tr.dataset.rxId = rx.id;
         tr.innerHTML = `
-          <td><span class="patient-name">${escapeHtml(rx.patientName)}</span></td>
-          <td>${escapeHtml(rx.medication)}</td>
-          <td>${escapeHtml(rx.dosage)}</td>
+          <td><span class="patient-name" data-i18n-skip>${escapeHtml(rx.patientName)}</span></td>
+          <td data-i18n-skip>${escapeHtml(rx.medication)}</td>
+          <td data-i18n-skip>${escapeHtml(rx.dosage)}</td>
           <td>${escapeHtml(rx.date)}</td>
           <td><span class="status-badge active">${escapeHtml(rx.status)}</span></td>
           <td class="row-actions"><button type="button" class="btn-nav btn-small">View</button></td>
@@ -1618,6 +1725,7 @@
 
       const patientId = patientSelect?.value || "";
       const patientName =
+        (store.state.patients || []).find((p) => p.id === patientId)?.name ||
         patientSelect?.options[patientSelect.selectedIndex]?.textContent.trim() ||
         "";
       const medication = medInput?.value.trim() || "";
@@ -1673,8 +1781,8 @@
         year: "numeric",
       }).format(new Date());
 
-      store.state.prescriptions.unshift({
-        id: `rx-${Date.now()}`,
+      const rx = {
+        id: `RX-${Date.now().toString().slice(-6)}`,
         patientId,
         patientName,
         medication,
@@ -1682,8 +1790,26 @@
         date: today,
         status: "Active",
         instructions,
-      });
+      };
 
+      // A real patient receives it in their own record.
+      const target = (store.state.patients || []).find((p) => p.id === patientId);
+      if (target && target.real) {
+        const result =
+          typeof TABIBI_SYNC !== "undefined"
+            ? TABIBI_SYNC.onDoctorCreatedPrescription(rx, patientId, DOCTOR_UID)
+            : { ok: false };
+        if (!result.ok) {
+          showStatusBanner(
+            formStatus,
+            "You can only prescribe to patients who have an appointment with you.",
+            "error"
+          );
+          return;
+        }
+      }
+
+      store.state.prescriptions.unshift(rx);
       store.save();
       form.reset();
       renderPrescriptions(searchInput ? searchInput.value : "");
@@ -1783,8 +1909,13 @@
       if (cancelEditBtn) cancelEditBtn.hidden = true;
     };
 
+    // Published announcements live in the shared list;
+    // a doctor only sees and manages their own.
+    const myAnnouncements = () =>
+      typeof TABIBI_STORE !== "undefined" ? TABIBI_STORE.listMyAnnouncements() : [];
+
     const renderAnnouncements = () => {
-      const items = store.state.announcements || [];
+      const items = myAnnouncements();
       if (countBadge) countBadge.textContent = String(items.length);
       listEl.innerHTML = "";
 
@@ -1800,10 +1931,10 @@
         li.innerHTML = `
           <div class="announcement-head">
             <span class="category-badge ${escapeHtml(ann.category)}">${escapeHtml(ann.categoryLabel)}</span>
-            <time datetime="${escapeHtml(ann.isoDate)}">${escapeHtml(ann.displayDate)}</time>
+            <time datetime="${escapeHtml(ann.isoDate)}">${escapeHtml(formatLocalDate(ann.isoDate) || ann.displayDate)}</time>
           </div>
-          <h3>${escapeHtml(ann.title)}</h3>
-          <p>${escapeHtml(ann.message)}</p>
+          <h3 data-i18n-skip>${escapeHtml(ann.title)}</h3>
+          <p data-i18n-skip>${escapeHtml(ann.message)}</p>
           <div class="announcement-actions">
             <button type="button" class="btn btn-small btn-edit-ann">Edit</button>
             <button type="button" class="btn-refuse btn-small btn-delete-ann" aria-label="Delete announcement: ${escapeHtml(ann.title)}">Delete</button>
@@ -1814,6 +1945,7 @@
     };
 
     renderAnnouncements();
+    document.addEventListener("tabibi:language-changed", renderAnnouncements);
     updateCounter();
 
     if (messageInput) {
@@ -1849,17 +1981,21 @@
       if (!li) return;
 
       const annId = li.dataset.annId;
-      const idx = store.state.announcements.findIndex((a) => a.id === annId);
-      if (idx === -1) return;
+      const target = myAnnouncements().find((a) => a.id === annId);
+      if (!target) return;
 
       if (deleteBtn) {
-        const removed = store.state.announcements.splice(idx, 1)[0];
+        const result = TABIBI_STORE.deleteAnnouncement(annId);
+        if (!result.ok) {
+          showStatusBanner(formStatus, "Could not delete this announcement.", "error");
+          return;
+        }
+        const removed = result.announcement;
         if (editingId === annId) {
           form.reset();
           resetEditMode();
           updateCounter();
         }
-        store.save();
         renderAnnouncements();
         showStatusBanner(
           formStatus,
@@ -1870,7 +2006,6 @@
       }
 
       if (editBtn) {
-        const target = store.state.announcements[idx];
         editingId = target.id;
         if (categorySelect) categorySelect.value = target.category;
         if (titleInput) titleInput.value = target.title;
@@ -1890,8 +2025,9 @@
       hideStatusBanner(formStatus);
 
       const category = categorySelect?.value || "";
+      // Stored in the source language (the option text may be translated).
       const categoryLabel =
-        categorySelect?.options[categorySelect.selectedIndex]?.textContent.trim() ||
+        (store.state.announcementCategories || []).find((c) => c.value === category)?.label ||
         "Announcement";
       const title = titleInput?.value.trim() || "";
       const message = messageInput?.value.trim() || "";
@@ -1932,23 +2068,16 @@
         return;
       }
 
-      const now = new Date();
-      const isoDate = now.toISOString().slice(0, 10);
-      const displayDate = new Intl.DateTimeFormat("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }).format(now);
-
       if (editingId) {
-        const existing = store.state.announcements.find(
-          (a) => a.id === editingId
-        );
-        if (existing) {
-          existing.category = category;
-          existing.categoryLabel = categoryLabel;
-          existing.title = title;
-          existing.message = message;
+        const result = TABIBI_STORE.updateAnnouncement(editingId, {
+          category,
+          categoryLabel,
+          title,
+          message,
+        });
+        if (!result.ok) {
+          showStatusBanner(formStatus, "Could not update this announcement.", "error");
+          return;
         }
         resetEditMode();
         showStatusBanner(
@@ -1957,18 +2086,25 @@
           "success"
         );
       } else {
-        store.state.announcements.unshift({
-          id: `ann-${Date.now()}`,
+        const result = TABIBI_STORE.publishAnnouncement({
           category,
           categoryLabel,
-          isoDate,
-          displayDate,
           title,
           message,
         });
+        if (!result.ok) {
+          showStatusBanner(
+            formStatus,
+            result.error === "auth"
+              ? "Only approved doctors can publish announcements."
+              : "Could not publish: browser storage is full.",
+            "error"
+          );
+          return;
+        }
         showStatusBanner(
           formStatus,
-          `Announcement "${title}" published to all patients.`,
+          `Announcement "${title}" published.`,
           "success"
         );
         pushNotification(
@@ -2000,7 +2136,7 @@
     const chatSubtitle = document.getElementById("chat-subtitle");
     const chatPhoto = document.getElementById("chat-header-photo");
 
-    const conversations = store.state.conversations || [];
+    let conversations = store.state.conversations || [];
     let activeId = conversations[0]?.id || "";
 
     const getLastSnippet = (conv) => {
@@ -2015,10 +2151,10 @@
         const li = document.createElement("li");
         li.innerHTML = `
           <a href="#" class="conversation" data-conv-id="${conv.id}"${isCurrent ? ' aria-current="true"' : ""}>
-            <img src="${conv.photo}" alt="" class="patient-photo" />
+            <img src="${escapeHtml(conv.photo)}" alt="" class="patient-photo" />
             <div class="conversation-info">
-              <span class="patient-name">${escapeHtml(conv.patientName)}</span>
-              <span class="patient-diagnosis">${escapeHtml(getLastSnippet(conv))}</span>
+              <span class="patient-name" data-i18n-skip>${escapeHtml(conv.patientName)}</span>
+              <span class="patient-diagnosis" data-i18n-skip>${escapeHtml(getLastSnippet(conv))}</span>
             </div>
           </a>
         `;
@@ -2030,7 +2166,10 @@
       const conv = conversations.find((c) => c.id === activeId);
       if (!conv) return;
 
-      if (chatTitle) chatTitle.textContent = conv.patientName;
+      if (chatTitle) {
+        chatTitle.textContent = conv.patientName;
+        chatTitle.setAttribute("data-i18n-skip", "");
+      }
       if (chatSubtitle) chatSubtitle.textContent = conv.subtitle;
       if (chatPhoto) {
         chatPhoto.src = conv.photo;
@@ -2049,7 +2188,7 @@
           li.className =
             m.sender === "doctor" ? "message from-doctor" : "message from-patient";
           li.innerHTML = `
-            <p>${escapeHtml(m.text)}</p>
+            <p data-i18n-skip>${escapeHtml(m.text)}</p>
             <time>${escapeHtml(m.time)}</time>
           `;
         }
@@ -2100,14 +2239,36 @@
         minute: "2-digit",
       }).format(new Date());
 
-      conv.messages.push({
-        sender: "doctor",
-        text,
-        time: now,
-      });
+      if (conv.real && conv.patientId) {
+        // Real patient: the message goes to the shared conversation.
+        const result =
+          typeof TABIBI_SYNC !== "undefined"
+            ? TABIBI_SYNC.onDoctorSentMessage(conv.patientId, DOCTOR_UID, text, now)
+            : { ok: false };
+        if (!result.ok) {
+          if (chatError) chatError.textContent = "Message could not be sent.";
+          return;
+        }
+        hydrateFromShared();
+        conversations = store.state.conversations || [];
+      } else {
+        conv.messages.push({
+          sender: "doctor",
+          text,
+          time: now,
+        });
+        store.save();
+      }
 
-      store.save();
       messageInput.value = "";
+      renderConversations();
+      renderActiveThread();
+    });
+
+    // New patient messages from another tab
+    document.addEventListener("tabibi:appointments-changed", () => {
+      conversations = store.state.conversations || [];
+      if (!conversations.some((c) => c.id === activeId)) activeId = conversations[0]?.id || "";
       renderConversations();
       renderActiveThread();
     });
@@ -2130,7 +2291,7 @@
 
     if (avgEl) {
       avgEl.innerHTML = `
-        ${escapeHtml(revData.average)} <span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        ${escapeHtml(revData.average)} ${starsHtml(revData.average)}
         <span>Based on ${revData.totalCount} verified consultations</span>
       `;
     }
@@ -2163,11 +2324,11 @@
           return `
             <li class="announcement">
               <div class="announcement-head">
-                <strong>${escapeHtml(r.patientName)}</strong>
+                <strong data-i18n-skip>${r.photo ? `<img src="${escapeHtml(r.photo)}" alt="" class="patient-photo review-photo" /> ` : ""}${escapeHtml(r.patientName)}</strong>
                 <span class="stars" aria-label="${r.rating} out of 5 stars">${filled}${empty}</span>
               </div>
-              <p>${escapeHtml(r.comment)}</p>
-              <span class="field-hint">${escapeHtml(r.date)}</span>
+              ${r.comment ? `<p data-i18n-skip>${escapeHtml(r.comment)}</p>` : `<p class="patient-diagnosis">Rating without a written review.</p>`}
+              <span class="field-hint" data-i18n-skip>${escapeHtml(r.date)}</span>
             </li>
           `;
         })
@@ -2466,6 +2627,21 @@
         return;
       }
 
+      if (DOCTOR_UID && typeof TABIBI_AUTH !== "undefined") {
+        const owner = TABIBI_AUTH.findUserByEmail(email);
+        if (owner && owner.id !== DOCTOR_UID) {
+          setFieldError(emailInput, "err-pf-email", "This email is already used by another account.");
+          showStatusBanner(
+            formStatus,
+            "Please fix the highlighted errors before saving your profile.",
+            "error"
+          );
+          emailInput?.focus();
+          return;
+        }
+        TABIBI_AUTH.updateUser(DOCTOR_UID, { email: email.toLowerCase() });
+      }
+
       doc.email = email;
       doc.dob = dob;
       doc.experience = experience;
@@ -2479,6 +2655,19 @@
       }
 
       store.save();
+
+      // Keep the public directory entry (Find a Doctor) in step.
+      if (DOCTOR_UID && typeof TABIBI_STORE !== "undefined") {
+        const db = TABIBI_STORE.readDB();
+        const entry = db.doctors.find((d) => d.userId === DOCTOR_UID);
+        if (entry) {
+          entry.avatar = doc.photo;
+          entry.fullBio = doc.bio;
+          entry.shortBio = doc.bio;
+          TABIBI_STORE.writeDB(db);
+        }
+      }
+
       populateFromState();
       initSharedDoctorProfile();
 
@@ -2792,6 +2981,28 @@
         return;
       }
 
+      const account =
+        DOCTOR_UID && typeof TABIBI_AUTH !== "undefined"
+          ? TABIBI_AUTH.findUserById(DOCTOR_UID)
+          : null;
+      if (!account) {
+        showStatusBanner(passwordStatus, "Your session has expired. Please sign in again.", "error");
+        return;
+      }
+      TABIBI_AUTH.verifyPassword(account, currentVal).then(async (ok) => {
+        if (!ok) {
+          setFieldError(currentInput, "err-pf-current-password", "Current password is incorrect.");
+          showStatusBanner(passwordStatus, "Please correct the password errors above.", "error");
+          currentInput?.focus();
+          return;
+        }
+        await TABIBI_AUTH.setPassword(account, newVal);
+        TABIBI_AUTH.saveUser(account);
+        finishPasswordChange();
+      });
+    });
+
+    const finishPasswordChange = () => {
       passwordForm.reset();
       updateStrengthUI();
       showStatusBanner(
@@ -2804,7 +3015,7 @@
         "Your account password was changed.",
         "doctor-profile.html"
       );
-    });
+    };
 
     passwordForm.addEventListener("reset", () => {
       setTimeout(() => {
@@ -3016,6 +3227,21 @@
       .replace(/'/g, "&#39;");
   }
 
+  function formatLocalDate(iso) {
+    const d = parseLocalDate(iso);
+    if (!d) return "";
+    return new Intl.DateTimeFormat(uiLocale(), { day: "numeric", month: "long", year: "numeric" }).format(d);
+  }
+
+  function uiLocale() {
+    return window.TABIBI_I18N ? window.TABIBI_I18N.locale() : "en-GB";
+  }
+
+  function starsHtml(average) {
+    const n = Math.max(0, Math.min(5, Math.round(Number(average) || 0)));
+    return `<span class="stars" aria-label="${n} out of 5 stars">${"&#9733;".repeat(n)}${"&#9734;".repeat(5 - n)}</span>`;
+  }
+
   function setFieldError(inputEl, errorId, message) {
     const errorEl = document.getElementById(errorId);
     if (errorEl) errorEl.textContent = message;
@@ -3075,13 +3301,24 @@
     return hhmm;
   }
 
-  // Reads "15 March 2026, 10:30", "2026-03-15, 10:30 AM", "March 15, 2026 ..." etc.
+  function nearestYearIso(day, month) {
+    const now = new Date();
+    let best = null;
+    [-1, 0, 1].forEach((delta) => {
+      const d = new Date(now.getFullYear() + delta, month - 1, day);
+      if (d.getMonth() !== month - 1) return;
+      const dist = Math.abs(d.getTime() - now.getTime());
+      if (!best || dist < best.dist) best = { d, dist };
+    });
+    return best ? localIso(best.d) : "";
+  }
+
+  // Reads "15 March 2026, 10:30", "2026-03-15, 10:30 AM", "March 15, 2026 ...",
+  // "Mon 24 Nov, 09:00" (no year), "Today, 10:00", "Tomorrow, 2:00 PM", "Monday 10:00"
   function parseApptDateTime(entry) {
     if (!entry) return null;
     const text = String(entry.dateTime || "");
-    let iso = /^\d{4}-\d{2}-\d{2}$/.test(entry.isoDate || "")
-      ? entry.isoDate
-      : "";
+    let iso = /^\d{4}-\d{2}-\d{2}$/.test(entry.isoDate || "") ? entry.isoDate : "";
     if (!iso) {
       let m;
       if ((m = text.match(/(\d{4})-(\d{2})-(\d{2})/))) {
@@ -3104,14 +3341,29 @@
         const t = new Date();
         t.setDate(t.getDate() + 1);
         iso = localIso(t);
+      } else if (
+        (m = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\b/)) &&
+        MONTH_LOOKUP[m[2].toLowerCase()]
+      ) {
+        iso = nearestYearIso(Number(m[1]), MONTH_LOOKUP[m[2].toLowerCase()]);
+      } else if (
+        (m = text.match(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/)) &&
+        MONTH_LOOKUP[m[1].toLowerCase()]
+      ) {
+        iso = nearestYearIso(Number(m[2]), MONTH_LOOKUP[m[1].toLowerCase()]);
+      } else if ((m = text.match(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i))) {
+        const names = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+        const target = names.indexOf(m[1].toLowerCase());
+        const t = new Date();
+        t.setDate(t.getDate() + ((target - t.getDay() + 7) % 7));
+        iso = localIso(t);
       }
     }
     if (!iso) return null;
 
     let minutes = null;
-    const tm = String(entry.time || text).match(
-      /(\d{1,2}):(\d{2})\s*([ap])\.?m\.?/i,
-    ) || String(entry.time || text).match(/(\d{1,2}):(\d{2})/);
+    const src = String(entry.time || text);
+    const tm = src.match(/(\d{1,2}):(\d{2})\s*([ap])\.?m\.?/i) || src.match(/(\d{1,2}):(\d{2})/);
     if (tm) {
       let h = parseInt(tm[1], 10);
       const mi = parseInt(tm[2], 10);
@@ -3123,6 +3375,106 @@
       minutes = h * 60 + mi;
     }
     return { iso, minutes };
+  }
+
+  // Makes every date-dependent piece follow the real date and the real
+  // appointments instead of the fixed demo values: calendar week, dashboard
+  // mini calendar, today's schedule, today's count and the next patient.
+  function syncDynamicDates() {
+    const now = new Date();
+    const todayIso = localIso(now);
+
+    const cal = store.state.calendar;
+    if (cal) {
+      // Weeks run Saturday -> Friday (Algeria). baseMonday keeps its old
+      // name but holds the Saturday that starts the current week.
+      const saturday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 1) % 7));
+      cal.baseMonday = localIso(saturday);
+      cal.dayNames = WEEK_DAY_NAMES.slice();
+      cal.workingHours = normalizeWorkingHours(cal.workingHours);
+    }
+
+    if (!store.state.miniCalendar) store.state.miniCalendar = {};
+    store.state.miniCalendar.year = now.getFullYear();
+    store.state.miniCalendar.monthIndex = now.getMonth();
+    store.state.miniCalendar.todayDay = now.getDate();
+
+    const dated = (store.state.upcomingAppointments || [])
+      .map((a) => ({ a, p: parseApptDateTime(a) }))
+      .filter((x) => x.p && x.p.minutes !== null);
+
+    if (dated.length === 0) {
+      store.state.todaySchedule = [];
+      store.state.nextPatient = null;
+      if (store.state.dashboardStats) {
+        store.state.dashboardStats.todayAppointments = 0;
+        store.state.dashboardStats.todayNote = "No appointments today";
+      }
+    }
+
+    if (dated.length > 0) {
+      const dur = (cal && parseInt(cal.slotDuration, 10)) || 30;
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const hhmm = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+
+      const today = dated
+        .filter((x) => x.p.iso === todayIso)
+        .sort((x, y) => x.p.minutes - y.p.minutes);
+      store.state.todaySchedule = today.map((x) => ({
+        photo: x.a.photo,
+        name: x.a.patientName,
+        time: formatTimeLike(hhmm(x.p.minutes), x.a.dateTime),
+        ongoing: nowMin >= x.p.minutes && nowMin < x.p.minutes + dur,
+      }));
+      if (store.state.dashboardStats) {
+        store.state.dashboardStats.todayAppointments = today.length;
+        const remaining = today.filter((x) => x.p.minutes + dur > nowMin).length;
+        store.state.dashboardStats.todayNote =
+          today.length === 0 ? "No appointments today" : `${remaining} remaining today`;
+      }
+
+      const future = dated
+        .filter((x) => new Date(`${x.p.iso}T${hhmm(x.p.minutes)}`).getTime() >= now.getTime())
+        .sort(
+          (x, y) =>
+            new Date(`${x.p.iso}T${hhmm(x.p.minutes)}`) -
+            new Date(`${y.p.iso}T${hhmm(y.p.minutes)}`),
+        );
+      if (future.length === 0) {
+        store.state.nextPatient = null;
+      } else {
+        const nx = future[0];
+        const old = store.state.nextPatient || {};
+        const timeText =
+          nx.p.iso === todayIso
+            ? formatTimeLike(hhmm(nx.p.minutes), old.time || nx.a.dateTime)
+            : nx.a.dateTime;
+        const visitNames = { followup: "Follow-up", returning: "Returning patient", new: "New patient" };
+        store.state.nextPatient =
+          old.name === nx.a.patientName
+            ? { ...old, photo: nx.a.photo || old.photo, diagnosis: nx.a.reason, time: timeText }
+            : {
+                ...old,
+                name: nx.a.patientName,
+                photo: nx.a.photo,
+                diagnosis: nx.a.reason,
+                time: timeText,
+                ageGender: "—",
+                visitType: visitNames[nx.a.visitCategory] || "New patient",
+              };
+      }
+    }
+    store.save();
+  }
+
+  /* ---------- working days (Saturday-first week, Friday off) ---------- */
+  const WEEK_DAY_NAMES = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+  // normalizeWorkingHours() lives in storage.js (shared with patient booking)
+
+  // Working-hours entry of a calendar column (0 = first day of the week)
+  function workingHoursForColumn(cal, dayIdx) {
+    const key = String((cal.dayNames || WEEK_DAY_NAMES)[dayIdx] || "").slice(0, 3).toLowerCase();
+    return (cal.workingHours || []).find((c) => String(c.day || "").slice(0, 3).toLowerCase() === key) || null;
   }
 
   // Which calendar cell (week offset, day index, hour row) a date falls in
@@ -3186,22 +3538,6 @@
           });
         });
       }
-    }
-  }
-
-  // Tells the patient side (sync.js) that the appointment moved
-  function syncRescheduleToPatient(app, oldDateTime, dateText, timeText) {
-    if (
-      typeof TABIBI_SYNC !== "undefined" &&
-      typeof TABIBI_SYNC.onDoctorRescheduledAppointment === "function"
-    ) {
-      TABIBI_SYNC.onDoctorRescheduledAppointment(
-        app.sharedAppointmentId || "",
-        oldDateTime,
-        dateText,
-        timeText,
-        store.state.doctor ? store.state.doctor.name : "your doctor",
-      );
     }
   }
 
@@ -3298,7 +3634,7 @@
       const cal = store.state.calendar || {};
       const dur = parseInt(cal.slotDuration, 10) || 30;
       const cell = calendarCellFor(iso, newMinutes);
-      const cfg = cell && Array.isArray(cal.workingHours) ? cal.workingHours[cell.day] : null;
+      const cfg = cell && Array.isArray(cal.workingHours) ? workingHoursForColumn(cal, cell.day) : null;
       if (cfg) {
         const [sh, sm] = String(cfg.start || "00:00").split(":").map(Number);
         const [eh, em] = String(cfg.end || "23:59").split(":").map(Number);
@@ -3333,6 +3669,32 @@
         return fail(`That slot is already taken by ${clash.patientName}.`);
       }
 
+      // Real booking: the shared appointment moves and the patient is told.
+      if (app.sharedAppointmentId) {
+        const result =
+          typeof TABIBI_SYNC !== "undefined"
+            ? TABIBI_SYNC.onDoctorRescheduledAppointment(app.sharedAppointmentId, iso, time, DOCTOR_UID)
+            : { ok: false };
+        if (!result.ok) {
+          return fail(
+            result.error === "taken"
+              ? "That slot is already booked (by you or this patient). Choose another time."
+              : "Could not reschedule this appointment.",
+          );
+        }
+        hydrateFromShared();
+        pushNotification(
+          "Appointment rescheduled:",
+          `${app.patientName} · ${formatLongDate(iso)}, ${time}`,
+          "doctor-appointments.html",
+        );
+        syncDynamicDates();
+        store.save();
+        document.dispatchEvent(new CustomEvent("tabibi:appointments-changed"));
+        close();
+        return;
+      }
+
       // remove the old calendar event, then update the appointment
       removeCalendarEventsFor({ ...app });
       const oldDateTime = app.dateTime;
@@ -3358,12 +3720,6 @@
         }
       }
 
-      syncRescheduleToPatient(
-        app,
-        oldDateTime,
-        useIso ? iso : formatLongDate(iso),
-        timeText,
-      );
       pushNotification(
         "Appointment rescheduled:",
         `${app.patientName} · ${app.dateTime}`,
@@ -3374,5 +3730,175 @@
       close();
     });
   }
+
+
+  /* =========================================================================
+   * SHARED DATA: this doctor's real appointments, patients, conversations
+   * and reviews come from the shared database (filtered by this doctor's
+   * directory ID). Demo entries without a shared ID are left untouched.
+   * ========================================================================= */
+  function myDirectoryEntry() {
+    return DOCTOR_UID && typeof TABIBI_STORE !== "undefined"
+      ? TABIBI_STORE.getDirectoryDoctorForUser(DOCTOR_UID)
+      : null;
+  }
+
+  function hydrateFromShared() {
+    if (!DOCTOR_UID || typeof TABIBI_STORE === "undefined") return;
+    const st = store.state;
+
+    // Announcements kept in an older portal move to the shared list once.
+    if (!st.announcementsShared) {
+      TABIBI_STORE.importDoctorAnnouncements(DOCTOR_UID, st.announcements || []);
+      st.announcementsShared = true;
+    }
+
+    const dir = myDirectoryEntry();
+    if (!dir) {
+      store.save();
+      return;
+    }
+
+    const db = TABIBI_STORE.readDB();
+    const patientOf = (pid) => db.patients[pid] || null;
+    const nameOf = (pid) => {
+      const p = patientOf(pid);
+      return p ? `${p.firstName || ""} ${p.lastName || ""}`.trim() || "Patient" : "Patient";
+    };
+    const photoOf = (pid) => {
+      const p = patientOf(pid);
+      return (p && p.avatar) || DEFAULT_AVATAR;
+    };
+    const byTime = (x, y) => `${x.date} ${x.time}`.localeCompare(`${y.date} ${y.time}`);
+
+    const mine = db.appointments.filter((a) => a.doctorId === dir.id);
+    const entry = (a) => ({
+      id: `sh-${a.id}`,
+      sharedAppointmentId: a.id,
+      patientId: a.patientId,
+      patientName: nameOf(a.patientId),
+      photo: photoOf(a.patientId),
+      reason: a.reason || "Consultation",
+      visitCategory: a.visitType === "follow-up" ? "followup" : "new",
+      dateTime: `${formatLongDate(a.date)}, ${a.time}`,
+      isoDate: a.date,
+      time: a.time,
+      status: a.status === "confirmed" ? "Confirmed" : "Pending",
+    });
+
+    st.appointmentRequests = (st.appointmentRequests || [])
+      .filter((r) => !r.sharedAppointmentId)
+      .concat(mine.filter((a) => a.status === "pending").sort(byTime).map(entry));
+    st.upcomingAppointments = (st.upcomingAppointments || [])
+      .filter((r) => !r.sharedAppointmentId)
+      .concat(mine.filter((a) => a.status === "confirmed").sort(byTime).map(entry));
+
+    // Patients this doctor is allowed to see: those with an appointment or a
+    // conversation with them.
+    const convs = db.conversations.filter((c) => c.doctorId === dir.id);
+    const realIds = Array.from(
+      new Set(mine.map((a) => a.patientId).concat(convs.map((c) => c.patientId))),
+    ).filter(Boolean);
+
+    st.patients = (st.patients || [])
+      .filter((p) => !p.real)
+      .concat(realIds.map((pid) => ({ id: pid, name: nameOf(pid), photo: photoOf(pid), real: true })));
+
+    if (st.dashboardStats) {
+      if (st.baseTotalPatients === undefined) {
+        st.baseTotalPatients = Number(st.dashboardStats.totalPatients) || 0;
+      }
+      st.dashboardStats.totalPatients = st.baseTotalPatients + realIds.length;
+    }
+
+    const nextOf = (pid) =>
+      mine
+        .filter((a) => a.patientId === pid && a.status !== "cancelled" && a.date >= localIso(new Date()))
+        .sort(byTime)[0];
+    st.conversations = realIds
+      .map((pid) => {
+        const c = convs.find((x) => x.patientId === pid);
+        const next = nextOf(pid);
+        return {
+          id: `pc-${pid}`,
+          patientId: pid,
+          real: true,
+          patientName: nameOf(pid),
+          photo: photoOf(pid),
+          subtitle: next
+            ? `${next.status === "confirmed" ? "Confirmed" : "Pending"} consultation · ${formatDMY(next.date)} ${next.time}`
+            : "Patient",
+          messages: c ? c.messages.map((m) => ({ sender: m.sender, text: m.text, time: m.time })) : [],
+        };
+      })
+      .concat((st.conversations || []).filter((c) => !c.real));
+
+    // Reviews: seed baseline + real reviews for this doctor.
+    const rd = st.reviewsData || (st.reviewsData = { pageSize: 3, reviews: [], breakdown: [] });
+    if (!rd.baseline) {
+      rd.baseline = {
+        breakdown: (rd.breakdown || []).map((b) => ({ ...b })),
+        reviews: (rd.reviews || []).slice(),
+      };
+    }
+    const real = db.reviews
+      .filter((r) => r.doctorId === dir.id)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const baseCount = Number(dir.baseReviewsCount) || 0;
+    const baseAvg = Number(dir.baseRating) || 0;
+    const total = baseCount + real.length;
+    const sum = baseAvg * baseCount + real.reduce((s, r) => s + Number(r.rating), 0);
+    const baseBreakdown = rd.baseline.breakdown || [];
+    const basePercentSum = baseBreakdown.reduce((s, b) => s + (Number(b.percent) || 0), 0);
+    rd.breakdown = [5, 4, 3, 2, 1].map((stars) => {
+      const b = baseBreakdown.find((x) => Number(x.stars) === stars);
+      const baseStars = basePercentSum > 0 && b ? (Number(b.percent) / 100) * baseCount : 0;
+      const count = baseStars + real.filter((r) => Number(r.rating) === stars).length;
+      const counted = (basePercentSum > 0 ? baseCount : 0) + real.length;
+      return { stars, percent: counted > 0 ? Math.round((count / counted) * 100) : 0 };
+    });
+    rd.totalCount = total;
+    rd.average = total > 0 ? (sum / total).toFixed(1) : "0.0";
+    rd.reviews = real
+      .map((r) => ({
+        id: r.id,
+        patientId: r.patientId,
+        patientName: nameOf(r.patientId),
+        photo: photoOf(r.patientId),
+        rating: Number(r.rating),
+        comment: r.comment || "",
+        date: /^\d{4}-\d{2}-\d{2}$/.test(String(r.createdAt)) ? formatLongDate(r.createdAt) : "",
+        real: true,
+      }))
+      .concat(rd.baseline.reviews || []);
+
+    store.save();
+  }
+
+  function formatDMY(iso) {
+    const [y, m, d] = String(iso || "").split("-");
+    return d ? `${d}-${m}-${y}` : iso;
+  }
+
+  /* Runs a shared appointment action, then refreshes from shared data. */
+  function sharedAppointmentAction(sharedId, status) {
+    if (!sharedId || typeof TABIBI_SYNC === "undefined") return { ok: false };
+    const result = TABIBI_SYNC.onDoctorAppointmentAction(sharedId, status, DOCTOR_UID);
+    hydrateFromShared();
+    return result;
+  }
+
+  // Changes made in another tab (a patient booking, a new notification...).
+  window.addEventListener("storage", (event) => {
+    if (!DOCTOR_UID) return;
+    if (event.key === TABIBI_STORAGE_KEY) {
+      hydrateFromShared();
+      document.dispatchEvent(new CustomEvent("tabibi:appointments-changed"));
+    }
+    if (event.key === doctorStateKey(DOCTOR_UID)) {
+      store.reload();
+      document.dispatchEvent(new CustomEvent("tabibi:notifications-changed"));
+    }
+  });
 
 })();

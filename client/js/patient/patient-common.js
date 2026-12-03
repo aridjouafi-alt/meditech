@@ -1,3 +1,7 @@
+/* Only a signed-in patient may open patient pages. */
+const TABIBI_PATIENT_SESSION =
+  typeof TABIBI_AUTH !== "undefined" ? TABIBI_AUTH.requireRole("patient") : null;
+
 function injectFeedbackStyles() {
   if (document.getElementById("tabibi-feedback-styles")) return;
   const style = document.createElement("style");
@@ -155,6 +159,34 @@ function injectFeedbackStyles() {
     .tabibi-btn-danger:hover {
       background-color: #b91c1c !important;
       border-color: #b91c1c !important;
+    }
+
+    .tabibi-reschedule-form .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tabibi-reschedule-form label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .tabibi-reschedule-form input,
+    .tabibi-reschedule-form select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font: inherit;
+      background: #ffffff;
+    }
+
+    .tabibi-reschedule-hint {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin: -6px 0 12px;
     }
 
     @keyframes tabibiFadeIn {
@@ -360,6 +392,134 @@ function showConfirmDialog({
   document.body.appendChild(overlay);
 }
 
+/* Reschedule dialog: same overlay/box styles as showConfirmDialog, with a
+ * date input and the doctor's free time slots for that date. */
+function showRescheduleDialog(apt, doctor, onDone) {
+  injectFeedbackStyles();
+  const existing = document.querySelector(".tabibi-confirm-overlay");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.className = "tabibi-confirm-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "tabibi-reschedule-title");
+
+  const todayIso = getTodayISO();
+  overlay.innerHTML = `
+    <div class="tabibi-confirm-box">
+      <h3 class="tabibi-confirm-title" id="tabibi-reschedule-title">Reschedule Appointment</h3>
+      <p class="tabibi-confirm-msg"><span data-i18n-skip>${escapeHtml(doctor ? doctor.name : "")}</span> · <span>Current</span>: <span data-i18n-skip>${formatDateDMY(apt.date)} ${escapeHtml(apt.time)}</span></p>
+      <form class="tabibi-reschedule-form" novalidate>
+        <div class="form-group">
+          <label for="tabibi-reschedule-date">New date</label>
+          <input type="date" id="tabibi-reschedule-date" min="${todayIso}" required />
+        </div>
+        <div class="form-group">
+          <label for="tabibi-reschedule-time">Available time slots</label>
+          <select id="tabibi-reschedule-time" required></select>
+        </div>
+        <p class="tabibi-reschedule-hint">Your doctor will confirm the new time.</p>
+        <div class="tabibi-confirm-actions">
+          <button type="button" class="btn btn-secondary tabibi-confirm-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm New Time</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  const form = overlay.querySelector("form");
+  const dateInput = overlay.querySelector("#tabibi-reschedule-date");
+  const timeSelect = overlay.querySelector("#tabibi-reschedule-time");
+
+  const closeDialog = () => {
+    overlay.remove();
+    document.removeEventListener("keydown", onEsc);
+  };
+  const onEsc = (e) => {
+    if (e.key === "Escape") closeDialog();
+  };
+
+  const fillSlots = () => {
+    clearFieldError(dateInput);
+    clearFieldError(timeSelect);
+    clearFormFeedback(form);
+    const date = dateInput.value;
+    timeSelect.innerHTML = "";
+    if (!date) {
+      timeSelect.innerHTML = `<option value="">Choose a date first</option>`;
+      timeSelect.disabled = true;
+      return;
+    }
+    if (date < todayIso) {
+      showFieldError(dateInput, "Appointment date cannot be in the past.");
+      timeSelect.innerHTML = `<option value="">Choose a date first</option>`;
+      timeSelect.disabled = true;
+      return;
+    }
+    const { slots, closed } = TABIBI_STORE.getAvailableSlots(apt.doctorId, date, apt.id);
+    const free = slots.filter(
+      (t) => !TABIBI_STORE.patientHasClash(apt.patientId, date, t, apt.id),
+    );
+    if (free.length === 0) {
+      timeSelect.innerHTML = `<option value="">${
+        closed ? "The doctor does not work on this day" : "No free slots on this date"
+      }</option>`;
+      timeSelect.disabled = true;
+      return;
+    }
+    timeSelect.disabled = false;
+    timeSelect.innerHTML =
+      `<option value="">Select a time slot</option>` +
+      free.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+  };
+
+  dateInput.value = apt.date >= todayIso ? apt.date : todayIso;
+  dateInput.addEventListener("change", fillSlots);
+  timeSelect.addEventListener("change", () => clearFieldError(timeSelect));
+  fillSlots();
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeDialog();
+  });
+  overlay.querySelector(".tabibi-confirm-cancel").addEventListener("click", closeDialog);
+
+  const ERRORS = {
+    taken: "That time slot was just taken. Please choose another one.",
+    clash: "You already have another appointment at that time.",
+    past: "Appointment date cannot be in the past.",
+    same: "Please choose a different date or time.",
+    status: "This appointment can no longer be rescheduled.",
+    "not-found": "Appointment not found.",
+    auth: "Your session has expired. Please sign in again.",
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearFormFeedback(form);
+    if (!dateInput.value) {
+      showFieldError(dateInput, "Please choose an appointment date.");
+      return;
+    }
+    if (!timeSelect.value) {
+      showFieldError(timeSelect, "Please select an available time slot.");
+      return;
+    }
+    const result = TABIBI_STORE.rescheduleAppointment(apt.id, dateInput.value, timeSelect.value);
+    if (!result.ok) {
+      showFormFeedback(form, ERRORS[result.error] || "Could not reschedule this appointment.", "error");
+      fillSlots();
+      return;
+    }
+    closeDialog();
+    if (typeof onDone === "function") onDone(result.appointment);
+  });
+
+  document.addEventListener("keydown", onEsc);
+  document.body.appendChild(overlay);
+  dateInput.focus();
+}
+
 function isValidName(value) {
   return /^[a-zA-ZÀ-ÿ'\-\s]{2,50}$/.test(value.trim());
 }
@@ -384,12 +544,11 @@ function syncPatientHeader() {
 
   document.querySelectorAll(".patient-username").forEach((el) => {
     el.textContent = fullName;
+    el.setAttribute("data-i18n-skip", "");
   });
 
   document.querySelectorAll(".patient-profile-pic").forEach((img) => {
-    if (patient.avatar) {
-      img.src = patient.avatar;
-    }
+    img.src = patient.avatar || DEFAULT_AVATAR;
     img.alt = `${fullName} profile picture`;
   });
 }
@@ -402,8 +561,8 @@ document.addEventListener("DOMContentLoaded", () => {
     .querySelectorAll(".patient-logout-lnk, .sidebar-footer a")
     .forEach((link) => {
       link.addEventListener("click", (e) => {
-        if (typeof clearCurrentUser === "function") {
-          clearCurrentUser();
+        if (typeof TABIBI_AUTH !== "undefined") {
+          TABIBI_AUTH.logout();
         }
         const href = link.getAttribute("href");
         if (!href || href === "#") {

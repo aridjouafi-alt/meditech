@@ -1,0 +1,93 @@
+/* rtl.css: right-to-left adjustments for the Arabic interface.
+   Loaded by i18n.js only when Arabic is active (html[dir="rtl"]).
+   Only mirrors direction-dependent rules; colours, sizes and components
+   are unchanged. */
+
+/* Arabic-capable fonts after the existing ones (no external downloads) */
+html[dir="rtl"] {
+  --font-heading: "Poppins", "Segoe UI", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+/* Inputs that hold codes, emails or phone numbers stay left-to-right */
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="password"],
+html[dir="rtl"] input[type="date"],
+html[dir="rtl"] input[type="time"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* ---------- drawers slide in from the right ---------- */
+html[dir="rtl"] .app-sidebar {
+  left: auto;
+  right: 0;
+  transform: translateX(100%);
+}
+html[dir="rtl"] .sidebar-toggle:checked ~ .app-sidebar,
+html[dir="rtl"] .app-sidebar.open {
+  transform: translateX(0);
+}
+
+html[dir="rtl"] .sidebar {
+  left: auto;
+  right: 0;
+  transform: translateX(100%);
+}
+html[dir="rtl"] #menu-toggle:checked ~ .sidebar {
+  transform: translateX(0);
+}
+
+/* homepage hero picture sits on the opposite side of the heading */
+html[dir="rtl"] #home img {
+  right: auto;
+  left: 6.25rem;
+}
+@media (max-width: 64em) {
+  html[dir="rtl"] #home img {
+    right: auto;
+    left: 3rem;
+  }
+}
+
+/* ---------- alignment ---------- */
+html[dir="rtl"] .actions,
+html[dir="rtl"] .next-patient-header .btn {
+  margin-left: 0;
+  margin-right: auto;
+}
+html[dir="rtl"] .badge {
+  right: auto;
+  left: -4px;
+}
+
+/* show/hide password buttons sit at the end (left) of the field */
+html[dir="rtl"] .password-toggle {
+  right: auto;
+  left: 10px;
+}
+html[dir="rtl"] .toggle-password {
+  right: auto;
+  left: 0.5rem;
+}
+html[dir="rtl"] .password-input-wrap input {
+  padding-right: 0.75rem;
+  padding-left: 64px;
+}
+html[dir="rtl"] .password-wrap input {
+  padding-right: 0.75rem;
+  padding-left: 4.5rem;
+}
+
+/* arrows and chevrons point the other way */
+html[dir="rtl"] .mini-cal-nav {
+  transform: scaleX(-1);
+}
+
+/* numbers, times and IDs remain readable left-to-right inside Arabic text */
+html[dir="rtl"] time,
+html[dir="rtl"] .event-time,
+html[dir="rtl"] .patient-id {
+  unicode-bidi: plaintext;
+}

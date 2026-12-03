@@ -46,11 +46,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 1.5rem;
-  border-left: 4px solid transparent;
+  border-inline-start: 4px solid transparent;
 }
 
 .notification-unread {
-  border-left-color: var(--color-primary);
+  border-inline-start-color: var(--color-primary);
 }
 
 .notification-content {

@@ -321,7 +321,7 @@ input:focus {
     margin-right: 0;
     margin-bottom: 0.5rem;
     display: block;
-    text-align: left;
+    text-align: start;
   }
 
   .wilayas-selection {
